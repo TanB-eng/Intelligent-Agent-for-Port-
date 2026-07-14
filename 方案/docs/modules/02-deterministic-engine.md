@@ -26,7 +26,7 @@
 
 ## 7. 服务/业务逻辑
 
-`build_fcfs_policy`、`build_schedule`、`validate_plan`、`simulate`、`replay`；规则以 `engine.md` 为准。
+`build_fcfs_policy`、`build_schedule`、`validate_plan`、`simulate`、`replay`；规则以《前后端对接文档》第4节为准。
 
 ## 8. 本模块拥有的数据表/数据结构
 
@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-发布 `方案/docs/contracts/engine.md`，复用 Module 01 的 `scenario.md` 与 `canonical_json_sha256`。
+拥有 `方案/docs/contracts/前后端对接文档.md#module-02-engine`，复用第3节场景契约与 `canonical_json_sha256`。
 
 ## 11. 依赖的前序模块
 

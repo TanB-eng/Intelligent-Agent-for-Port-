@@ -2,7 +2,7 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.1
+Version: 1.2
 ```
 
 版本来源：以 v2.2.1 架构为主干，合并 55/85 秒预算、哈希规范、状态机和让步裁决；冲突时以 `decisions.md` 为准。
@@ -176,22 +176,22 @@ duration_minutes = ((raw_minutes + 14) // 15) × 15
 
 ## 十一、核心数据契约
 
-字段级公共契约以 `方案/docs/contracts/*` 为唯一权威：
+字段级公共契约以 `方案/docs/contracts/前后端对接文档.md` 为唯一权威。文件集中查阅入口，类型所有权仍按章节拆分：
 
 | 契约 | 所有者 | 主要消费者 |
 |---|---|---|
-| `platform.md` | Module 00 | 全模块、前后端 |
-| `scenario.md` | Module 01 | 02/03/04/07/09、前端 |
-| `engine.md` | Module 02 | 03/04/05/06/09、前端 |
-| `run-api.md` | Module 03 | 04–10、前端 |
-| `coordination.md` 中提案/候选类型 | Module 04 | 05/06/08/09、前端 |
-| `coordination.md` 中评价/选择类型 | Module 05 | 06/08/09、前端 |
-| `coordination.md` 中让步类型 | Module 06 | 08/09、前端 |
-| `event-parse.md` | Module 07 | 01/03、前端 |
-| `reliability.md` | Module 08 | 03/05/06/09、前端 |
-| `evaluation.md` | Module 09 | Module 10、前端 |
+| [第2节：平台公共契约](contracts/前后端对接文档.md#module-00-platform) | Module 00 | 全模块、前后端 |
+| [第3节：场景与快照](contracts/前后端对接文档.md#module-01-scenario) | Module 01 | 02/03/04/07/09、前端 |
+| [第4节：确定性引擎](contracts/前后端对接文档.md#module-02-engine) | Module 02 | 03/04/05/06/09、前端 |
+| [第5节：运行 API](contracts/前后端对接文档.md#module-03-run-api) | Module 03 | 04–10、前端 |
+| [第6节：提案/候选类型](contracts/前后端对接文档.md#module-04-06-coordination) | Module 04 | 05/06/08/09、前端 |
+| [第6节：评价/选择类型](contracts/前后端对接文档.md#module-04-06-coordination) | Module 05 | 06/08/09、前端 |
+| [第6节：让步类型](contracts/前后端对接文档.md#module-04-06-coordination) | Module 06 | 08/09、前端 |
+| [第7节：事件解析](contracts/前后端对接文档.md#module-07-event-parse) | Module 07 | 01/03、前端 |
+| [第8节：可靠性](contracts/前后端对接文档.md#module-08-reliability) | Module 08 | 03/05/06/09、前端 |
+| [第9节：评测](contracts/前后端对接文档.md#module-09-evaluation) | Module 09 | Module 10、前端 |
 
-模块文件只引用契约，不复制字段形状。后续模块只能依赖已发布契约，不能引用其他模块内部 Pydantic/SQLAlchemy/TypeScript 实现。
+模块文件只引用本文档相应章节，不复制字段形状。后续模块只能依赖已发布契约，不能引用其他模块内部 Pydantic/SQLAlchemy/TypeScript 实现。
 
 来源追踪定位为**来源追溯**而非因果证明:策略字段 → `action_id`/`concession_id`/默认规则 ID;计划字段 → `policy_hash` + 调度规则 ID + `engine_version`;指标 → `plan_hash` + 公式版本 + 输入字段。
 
@@ -215,7 +215,7 @@ POST /api/v1/runs/{id}/resume
 GET  /api/v1/evaluations/latest
 ```
 
-`POST /api/v1/runs` 只接收用户确认后的结构化参数：成功 202、非法 422、已有活动运行 409。SSE 事件先写库再推送；断开只影响展示，不改变运行状态。请求、响应、字段类型和错误码分别以 `run-api.md`、`event-parse.md`、`reliability.md`、`evaluation.md` 为准。
+`POST /api/v1/runs` 只接收用户确认后的结构化参数：成功 202、非法 422、已有活动运行 409。SSE 事件先写库再推送；断开只影响展示，不改变运行状态。请求、响应、字段类型和错误码以《前后端对接文档》第5、7、8、9节为准。
 
 ## 十四、运行状态与失败语义
 

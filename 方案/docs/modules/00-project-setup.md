@@ -26,7 +26,7 @@
 
 ## 6. 后端 API
 
-仅 `GET /api/v1/health`，响应和错误以 `方案/docs/contracts/platform.md` 为准。
+仅 `GET /api/v1/health`，响应和错误以 `方案/docs/contracts/前后端对接文档.md#module-00-platform` 为准。
 
 ## 7. 服务/业务逻辑
 
@@ -42,7 +42,7 @@
 
 ## 10. 公共契约
 
-发布 `方案/docs/contracts/platform.md`。后续模块通过注册器增加自己的 router/route descriptor，不直接修改本模块入口文件。
+拥有《前后端对接文档》第2节平台契约。后续模块通过注册器增加自己的 router/route descriptor，不直接修改本模块入口文件。
 
 ## 11. 依赖的前序模块
 

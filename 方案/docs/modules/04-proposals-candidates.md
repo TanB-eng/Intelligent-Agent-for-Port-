@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-实现 `coordination.md` 的 Module 04 类型；消费 `scenario.md`、`engine.md`、`run-api.md`。发布 CandidateService，后续模块不得直接写候选表。
+拥有《前后端对接文档》第6节的 Module 04 类型；消费第3–5节场景、引擎和运行契约。发布 CandidateService，后续模块不得直接写候选表。
 
 ## 11. 依赖的前序模块
 

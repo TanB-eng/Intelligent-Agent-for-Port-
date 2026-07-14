@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-实现 `evaluation.md`，消费 scenario/engine/run-api/coordination/reliability 契约；同源 preference_set_hash 是硬不变量。
+拥有 `方案/docs/contracts/前后端对接文档.md#module-09-evaluation`，消费第3–6节及第8节契约；同源 preference_set_hash 是硬不变量。
 
 ## 11. 依赖的前序模块
 

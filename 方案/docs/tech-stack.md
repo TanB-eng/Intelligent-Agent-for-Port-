@@ -2,7 +2,7 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.1
+Version: 1.2
 ```
 
 ## 一、前端 `web/`
@@ -71,11 +71,11 @@ LLM_MODEL=deepseek-chat
 ## 七、跨切面工程约束
 
 - **鉴权与权限**：MVP 仅监听 `127.0.0.1`，无远程用户和多租户，明确不实现鉴权；若改为局域网或公网部署，必须先新增鉴权模块和威胁模型。
-- **错误契约**：全部 HTTP 错误使用 `方案/docs/contracts/platform.md` 的 `ApiError`，前端按 `error.code` 分支，不解析错误文本。
+- **错误契约**：全部 HTTP 错误使用 `方案/docs/contracts/前后端对接文档.md#api-error` 的 `ApiError`，前端按 `error.code` 分支，不解析错误文本。
 - **日志**：使用结构化操作日志与追加式 `RunEvent`；不得记录 API 密钥、完整提示词、模型自由思维链或未脱敏原始响应。
 - **数据库变化**：开发期 `app.db` 和 `checkpoints.db` 可由版本化 schema 重建，首版不引入 Alembic；一旦存在不可丢弃运行记录，必须先新增迁移工具和兼容决策，禁止静默改表。
 - **环境变量**：`.env.example` 仅提供变量名和安全示例；真实密钥只在后端进程环境中加载。
-- **公共类型**：Pydantic/OpenAPI/TypeScript 必须与 `方案/docs/contracts/*` 一致，字段变更先改契约并做消费者影响分析。
+- **公共类型**：Pydantic/OpenAPI/TypeScript 必须与 `方案/docs/contracts/前后端对接文档.md` 一致，字段变更先改对应章节并做消费者影响分析。
 
 ## 八、开发流程工具
 

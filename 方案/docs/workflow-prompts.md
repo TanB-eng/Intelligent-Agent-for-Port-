@@ -2,7 +2,7 @@
 
 ```text
 Status: Active
-Version: 1.0
+Version: 1.1
 ```
 
 本项目经 D-023 批准使用 `方案/docs/`，以下提示替代 BoT_eng 默认 `docs/PRD.md` 路径。
@@ -12,7 +12,7 @@ Version: 1.0
 ```text
 Use $bot-eng. Read 方案/docs/product.md, 方案/docs/architecture.md,
 方案/docs/tech-stack.md, 方案/docs/progress.md, 方案/docs/decisions.md,
-方案/docs/contracts/* and 方案/docs/modules/*.md.
+方案/docs/contracts/前后端对接文档.md and 方案/docs/modules/*.md.
 Do not write production code. Validate product ownership, data/file ownership,
 field-level contracts, direct one-way dependencies, cross-cutting concerns,
 all 18 charter sections, and whether Module 00 can start without hidden context.

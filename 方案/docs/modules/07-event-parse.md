@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-实现 `event-parse.md`，消费 `scenario.md` 和 `run-api.md`。解析建议不能替代 POST runs 的最终结构化校验。
+拥有 `方案/docs/contracts/前后端对接文档.md#module-07-event-parse`，消费第3节场景和第5节运行契约。解析建议不能替代 POST runs 的最终结构化校验。
 
 ## 11. 依赖的前序模块
 

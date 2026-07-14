@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-发布 `方案/docs/contracts/scenario.md`。公开 `list_scenarios()`、`get_scenario(id)`、`freeze_snapshot(id, overrides)` 和 `canonical_json_sha256(value)`。
+拥有 `方案/docs/contracts/前后端对接文档.md#module-01-scenario`。公开 `list_scenarios()`、`get_scenario(id)`、`freeze_snapshot(id, overrides)` 和 `canonical_json_sha256(value)`。
 
 ## 11. 依赖的前序模块
 

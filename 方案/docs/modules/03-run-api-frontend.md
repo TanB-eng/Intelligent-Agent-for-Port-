@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-实现 `run-api.md`，消费 `platform.md`、`scenario.md`、`engine.md`。公开 `RunService`/`RunEventWriter` 给04/05/06/08。
+拥有《前后端对接文档》第5节运行 API，消费第2–4节平台、场景和引擎契约。公开 `RunService`/`RunEventWriter` 给04/05/06/08。
 
 ## 11. 依赖的前序模块
 

@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-实现 `coordination.md` 的 Module 06 类型；消费 `run-api.md`、Module 04 CandidateService 和 Module 05 ConsensusService/SingleRoundSubgraph。
+拥有《前后端对接文档》第6节的 Module 06 类型；消费第5节运行契约、Module 04 CandidateService 和 Module 05 ConsensusService/SingleRoundSubgraph。
 
 ## 11. 依赖的前序模块
 

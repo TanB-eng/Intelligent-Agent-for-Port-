@@ -38,7 +38,7 @@ NegotiationResponse、共识计算、协调决策智能体、最小遗憾兜底�
 
 ## 10. 公共契约
 
-实现 `coordination.md` 的 Module 05 类型；消费 `engine.md`、`run-api.md` 和 Module 04 CandidateService。
+拥有《前后端对接文档》第6节的 Module 05 类型；消费第4–5节引擎/运行契约和 Module 04 CandidateService。
 
 ## 11. 依赖的前序模块
 

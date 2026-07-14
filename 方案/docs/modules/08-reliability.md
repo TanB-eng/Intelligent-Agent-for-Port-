@@ -38,7 +38,7 @@ SSE/Last-Event-ID、checkpoint、进程重启暂停、resume、单写队列/WAL�
 
 ## 10. 公共契约
 
-实现 `reliability.md`，消费 `run-api.md`、Module 05 选择服务和 Module 06 完整两轮图。
+拥有 `方案/docs/contracts/前后端对接文档.md#module-08-reliability`，消费第5节运行契约、Module 05 选择服务和 Module 06 完整两轮图。
 
 ## 11. 依赖的前序模块
 
