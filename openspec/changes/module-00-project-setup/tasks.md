@@ -1,9 +1,9 @@
 ## 1. Reproducible project scaffold
 
-- [ ] 1.1 Verify the active toolchain reports Node 24.14.0/npm 11.9.0 and Python 3.11.9/uv 0.10.9, then create `server/pyproject.toml` with `requires-python = ">=3.11"` and generate `server/uv.lock` with the minimal FastAPI, Pydantic, HTTP transport, pytest, and server dependencies.
-- [ ] 1.2 Create `web/package.json`, `web/package-lock.json`, `web/index.html`, Vite/TypeScript/Vitest/Playwright configuration, and `web/src/main.tsx` using Node 24.14.0 only.
-- [ ] 1.3 Create the Module 00 root operational files `.env.example`, `.gitignore`, and `README.md` with separate development commands, optional production static hosting, and both cumulative smoke commands.
-- [ ] 1.4 Verify clean locked installs and configuration loading, then commit the reproducible scaffold task group without staging pre-existing unrelated changes.
+- [x] 1.1 Verify the active toolchain reports Node 24.14.0/npm 11.9.0 and Python 3.11.9/uv 0.10.9, then create `server/pyproject.toml` with `requires-python = ">=3.11"` and generate `server/uv.lock` with the minimal FastAPI, Pydantic, HTTP transport, pytest, and server dependencies.
+- [x] 1.2 Create `web/package.json`, `web/package-lock.json`, `web/index.html`, and Vite/TypeScript/Vitest/Playwright configuration using Node 24.14.0 only; defer the production entry to the tested frontend implementation task.
+- [x] 1.3 Create the Module 00 root operational files `.env.example`, `.gitignore`, and `README.md` with separate development commands, optional production static hosting, and both cumulative smoke commands.
+- [x] 1.4 Verify clean locked installs and configuration loading, then commit the reproducible scaffold task group without staging pre-existing unrelated changes.
 
 ## 2. Backend platform foundation
 
@@ -17,7 +17,7 @@
 ## 3. Frontend application shell
 
 - [ ] 3.1 Add Vitest cases for descriptor ordering, duplicate route IDs, duplicate mount/path providers, and mount/path mismatches, then implement the `import.meta.glob` route registry under `web/src/app/`.
-- [ ] 3.2 Add Vitest rendering/navigation cases, then implement the application shell, error boundary, navigation, and neutral fallbacks for `/scenarios`, `/overview`, `/negotiation`, and `/reports` under `web/src/app/`.
+- [ ] 3.2 Add Vitest rendering/navigation cases, then implement `web/src/main.tsx`, the application shell, error boundary, navigation, and neutral fallbacks for `/scenarios`, `/overview`, `/negotiation`, and `/reports` under `web/src/app/`.
 - [ ] 3.3 Configure Playwright and add `web/tests/smoke/project_setup/` coverage proving that all four stable URLs are navigable without any later business module.
 - [ ] 3.4 Run Vitest and Playwright for the frontend shell, then commit the frontend task group without unrelated paths.
 

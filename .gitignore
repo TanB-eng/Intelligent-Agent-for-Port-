@@ -1,0 +1,11 @@
+.env
+*.db
+__pycache__/
+*.py[cod]
+.pytest_cache/
+server/.venv/
+web/node_modules/
+web/dist/
+web/playwright-report/
+web/test-results/
+
