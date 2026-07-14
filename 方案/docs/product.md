@@ -28,6 +28,22 @@ Version: 1.1
 4. 三种对照策略(FCFS / 单智能体 / 多智能体)的同源评测;
 5. 核心界面:场景控制台、港区态势总览、智能体协商时间线、候选方案对比、恢复调度甘特图、决策报告。
 
+### MVP 能力所有者
+
+| 能力 | 唯一所有模块 |
+|---|---|
+| 工程入口与健康检查 | 00-project-setup |
+| 场景数据与冻结快照 | 01-scenario-data |
+| FCFS、调度、仿真、指标与哈希 | 02-deterministic-engine |
+| 场景控制台、港区态势总览、运行 API、基础甘特图 | 03-run-api-frontend |
+| 三方提案、冲突矩阵、候选对比 | 04-proposals-candidates |
+| 单轮共识、协调选择、重放、决策报告 | 05-consensus-selection |
+| 让步、第二轮、兜底和不可行诊断 | 06-concessions-fallback |
+| 自然语言事件解析预览 | 07-event-parse |
+| SSE、checkpoint、恢复、时延预算和回放 | 08-reliability |
+| 三臂评测、消融和评测报告 | 09-evaluation |
+| 部署、演示、答辩和彩排 | 10-demo-materials |
+
 ## 四、明确不做（非目标）
 
 - 实时 AIS、真实 TOS、真实设备控制;

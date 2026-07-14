@@ -176,13 +176,28 @@ duration_minutes = ((raw_minutes + 14) // 15) × 15
 
 ## 十一、核心数据契约
 
-`ParsedEvent`、`ScenarioSnapshot`(含资源日历、原始计划、成本常数、版本)、`AgentProposal`、`ProposalAction`、`Conflict`、`Concession`、`CandidateEvaluation`、`ResolutionOption`(仅已验证可行候选)、`NegotiationResponse`、`SelectedOption`、`RecoveryPlan`、`SimulationResult`、`RunEvent`(递增 seq)、`ReferencePreferenceSet`、`PolicyProvenance` / `PlanProvenance` / `MetricProvenance`。
+字段级公共契约以 `方案/docs/contracts/*` 为唯一权威：
+
+| 契约 | 所有者 | 主要消费者 |
+|---|---|---|
+| `platform.md` | Module 00 | 全模块、前后端 |
+| `scenario.md` | Module 01 | 02/03/04/07/09、前端 |
+| `engine.md` | Module 02 | 03/04/05/06/09、前端 |
+| `run-api.md` | Module 03 | 04–10、前端 |
+| `coordination.md` 中提案/候选类型 | Module 04 | 05/06/08/09、前端 |
+| `coordination.md` 中评价/选择类型 | Module 05 | 06/08/09、前端 |
+| `coordination.md` 中让步类型 | Module 06 | 08/09、前端 |
+| `event-parse.md` | Module 07 | 01/03、前端 |
+| `reliability.md` | Module 08 | 03/05/06/09、前端 |
+| `evaluation.md` | Module 09 | Module 10、前端 |
+
+模块文件只引用契约，不复制字段形状。后续模块只能依赖已发布契约，不能引用其他模块内部 Pydantic/SQLAlchemy/TypeScript 实现。
 
 来源追踪定位为**来源追溯**而非因果证明:策略字段 → `action_id`/`concession_id`/默认规则 ID;计划字段 → `policy_hash` + 调度规则 ID + `engine_version`;指标 → `plan_hash` + 公式版本 + 输入字段。
 
 ## 十二、规范化哈希
 
-统一 `canonical_json_sha256(value)`:全部数值为整数;对象键按 Unicode 码点排序;无空白 JSON;UTF-8 + NFC;无序 ID 集合先排序;SHA-256;展示理由、时间戳和自然语言不进哈希。
+`canonical_json_sha256(value)` 由 Module 01 唯一拥有：全部数值为整数；对象键按 Unicode 码点排序；无空白 JSON；UTF-8 + NFC；无序 ID 集合先排序；SHA-256。Module 02 复用它构建后三个哈希，不得另写规范化实现；展示理由、时间戳和自然语言不进哈希。
 
 哈希链:`snapshot_hash` → `policy_hash`(策略字段+snapshot_hash+engine_version) → `plan_hash`(调度结果+policy_hash+snapshot_hash) → `metrics_hash`(整数指标+plan_hash+metrics_version)。
 
@@ -200,7 +215,7 @@ POST /api/v1/runs/{id}/resume
 GET  /api/v1/evaluations/latest
 ```
 
-`POST /runs` 只接收用户确认后的结构化参数:成功 202、非法 422、已有活动运行 409。SSE 事件先写库再推送;断开只影响展示,不改变运行状态。
+`POST /api/v1/runs` 只接收用户确认后的结构化参数：成功 202、非法 422、已有活动运行 409。SSE 事件先写库再推送；断开只影响展示，不改变运行状态。请求、响应、字段类型和错误码分别以 `run-api.md`、`event-parse.md`、`reliability.md`、`evaluation.md` 为准。
 
 ## 十四、运行状态与失败语义
 
@@ -250,22 +265,60 @@ queued | running | paused | completed | failed
 | 00 | project-setup | — | 前后端骨架可启动 |
 | 01 | scenario-data | 00 | 场景可加载、快照可哈希 |
 | 02 | deterministic-engine | 01 | 引擎黄金测试通过 |
-| 03 | run-api-frontend | 02 | 页面可跑 FCFS 并看甘特图(**纵向切片**) |
-| 04 | proposals-candidates | 03 | 假模型下提案→冲突→候选 |
-| 05 | consensus-selection | 04 | 单轮共识全流程+哈希重放 |
-| 06 | concessions-fallback | 05 | 让步/第二轮/兜底/不可行分支 |
-| 07 | event-parse | 03 | 自然语言事件→确认→推演 |
-| 08 | reliability | 05 | SSE/checkpoint/暂停恢复/时延预算 |
-| 09 | evaluation | 06,08 | 三臂评测报告 |
-| 10 | demo-materials | 09 | 演示与答辩就绪 |
+| 03 | run-api-frontend | 01,02 | 页面可跑 FCFS、看态势/甘特图(**纵向切片**) |
+| 04 | proposals-candidates | 01,02,03 | 假模型下提案→冲突→候选 |
+| 05 | consensus-selection | 02,03,04 | 单轮共识全流程+哈希重放 |
+| 06 | concessions-fallback | 03,04,05 | 让步/第二轮/兜底/不可行分支 |
+| 07 | event-parse | 01,03 | 自然语言事件→确认→推演 |
+| 08 | reliability | 03,05,06 | SSE/checkpoint/暂停恢复/时延预算 |
+| 09 | evaluation | 01,02,04,05,06,08 | 三臂评测报告 |
+| 10 | demo-materials | 03,04,05,06,07,08,09 | 演示与答辩就绪 |
 
-## 十八、目录结构原则
+表中只列直接调用或直接消费契约的依赖；所有编号均小于当前模块编号，无循环。后续模块不得把传递依赖当作可直接使用的内部接口。
+
+## 十八、数据与持久化唯一所有权
+
+| 模块 | 唯一拥有的数据/持久化结构 | 公开访问方式 |
+|---|---|---|
+| 00 | `ApiError`、`HealthResponse`；无业务表 | platform contract |
+| 01 | 场景 JSON、资源日历、原始计划、`ScenarioSnapshot`、`snapshot_hash` | `ScenarioService` |
+| 02 | `ResolvedPolicy`、`RecoveryPlan`、`SimulationResult`、引擎 provenance | 纯函数 Engine API |
+| 03 | `runs`、`run_events`、运行最终结果 | `RunService`、`RunEventWriter`、只读 Run API |
+| 04 | `agent_proposals`、`conflicts`、`candidate_sets`、`candidate_evaluations`、`reference_preference_sets` | `ProposalService`、`CandidateService` |
+| 05 | `negotiation_responses`、`selected_options`、`decision_traces` | `ConsensusService` |
+| 06 | `concessions` | `ConcessionService` |
+| 07 | `ParsedEvent`；无持久化表 | Event Parse API |
+| 08 | `checkpoints.db` 中 LangGraph checkpoint；无 app.db 业务表 | `ReliabilityRunner` |
+| 09 | `evaluation_runs`、`evaluation_results`、评测报告 | Evaluation API/CLI |
+| 10 | 无运行时数据 | 文档交付物 |
+
+场景定义只存在版本化 JSON，不建立第二份 `scenarios` 数据库真相。`runs.snapshot_json` 是冻结副本，字段语义仍归 Module 01。跨模块写必须调用所有者服务；跨模块读使用发布的只读接口，不直接访问其他模块表。
+
+## 十九、产品能力唯一所有者
+
+| 产品能力 | 所有模块 |
+|---|---|
+| 工程入口、健康检查、模块注册器 | 00 |
+| 场景文件、资源日历、冻结快照 | 01 |
+| FCFS、调度、仿真、指标、哈希 | 02 |
+| 场景控制台、港区态势总览、FCFS 甘特图、运行 API | 03 |
+| 提案卡、冲突矩阵、候选对比、候选生成子流程 | 04 |
+| 单轮协商子图、接受/拒绝、协调选择、重放、决策报告 | 05 |
+| 两轮组合图、让步节点、过期候选、不可行诊断 | 06 |
+| 自然语言事件解析与确认前预览 | 07 |
+| SSE、checkpoint、暂停恢复、时延预算、历史回放 | 08 |
+| 三臂评测、消融、评测报告 API | 09 |
+| 部署说明、演示脚本、答辩材料、彩排清单 | 10 |
+
+## 二十、目录与文件所有权原则
 
 ```text
 web/                  前端
 server/               后端(引擎、智能体、API 分层清晰)
 server/data/scenarios/ 版本化场景与数据来源说明
-方案/docs/            本文档体系(全局五文档 + modules/)
+方案/docs/            本文档体系(全局文档 + contracts/ + modules/)
 ```
 
-引擎(纯函数、可确定性测试)与智能体层(模型调用)物理分离;任何模型输出进入引擎前必须经 Pydantic 闭集校验。
+模块默认拥有 `server/app/modules/<module>/`、`web/src/features/<module>/`、`tests/unit/<module>/`、`tests/integration/<module>/`、`tests/smoke/<module>/`。Module 00 另拥有根配置、应用入口、锁文件和稳定模块注册器；后续模块通过自己目录内的 router/route descriptor 注册，不直接修改其他模块文件。
+
+引擎（纯函数、可确定性测试）与智能体层（模型调用）物理分离；任何模型输出进入引擎前必须经 Pydantic 闭集校验。公共组合规则需要变化时，先做契约影响分析；不能在当前模块中越界修改前序模块内部文件。
