@@ -1,7 +1,7 @@
 # product.md — 港链灵枢产品文档
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.1
 ```
 

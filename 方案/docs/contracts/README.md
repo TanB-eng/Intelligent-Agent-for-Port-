@@ -1,7 +1,7 @@
 # 公共契约索引与治理规则
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 00 — project-setup
 Consumers: Module 00–10, web, server, tests

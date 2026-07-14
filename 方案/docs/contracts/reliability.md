@@ -1,7 +1,7 @@
 # SSE、暂停恢复与时延降级契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 08 — reliability
 Consumers: web, Module 03, 05, 06, 09, tests

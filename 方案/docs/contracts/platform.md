@@ -1,7 +1,7 @@
 # 平台公共契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 00 — project-setup
 Consumers: all modules, web, server, tests

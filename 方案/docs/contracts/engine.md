@@ -1,7 +1,7 @@
 # 确定性引擎契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 02 — deterministic-engine
 Consumers: Module 03, 04, 05, 06, 09, web

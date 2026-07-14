@@ -1,8 +1,8 @@
 # 港链灵枢 BoT_eng 文档治理与模块边界修订设计
 
 ```text
-Status: Awaiting Written Spec Review
-Version: 0.1
+Status: Approved and Implemented
+Version: 1.0
 Date: 2026-07-14
 ```
 

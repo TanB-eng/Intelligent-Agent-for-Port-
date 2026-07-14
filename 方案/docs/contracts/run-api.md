@@ -1,7 +1,7 @@
 # 场景查询与运行 API 契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 03 — run-api-frontend
 Consumers: web, Module 04–10, tests

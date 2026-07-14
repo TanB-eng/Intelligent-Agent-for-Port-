@@ -1,7 +1,7 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.1
 ```
 

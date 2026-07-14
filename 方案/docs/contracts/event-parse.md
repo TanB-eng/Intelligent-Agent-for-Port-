@@ -1,7 +1,7 @@
 # 事件解析 API 契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 07 — event-parse
 Consumers: web, Module 01, Module 03, tests

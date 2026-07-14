@@ -1,7 +1,7 @@
 # 提案、候选、协商与让步契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 04 (proposal/candidate), Module 05 (consensus/selection), Module 06 (concession)
 Consumers: Module 02, 03, 08, 09, web, tests

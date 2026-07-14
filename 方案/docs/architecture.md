@@ -1,7 +1,7 @@
 # architecture.md — 系统架构与公共契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.1
 ```
 

@@ -1,7 +1,7 @@
 # tech-stack.md — 技术栈与实现约束
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.1
 ```
 

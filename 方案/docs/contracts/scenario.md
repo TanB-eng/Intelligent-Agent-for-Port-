@@ -1,7 +1,7 @@
 # 场景与冻结快照契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 01 — scenario-data
 Consumers: Module 02, 03, 04, 07, 09, web

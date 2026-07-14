@@ -1,7 +1,7 @@
 # 三臂评测与报告契约
 
 ```text
-Status: Draft — Global Validation In Progress
+Status: Approved for Module 00
 Version: 1.0
 Owner: Module 09 — evaluation
 Consumers: web, Module 01–08 read models, Module 10, tests
