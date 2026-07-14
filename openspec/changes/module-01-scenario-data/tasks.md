@@ -7,10 +7,10 @@
 
 ## 2. Canonical JSON and snapshot hashing
 
-- [ ] 2.1 Add unit tests for NFC string/key normalization, Unicode code-point key ordering, compact UTF-8 bytes, preserved array order, integer/boolean distinction, float and unsupported-value rejection, normalized-key collisions, and the two explicit unordered ID-set fields.
-- [ ] 2.2 Add a manually reproducible golden JSON fixture with expected canonical bytes and SHA-256, then implement the single public `canonical_json_sha256` function until all canonicalization tests pass.
-- [ ] 2.3 Add snapshot-hash tests proving exactly `snapshot_hash` and `scenario_start_at` are excluded while original-plan, desired-soft-demand, override, resource, cargo, rate, and cost fields participate; implement hash construction without a Module 02 dependency.
-- [ ] 2.4 Run the focused canonical/hash tests and commit the hashing task group without unrelated paths.
+- [x] 2.1 Add unit tests for NFC string/key normalization, Unicode code-point key ordering, compact UTF-8 bytes, preserved array order, integer/boolean distinction, float and unsupported-value rejection, normalized-key collisions, and the two explicit unordered ID-set fields.
+- [x] 2.2 Add a manually reproducible golden JSON fixture with expected canonical bytes and SHA-256, then implement the single public `canonical_json_sha256` function until all canonicalization tests pass.
+- [x] 2.3 Add snapshot-hash tests proving exactly `snapshot_hash` and `scenario_start_at` are excluded while original-plan, desired-soft-demand, override, resource, cargo, rate, and cost fields participate; implement hash construction without a Module 02 dependency.
+- [x] 2.4 Run the focused canonical/hash tests and commit the hashing task group without unrelated paths.
 
 ## 3. Override compilation and immutable freezing
 

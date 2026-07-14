@@ -1,29 +1,16 @@
-import hashlib
 import json
 from pathlib import Path
-from typing import Any
 
 from pydantic import ValidationError
 
+from .errors import ScenarioDataError
+from .hashing import canonical_json_sha256
 from .models import (
     ScenarioDefinition,
     ScenarioOverrides,
     ScenarioSnapshot,
     ScenarioSummary,
 )
-
-
-class ScenarioDataError(ValueError):
-    def __init__(
-        self,
-        code: str,
-        message: str,
-        details: dict[str, Any] | None = None,
-    ) -> None:
-        super().__init__(message)
-        self.code = code
-        self.message = message
-        self.details = details
 
 
 class ScenarioService:
@@ -114,14 +101,7 @@ class ScenarioService:
             for key, value in payload.items()
             if key != "scenario_start_at"
         }
-        digest = hashlib.sha256(
-            json.dumps(
-                hash_payload,
-                ensure_ascii=False,
-                separators=(",", ":"),
-                sort_keys=True,
-            ).encode("utf-8")
-        ).hexdigest()
+        digest = canonical_json_sha256(hash_payload)
         return ScenarioSnapshot(**payload, snapshot_hash=digest)
 
     def _get_definition(self, scenario_id: str) -> ScenarioDefinition:

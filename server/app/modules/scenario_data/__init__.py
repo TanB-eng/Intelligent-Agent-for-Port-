@@ -10,12 +10,13 @@ from .models import (
     ScenarioSummary,
     Vessel,
 )
-from .service import ScenarioDataError, ScenarioService
+from .service import ScenarioService
 
 
 __all__ = [
     "Berth",
     "CargoBatch",
+    "canonical_json_sha256",
     "CostParameters",
     "DesiredRecoveryWindow",
     "ResourceCapacityInterval",
@@ -27,3 +28,5 @@ __all__ = [
     "ScenarioSummary",
     "Vessel",
 ]
+from .errors import ScenarioDataError
+from .hashing import canonical_json_sha256
