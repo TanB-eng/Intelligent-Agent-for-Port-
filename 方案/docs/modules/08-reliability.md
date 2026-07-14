@@ -1,46 +1,76 @@
-# 08-reliability — 可靠性:SSE、checkpoint、时延预算（核心模块）
+# 08-reliability — SSE、checkpoint 与时延预算
 
 ## 1. 模块目标
 
-把系统从"能跑通"升级为"打不死":SSE 实时推送与断线续传、LangGraph checkpoint 暂停恢复、单写入器、55/85 秒时延预算、真实模型接入、历史回放。
+在不改变业务节点语义的前提下，为完整两轮图增加实时事件、断线续传、暂停恢复、时限降级、真实模型适配和历史回放。
 
 ## 2. 负责功能
 
-- **SSE**:`GET /runs/{id}/events`,事件先写库再推送、递增 seq、`Last-Event-ID` 续传;断开只影响展示;前端从轮询切换为 SSE(03 的轮询保留为降级);
-- **持久化加固**:`app.db` WAL + busy_timeout 5000 + 单一 `asyncio.Queue` 写入器,SSE/查询走只读连接;`checkpoints.db` 接入 LangGraph SQLite checkpointer;
-- **状态机补全**:`paused`(模型超时/429/服务不可用/进程重启)、`POST /runs/{id}/resume` 从失败节点继续、进程重启后未完成运行转 paused;
-- **时延预算(D-010)**:阶段时限与 token 上限按 architecture.md 十五配置;55s 软预算跳过第二轮走时间预算兜底;85s 硬预算进入 paused 并展示历史回放入口;
-- **真实模型接入**:DeepSeek JSON mode、重试语义(传输错误 ≤2 次、结构化修复 1 次)、每阶段延迟/tokens/失败原因记录、审计保存实际模型版本(D-014);
-- **历史回放**:明确标注的已完成运行回放(云 API 不可用时的唯一模式,D-018)。
+SSE/Last-Event-ID、checkpoint、进程重启暂停、resume、单写队列/WAL、55/85秒预算、DeepSeek 传输重试、延迟/tokens 审计和回放模式。
 
 ## 3. 明确不负责
 
-评测(09)、演示材料(10)。
+不重新实现提案/候选/共识/让步，不直接写业务表，不执行正式三臂评测，不制作比赛材料。
 
-## 4. 错误与边界情况（必测清单）
+## 4. 用户旅程
 
-- SSE 断线 → 重连带 Last-Event-ID → 事件不丢不重;页面刷新恢复现场;
-- 进程杀死重启 → 运行转 paused → resume 从 checkpoint 继续且已完成节点不重算;
-- 模型超时/429 注入 → 重试 → 耗尽 → paused;
-- 55s 软预算触发:确实跳过第二轮且结果标注时间预算兜底;85s 硬预算触发 → paused + 回放入口;
-- 业务写入、事件追加、checkpoint 三路并发无 `database is locked`;
-- 真实模型冒烟:主场景一次完整运行,记录各阶段实测延迟(据此调整时限,变更写 decisions.md)。
+操作者启动多智能体运行 → SSE 实时看到事件 → 刷新/断网后从最后 seq 恢复 → 模型故障时看到 paused 并恢复，或进入明确标注回放。
 
-## 5. 依赖 / 被依赖
+## 5. 前端页面/组件
 
-依赖 05(06 完成后接入其分支更完整,建议在 06 之后执行);被 09/10 依赖。
+拥有 SSE 数据源、连接状态、恢复按钮、软/硬预算标签和历史回放标识；业务时间线组件仍归05/06。
 
-## 6. 测试方法
+## 6. 后端 API
 
-pytest + 故障注入(假模型超时/429 剧本);进程重启用子进程测试;并发压测脚本;真实模型仅受控冒烟。
+拥有 `GET /api/v1/runs/{id}/events` 和 `POST /api/v1/runs/{id}/resume`。
 
-## 7. 验收标准
+## 7. 服务/业务逻辑
 
-- [ ] 必测清单全绿;
-- [ ] 主场景真实模型完整运行成功且中位耗时数据落库;
-- [ ] 页面刷新、SSE 断线、进程重启均不丢失已完成节点;
-- [ ] progress.md 更新,实测延迟与时限调整记录 decisions.md。
+`ReliabilityRunner` 包装 Module 06 完整图；SSE broker、checkpoint adapter、单写队列、时限控制、模型 client/retry 和 replay loader。
 
-## 8. 当前状态 / 待办
+## 8. 本模块拥有的数据表/数据结构
 
-未开始。Open Questions:实测延迟若显示 60s 中位不可达,回到 decisions.md 议阶段时限/提示词长度,不擅自砍协商轮次。
+唯一拥有 `checkpoints.db` 接入与 lifecycle；不拥有 app.db 表。运行状态/事件通过 Module 03 RunService/RunEventWriter 写入。
+
+## 9. 本模块拥有的文件和目录
+
+`server/app/modules/reliability/`、`web/src/features/reliability/`、`tests/unit/reliability/`、`tests/integration/reliability/`、`tests/smoke/reliability/`。
+
+## 10. 公共契约
+
+实现 `reliability.md`，消费 `run-api.md`、Module 05 选择服务和 Module 06 完整两轮图。
+
+## 11. 依赖的前序模块
+
+直接依赖 Module 03、05、06；不能只声明依赖05。
+
+## 12. 依赖本模块的后续模块
+
+Module 09 使用可靠运行器执行真实评测，Module 10 使用 SSE/恢复/回放演示路径。
+
+## 13. 错误和边界情况
+
+断线重连、重复 Last-Event-ID、进程杀死、checkpoint 缺失、429/超时、55/85秒、数据库写锁、回放来源缺失和非 paused 恢复均有明确结果。
+
+## 14. 测试方法
+
+故障注入、SSE 不丢不重、子进程重启、并发写、预算虚拟时钟、回放标签；真实模型1次只验证连通，至少3次完整运行才计算中位时延；累计 smoke 全跑。
+
+## 15. 验收标准
+
+- 刷新/SSE断线/进程重启不丢已完成节点；
+- 55秒跳过第二轮并标注兜底，85秒 paused+回放入口；
+- 3次真实主场景运行均记录阶段延迟、tokens、模型版本，才报告中位数；
+- 云 API 不可用时不伪造实时协商。
+
+## 16. 实施阶段摘要
+
+OpenSpec change：`module-08-reliability`。阶段：单写队列/checkpoint → SSE → resume → 时限/模型重试 → 回放/故障测试。
+
+## 17. 当前状态
+
+未开始；依赖 Module 06 已验证归档，按串行顺序在 Module 07 后实施。
+
+## 18. 开放问题/后续事项
+
+若3次实测中位时延仍超过60秒，必须记录新决定调整提示词/阶段预算；不得擅自删除核心一轮协商。
