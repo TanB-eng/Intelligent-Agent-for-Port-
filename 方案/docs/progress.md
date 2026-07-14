@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: 模块01实施完成、等待归档
-Version: 1.7
+Status: 模块01完成、下一步模块02
+Version: 1.8
 ```
 
 ## 当前阶段
 
-模块00已完成并归档。模块01的场景模型、加载、校验、冻结、override 日历编译与规范化哈希已实现；3个精修预设和30个回归结构骨架均可加载。OpenSpec change `module-01-scenario-data` 的27项 tasks、模块测试、累计 smoke 和边界审计已完成，当前等待 spec sync/archive，不进入 Module 02。
+模块00、模块01均已完成并归档。模块01的场景模型、加载、校验、冻结、override 日历编译与规范化哈希已实现；3个精修预设和30个回归结构骨架均可加载。OpenSpec change `module-01-scenario-data` 已同步三份稳定 specs，并归档到 `openspec/changes/archive/2026-07-14-module-01-scenario-data/`。下一步在新对话启动模块02。
 
 ## 已完成
 
@@ -31,6 +31,7 @@ Version: 1.7
 - 2026-07-14：创建 OpenSpec change `module-01-scenario-data`，生成 `scenario-catalog`、`scenario-snapshot`、`canonical-json-hashing` 三份 capability spec、design 和含27项未开始任务的 tasks；`openspec validate module-01-scenario-data --strict` 通过，4/4 artifacts complete。未运行 apply，未新增生产代码。
 - 2026-07-15：用户批准 `/opsx:apply module-01-scenario-data`。按任务组提交 `ec1c698` 场景契约与服务、`cf4dc5b` canonical hash、`97e168c` 冻结与日历、`18a4d68` 33个合成场景、`cf05388` integration/smoke。Module 00 自动发现要求每个业务包提供 router descriptor，因此 Module 01 在 owned 目录提供空 descriptor 以保持应用启动，但没有注册 HTTP endpoint。
 - 2026-07-15：边界扫描确认没有 Module 02、SQLAlchemy 或 HTTP method decorator 依赖；实现 diff 只落在章程第9节五个 owned 目录，另有 OpenSpec `tasks.md` 勾选及本次全局文档协调两类治理元数据例外。30个回归场景按用户批准采用最小结构骨架，比赛主场景精修为2泊位、4岸桥、3船、6批次共40 TEU。
+- 2026-07-15：用户验收模块01通过。`openspec archive module-01-scenario-data -y` 将 `canonical-json-hashing`、`scenario-catalog`、`scenario-snapshot` 三份 delta spec 同步为主 specs（共新增11项 requirements），并将 change 归档为 `openspec/changes/archive/2026-07-14-module-01-scenario-data/`；当前无 active change。
 
 ## 验证结果
 
@@ -93,9 +94,9 @@ Change 'module-00-project-setup' is valid
 
 ## 下一步
 
-1. 同步三份 capability spec 并归档 `module-01-scenario-data`；
-2. 归档后记录 change ID 与最终提交；
-3. 在新上下文启动 Module 02，不在本对话实现调度或求解语义。
+1. 在新对话读取最新全局文档、`modules/02-deterministic-engine.md` 与 Module 01 稳定公共契约；
+2. 恢复 Git/OpenSpec 状态并审查 Module 02 边界；
+3. 为 Module 02 创建独立 change，不在本对话实现调度或求解语义。
 
 ---
 

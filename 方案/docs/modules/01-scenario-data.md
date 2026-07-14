@@ -71,8 +71,8 @@ OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/�
 
 ## 17. 当前状态
 
-实施与测试完成、等待 OpenSpec 归档。`module-01-scenario-data` 已按五个任务组提交实现；27项 tasks 完成，严格校验、边界审计和累计回归通过。本模块未新增 HTTP endpoint、数据库或 Module 02 求解语义。
+模块01完成、下一步模块02。OpenSpec change `module-01-scenario-data` 已同步三份稳定 capability spec，并归档到 `openspec/changes/archive/2026-07-14-module-01-scenario-data/`；27项 tasks、严格校验、边界审计和累计回归均完成。本模块未新增 HTTP endpoint、数据库或 Module 02 求解语义。
 
 ## 18. 开放问题/后续事项
 
-已批准的契约取值：原始结束时间直接保存为 `original_end_minute`，不调用 Module 02 推导；无序 ID 集合仅为 `closed_berth_ids` 与 `compatible_vessel_ids`，其余公共数组按契约指定顺序保留。30个回归场景已按“结构骨架 + 主场景精修”交付并通过结构校验；求解语义在 Module 02 关闭。当前 OpenSpec core profile 未安装独立 `/opsx:verify` workflow，实施采用逐 spec/manual verification 加 `openspec validate --strict` 的等价核验，归档前保留该说明。
+已批准的契约取值：原始结束时间直接保存为 `original_end_minute`，不调用 Module 02 推导；无序 ID 集合仅为 `closed_berth_ids` 与 `compatible_vessel_ids`，其余公共数组按契约指定顺序保留。30个回归场景已按“结构骨架 + 主场景精修”交付并通过结构校验；求解语义在 Module 02 关闭。OpenSpec core profile 未安装独立 `/opsx:verify` workflow，本模块以逐 spec/manual verification 加 `openspec validate --strict` 完成等价核验，该例外已随归档记录保留。
