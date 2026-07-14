@@ -1,0 +1,33 @@
+{
+  "scenario_id": "competition-main",
+  "scenario_version": "1.0.0",
+  "name": "比赛主场景",
+  "description": "台风封港八小时后的三船六批次合成恢复场景，保存结构性软需求竞争。",
+  "preset_kind": "competition",
+  "synthetic_data": true,
+  "default_closure_minutes": 480,
+  "default_closed_berth_ids": [],
+  "default_available_crane_count": 4,
+  "scenario_start_at": "2026-07-15T00:00:00Z",
+  "planning_horizon_minutes": 4320,
+  "berths": [
+    {"berth_id": "berth-c1", "name": "主场景一号泊位", "compatible_vessel_ids": ["vessel-c1", "vessel-c2", "vessel-c3"], "availability": [{"start_minute": 0, "end_minute": 4320, "capacity": 1}]},
+    {"berth_id": "berth-c2", "name": "主场景二号泊位", "compatible_vessel_ids": ["vessel-c1", "vessel-c2"], "availability": [{"start_minute": 0, "end_minute": 4320, "capacity": 1}]}
+  ],
+  "crane_capacity_calendar": [{"start_minute": 0, "end_minute": 4320, "capacity": 4}],
+  "vessels": [
+    {"vessel_id": "vessel-c1", "name": "医疗保障轮", "eta_minute": 420, "workload_teu": 14, "max_crane_count": 3, "original_berth_id": "berth-c1", "original_start_minute": 60, "original_end_minute": 180, "original_crane_count": 2, "desired_recovery_window": {"start_minute": 480, "end_minute": 720}, "desired_crane_count": 3},
+    {"vessel_id": "vessel-c2", "name": "冷链班轮", "eta_minute": 450, "workload_teu": 14, "max_crane_count": 3, "original_berth_id": "berth-c2", "original_start_minute": 90, "original_end_minute": 210, "original_crane_count": 2, "desired_recovery_window": {"start_minute": 540, "end_minute": 780}, "desired_crane_count": 2},
+    {"vessel_id": "vessel-c3", "name": "综合货运轮", "eta_minute": 480, "workload_teu": 12, "max_crane_count": 2, "original_berth_id": "berth-c1", "original_start_minute": 240, "original_end_minute": 360, "original_crane_count": 2, "desired_recovery_window": {"start_minute": 720, "end_minute": 960}, "desired_crane_count": 2}
+  ],
+  "cargo_batches": [
+    {"cargo_batch_id": "cargo-c1-medical", "vessel_id": "vessel-c1", "teu": 7, "criticality": "emergency", "connection_deadline_minute": 720, "original_sequence": 0},
+    {"cargo_batch_id": "cargo-c1-normal", "vessel_id": "vessel-c1", "teu": 7, "criticality": "normal", "connection_deadline_minute": null, "original_sequence": 1},
+    {"cargo_batch_id": "cargo-c2-cold", "vessel_id": "vessel-c2", "teu": 7, "criticality": "cold_chain", "connection_deadline_minute": 780, "original_sequence": 0},
+    {"cargo_batch_id": "cargo-c2-normal", "vessel_id": "vessel-c2", "teu": 7, "criticality": "normal", "connection_deadline_minute": null, "original_sequence": 1},
+    {"cargo_batch_id": "cargo-c3-normal-a", "vessel_id": "vessel-c3", "teu": 6, "criticality": "normal", "connection_deadline_minute": null, "original_sequence": 0},
+    {"cargo_batch_id": "cargo-c3-normal-b", "vessel_id": "vessel-c3", "teu": 6, "criticality": "normal", "connection_deadline_minute": null, "original_sequence": 1}
+  ],
+  "crane_rate_teu_per_hour": 20,
+  "cost_parameters": {"delay_cost_cents_per_minute": 120, "miss_penalty_cents_per_teu": 12000, "berth_change_cost_cents": 50000}
+}

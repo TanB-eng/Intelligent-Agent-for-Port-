@@ -21,11 +21,11 @@
 
 ## 4. Versioned synthetic scenario catalog
 
-- [ ] 4.1 Add `server/data/scenarios/README.md` documenting synthetic provenance, schema/version conventions, stable IDs, default display anchors, and the non-solving meaning of desired soft-demand fields.
-- [ ] 4.2 Add the basic, competition, and pressure preset JSON files; ensure the competition default snapshot meets the approved structural predicate and all three files contain complete original plans and resource calendars.
-- [ ] 4.3 Add thirty individually versioned regression JSON files covering schema/reference/calendar/override/hash boundary combinations without embedding feasible, infeasible, or scarcity labels.
-- [ ] 4.4 Add catalog enumeration tests requiring exactly 33 unique scenario IDs, the approved preset-kind counts, deterministic summary order, valid default snapshots, and stable hashes for every file.
-- [ ] 4.5 Run all catalog tests and commit the scenario-data task group without unrelated paths.
+- [x] 4.1 Add `server/data/scenarios/README.md` documenting synthetic provenance, schema/version conventions, stable IDs, default display anchors, and the non-solving meaning of desired soft-demand fields.
+- [x] 4.2 Add the basic, competition, and pressure preset JSON files; ensure the competition default snapshot meets the approved structural predicate and all three files contain complete original plans and resource calendars.
+- [x] 4.3 Add thirty individually versioned regression JSON files covering schema/reference/calendar/override/hash boundary combinations without embedding feasible, infeasible, or scarcity labels.
+- [x] 4.4 Add catalog enumeration tests requiring exactly 33 unique scenario IDs, the approved preset-kind counts, deterministic summary order, valid default snapshots, and stable hashes for every file.
+- [x] 4.5 Run all catalog tests and commit the scenario-data task group without unrelated paths.
 
 ## 5. Integration and cumulative regression
 

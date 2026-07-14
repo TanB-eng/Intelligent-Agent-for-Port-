@@ -1,0 +1,68 @@
+{
+  "scenario_id": "regression-02",
+  "scenario_version": "1.0.0",
+  "name": "回归骨架02",
+  "description": "结构回归骨架02，用于稳定 schema、引用、冻结与哈希输入。",
+  "preset_kind": "regression",
+  "synthetic_data": true,
+  "default_closure_minutes": 30,
+  "default_closed_berth_ids": [],
+  "default_available_crane_count": 2,
+  "scenario_start_at": "2026-07-15T00:00:00Z",
+  "planning_horizon_minutes": 4320,
+  "berths": [
+    {
+      "berth_id": "berth-r02",
+      "name": "回归泊位02",
+      "compatible_vessel_ids": [],
+      "availability": [
+        {
+          "start_minute": 0,
+          "end_minute": 4320,
+          "capacity": 1
+        }
+      ]
+    }
+  ],
+  "crane_capacity_calendar": [
+    {
+      "start_minute": 0,
+      "end_minute": 4320,
+      "capacity": 4
+    }
+  ],
+  "vessels": [
+    {
+      "vessel_id": "vessel-r02",
+      "name": "回归船舶02",
+      "eta_minute": 15,
+      "workload_teu": 10,
+      "max_crane_count": 4,
+      "original_berth_id": "berth-r02",
+      "original_start_minute": 0,
+      "original_end_minute": 60,
+      "original_crane_count": 1,
+      "desired_recovery_window": {
+        "start_minute": 30,
+        "end_minute": 270
+      },
+      "desired_crane_count": 1
+    }
+  ],
+  "cargo_batches": [
+    {
+      "cargo_batch_id": "cargo-r02",
+      "vessel_id": "vessel-r02",
+      "teu": 10,
+      "criticality": "normal",
+      "connection_deadline_minute": null,
+      "original_sequence": 0
+    }
+  ],
+  "crane_rate_teu_per_hour": 20,
+  "cost_parameters": {
+    "delay_cost_cents_per_minute": 102,
+    "miss_penalty_cents_per_teu": 10000,
+    "berth_change_cost_cents": 50000
+  }
+}

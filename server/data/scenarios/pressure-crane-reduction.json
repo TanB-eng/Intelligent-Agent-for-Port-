@@ -1,0 +1,30 @@
+{
+  "scenario_id": "pressure-crane-reduction",
+  "scenario_version": "1.0.0",
+  "name": "岸桥降容压力场景",
+  "description": "封港时间延长且重开后可用岸桥减少的合成边界场景。",
+  "preset_kind": "pressure",
+  "synthetic_data": true,
+  "default_closure_minutes": 600,
+  "default_closed_berth_ids": [],
+  "default_available_crane_count": 2,
+  "scenario_start_at": "2026-07-15T00:00:00Z",
+  "planning_horizon_minutes": 4320,
+  "berths": [
+    {"berth_id": "berth-p1", "name": "压力一号泊位", "compatible_vessel_ids": [], "availability": [{"start_minute": 0, "end_minute": 4320, "capacity": 1}]},
+    {"berth_id": "berth-p2", "name": "压力二号泊位", "compatible_vessel_ids": [], "availability": [{"start_minute": 0, "end_minute": 4320, "capacity": 1}]}
+  ],
+  "crane_capacity_calendar": [{"start_minute": 0, "end_minute": 4320, "capacity": 4}],
+  "vessels": [
+    {"vessel_id": "vessel-p1", "name": "压力测试轮一", "eta_minute": 540, "workload_teu": 12, "max_crane_count": 3, "original_berth_id": "berth-p1", "original_start_minute": 60, "original_end_minute": 180, "original_crane_count": 2, "desired_recovery_window": {"start_minute": 600, "end_minute": 900}, "desired_crane_count": 2},
+    {"vessel_id": "vessel-p2", "name": "压力测试轮二", "eta_minute": 570, "workload_teu": 8, "max_crane_count": 2, "original_berth_id": "berth-p2", "original_start_minute": 180, "original_end_minute": 300, "original_crane_count": 2, "desired_recovery_window": {"start_minute": 660, "end_minute": 960}, "desired_crane_count": 2}
+  ],
+  "cargo_batches": [
+    {"cargo_batch_id": "cargo-p1-cold", "vessel_id": "vessel-p1", "teu": 6, "criticality": "cold_chain", "connection_deadline_minute": 960, "original_sequence": 0},
+    {"cargo_batch_id": "cargo-p1-normal", "vessel_id": "vessel-p1", "teu": 6, "criticality": "normal", "connection_deadline_minute": null, "original_sequence": 1},
+    {"cargo_batch_id": "cargo-p2-medical", "vessel_id": "vessel-p2", "teu": 4, "criticality": "emergency", "connection_deadline_minute": 900, "original_sequence": 0},
+    {"cargo_batch_id": "cargo-p2-normal", "vessel_id": "vessel-p2", "teu": 4, "criticality": "normal", "connection_deadline_minute": null, "original_sequence": 1}
+  ],
+  "crane_rate_teu_per_hour": 20,
+  "cost_parameters": {"delay_cost_cents_per_minute": 130, "miss_penalty_cents_per_teu": 13000, "berth_change_cost_cents": 55000}
+}
