@@ -2,12 +2,12 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.2
+Version: 1.3
 ```
 
 ## 当前阶段
 
-BoT_eng 全局文档修订、验证与 OpenSpec 初始化已完成。尚未开始 Module 00 生产代码；下一阶段是创建 `module-00-project-setup` change。
+Module 00 章程与平台契约缺口已补齐，OpenSpec change `module-00-project-setup` 的 proposal/spec/design/tasks 已生成并通过严格校验。尚未开始生产代码；当前停在人工实施审批门。
 
 ## 已完成
 
@@ -17,8 +17,11 @@ BoT_eng 全局文档修订、验证与 OpenSpec 初始化已完成。尚未开�
 - 2026-07-14：在 architecture 与模块章程中写明数据、契约、文件和产品能力唯一所有者。
 - 2026-07-14：修正直接依赖，全部依赖均指向前序模块；消除 Module 01→02 哈希反向引用。
 - 2026-07-14：11份模块章程全部改为 BoT_eng 规定的18节，并增加 OpenSpec change、owned paths 和累计 smoke 门。
-- 2026-07-14：OpenSpec 以 core profile 初始化，生成 `openspec/config.yaml` 和 Codex 的4个 OPSX skill/command；当前没有 active change。
-- 2026-07-14：本地 Git 使用专用文档修订分支，远端仍为空且未推送。
+- 2026-07-14：核实工作树中的 `openspec/` 与 Codex OPSX 集成文件实际缺失后，已使用 OpenSpec 1.3.1 的 core profile 重新初始化，恢复 `openspec/config.yaml` 和 Codex 的4个 OPSX skill；`openspec status` 确认当前没有 active change。
+- 2026-07-14：文档基线位于已跟踪远端的 `docs/bot-eng-revision`；Module 00 已切换到本地独立分支 `module/00-project-setup`，未处理工作树中的既有无关删除和 `UI效果图/`。
+- 2026-07-14：（更正）此前记录声称已安装 Volta 管理的 Node 22.23.1 与 Python 3.12.13，经 `node -v`/`python --version` 复核该安装并未发生，本机实为 Node 24.14.0/npm 11.9.0/Python 3.11.9。经用户裁决（D-028），改为直接采用本机运行时，tech-stack、Module 00 章程已同步为 Node 24.14.0/Python 3.11.9，`requires-python >=3.11`。
+- 2026-07-14：补齐 Module 00 注册器契约、四个稳定前端挂载路径、文件所有权、双 smoke、LLM 密钥延迟校验和可选静态托管边界。
+- 2026-07-14：创建 OpenSpec change `module-00-project-setup`，生成 proposal、3份 capability spec、design 和含21项未开始任务的 tasks；`openspec validate --strict` 通过，4/4 artifacts complete。
 
 ## 验证结果
 
@@ -37,14 +40,14 @@ Module 00 回测已确认可从全局文档、platform contract 和模块章程�
 
 ## 阻塞项
 
-全局文档门无阻塞。生产代码仍受 OpenSpec 人工实施审批门约束：生成 proposal/spec/design/tasks 后必须等待用户明确批准，当前文档修改授权不能替代代码授权。
+全局文档门和 OpenSpec artifact 门无阻塞。生产代码受人工实施审批门约束：用户明确批准 tasks 前不得运行 `/opsx:apply`、写生产代码或勾选实施任务。
 
 ## 下一步
 
-1. 创建 `module-00-project-setup` change；
-2. 生成 proposal/spec/design/tasks；
-3. 展示实施摘要并等待用户批准；
-4. 批准前不执行 `/opsx:apply`、不创建 `web/`/`server/` 生产代码。
+1. 展示 `module-00-project-setup` 的实施摘要、21项 tasks、拥有路径和验证范围；
+2. 等待用户明确批准实施；
+3. 批准后才执行 `/opsx:apply` 并按任务组提交；
+4. 批准前不创建 `web/`/`server/` 生产代码，不勾选 tasks。
 
 ---
 

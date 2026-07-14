@@ -2,7 +2,7 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.2
+Version: 1.3
 ```
 
 版本来源：以 v2.2.1 架构为主干，合并 55/85 秒预算、哈希规范、状态机和让步裁决；冲突时以 `decisions.md` 为准。
@@ -217,6 +217,10 @@ GET  /api/v1/evaluations/latest
 
 `POST /api/v1/runs` 只接收用户确认后的结构化参数：成功 202、非法 422、已有活动运行 409。SSE 事件先写库再推送；断开只影响展示，不改变运行状态。请求、响应、字段类型和错误码以《前后端对接文档》第5、7、8、9节为准。
 
+### 前端公共挂载点
+
+应用壳固定提供四个跨模块挂载点：`/scenarios`（场景控制台）、`/overview`（港区态势）、`/negotiation`（智能体协商）、`/reports`（决策报告）。Module 00 提供空壳和 fallback；后续模块通过《前后端对接文档》第2节定义的 `RouteDescriptor` 挂载内容，不直接修改应用入口或固定路由表。路径、挂载 ID、自动发现和重复判定以该契约为准。
+
 ## 十四、运行状态与失败语义
 
 ```text
@@ -319,6 +323,6 @@ server/data/scenarios/ 版本化场景与数据来源说明
 方案/docs/            本文档体系(全局文档 + contracts/ + modules/)
 ```
 
-模块默认拥有 `server/app/modules/<module>/`、`web/src/features/<module>/`、`tests/unit/<module>/`、`tests/integration/<module>/`、`tests/smoke/<module>/`。Module 00 另拥有根配置、应用入口、锁文件和稳定模块注册器；后续模块通过自己目录内的 router/route descriptor 注册，不直接修改其他模块文件。
+模块默认拥有 `server/app/modules/<module>/`、`web/src/features/<module>/`、`tests/unit/<module>/`、`tests/integration/<module>/`、`tests/smoke/<module>/`。Module 00 另拥有根配置、应用入口、锁文件、四个固定前端挂载点和稳定模块注册器；后续模块通过自己目录内的 router/route descriptor 注册，不直接修改其他模块文件。后端按模块导入路径字典序加载，前端按 `moduleId`、`routeId`、文件路径字典序加载；重复 ID、重复 method/path 或重复前端挂载点必须启动/构建失败，详细字段规则以平台公共契约为准。
 
 引擎（纯函数、可确定性测试）与智能体层（模型调用）物理分离；任何模型输出进入引擎前必须经 Pydantic 闭集校验。公共组合规则需要变化时，先做契约影响分析；不能在当前模块中越界修改前序模块内部文件。
