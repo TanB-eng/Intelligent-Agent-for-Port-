@@ -80,8 +80,8 @@ OpenSpec change：`module-00-project-setup`。已完成依赖与目录 → healt
 
 ## 17. 当前状态
 
-OpenSpec change `module-00-project-setup` 的21项任务全部完成，严格校验通过。后端 unit/integration 16项、Vitest 8项、后端 smoke 1项、Playwright 4项均通过；CodeGraph 索引 up to date。边界 diff 未发现章程第9节之外的实现文件。当前可执行 OpenSpec 归档并交接 Module 01，新模块必须使用新对话。
+模块00完成，下一步模块01。OpenSpec change `module-00-project-setup` 的21项任务全部完成并归档到 `openspec/changes/archive/2026-07-14-module-00-project-setup/`，三份 capability spec 已同步到 `openspec/specs/`。后端 unit/integration 16项、Vitest 8项、后端 smoke 1项、Playwright 4项均通过；CodeGraph 索引 up to date。边界 diff 未发现章程第9节之外的实现文件。模块01必须使用新对话。
 
 ## 18. 开放问题/后续事项
 
-无未裁决业务问题。环境运行时继续遵循 D-028；中文路径下的 uv 安装方式遵循 D-029。Module 00 不进入后续业务开发，下一步仅为归档 change 与在新对话启动 Module 01。
+无未裁决业务问题。环境运行时继续遵循 D-028；中文路径下的 uv 安装方式遵循 D-029。模块00不再进入业务开发；下一步仅在新对话启动模块01。

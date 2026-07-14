@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 00 Complete — Ready for Archive
-Version: 1.4
+Status: 模块00完成、下一步模块01
+Version: 1.5
 ```
 
 ## 当前阶段
 
-Module 00 `module-00-project-setup` 的21项任务已完成，后端平台、前端应用壳、双 smoke 与 CodeGraph 基线均已验证。当前停在 OpenSpec 归档与 Module 01 新对话交接前，不进入后续模块实施。
+模块00已完成并归档。OpenSpec change `module-00-project-setup` 的21项任务、后端平台、前端应用壳、双 smoke 与 CodeGraph 基线均已验证，三份 capability spec 已同步到主 specs。下一步是在新对话启动模块01；本对话不进入后续模块实施。
 
 ## 已完成
 
@@ -26,6 +26,7 @@ Module 00 `module-00-project-setup` 的21项任务已完成，后端平台、前
 - 2026-07-14：完成 health/ApiError/500、延迟密钥校验且零重试的模型传输、后端/前端 descriptor 注册器、可选静态托管、四个固定 URL fallback 与双 smoke。
 - 2026-07-14：初始化 CodeGraph 0.9.6；索引状态为 up to date，32 files、210 nodes、347 edges。数据库保留为本机 `.codegraph/codegraph.db`，并由工具生成的 `.codegraph/.gitignore` 排除，不入库。
 - 2026-07-14：记录 D-029；Python 3.11 在中文仓库路径下不能读取 uv editable `.pth`，项目改用 uv virtual-project 同步依赖，测试和 uvicorn 显式定位 `server/`。
+- 2026-07-14：OpenSpec change `module-00-project-setup` 已同步并归档到 `openspec/changes/archive/2026-07-14-module-00-project-setup/`；`frontend-shell`、`platform-foundation`、`quality-baseline` 已成为 `openspec/specs/` 下的稳定 capability specs，当前无 active change。
 
 ## 验证结果
 
@@ -63,7 +64,7 @@ openspec validate module-00-project-setup --strict
 Change 'module-00-project-setup' is valid
 ```
 
-边界审计以 `5eb1296..HEAD` 为 Module 00 范围：实现文件均属于章程第9节；其余仅为批准的全局/契约文档和 `openspec/changes/module-00-project-setup/`，越界项为0。工作树中既有两项 superpowers 文档删除和 `UI效果图/` 未被暂存或修改。
+边界审计以 `5eb1296..HEAD` 为 Module 00 范围：实现文件均属于章程第9节；其余仅为批准的全局/契约文档、归档 change 和同步后的稳定 specs，越界项为0。工作树中既有两项 superpowers 文档删除和 `UI效果图/` 未被暂存或修改。
 
 ## 阻塞项
 
@@ -71,9 +72,9 @@ Change 'module-00-project-setup' is valid
 
 ## 下一步
 
-1. 复核并归档 OpenSpec change `module-00-project-setup`，同步稳定 capability specs；
-2. Module 01 在新对话中从最新全局文档、模块章程与平台公共契约恢复状态；
-3. 不在本对话进入 Module 01 实施。
+1. 模块01在新对话中从最新全局文档、模块章程与平台公共契约恢复状态；
+2. 为模块01创建独立 OpenSpec change，并继续执行人工审批门；
+3. 不在本对话进入模块01实施。
 
 ---
 
