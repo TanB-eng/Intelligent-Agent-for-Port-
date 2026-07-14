@@ -1,9 +1,9 @@
 ## 1. Strict scenario contracts and service boundary
 
-- [ ] 1.1 Add focused unit tests for strict scalar/model validation, unknown fields, IDs/references, TEU conservation, complete original plans, cargo criticality/deadline rules, contiguous cargo sequence, and exact `[0,4320)` base-calendar coverage.
-- [ ] 1.2 Implement the minimal frozen Pydantic models, module domain errors, internal `ScenarioDefinition`, and `ScenarioService` signatures under `server/app/modules/scenario_data/` until task 1.1 passes; do not add a router, database model, or Module 02 import.
-- [ ] 1.3 Add service tests proving `list_scenarios() -> tuple[ScenarioSummary, ...]` is sorted, `get_scenario() -> ScenarioSnapshot` uses defaults, and unknown/invalid inputs expose safe `NOT_FOUND`/`VALIDATION_ERROR` semantics.
-- [ ] 1.4 Run the focused contract/service tests and commit the contracts task group without staging pre-existing unrelated paths.
+- [x] 1.1 Add focused unit tests for strict scalar/model validation, unknown fields, IDs/references, TEU conservation, complete original plans, cargo criticality/deadline rules, contiguous cargo sequence, and exact `[0,4320)` base-calendar coverage.
+- [x] 1.2 Implement the minimal frozen Pydantic models, module domain errors, internal `ScenarioDefinition`, and `ScenarioService` signatures under `server/app/modules/scenario_data/` until task 1.1 passes; do not add a router, database model, or Module 02 import.
+- [x] 1.3 Add service tests proving `list_scenarios() -> tuple[ScenarioSummary, ...]` is sorted, `get_scenario() -> ScenarioSnapshot` uses defaults, and unknown/invalid inputs expose safe `NOT_FOUND`/`VALIDATION_ERROR` semantics.
+- [x] 1.4 Run the focused contract/service tests and commit the contracts task group without staging pre-existing unrelated paths.
 
 ## 2. Canonical JSON and snapshot hashing
 
