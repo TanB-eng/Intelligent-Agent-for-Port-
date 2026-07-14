@@ -76,12 +76,12 @@ pytest 断言 health 精确 schema、`ApiError` 信封结构和未处理异常�
 
 ## 16. 实施阶段摘要
 
-OpenSpec change：`module-00-project-setup`。阶段：依赖与目录 → health/错误 → 前端壳/注册器 → 测试与 CodeGraph。OpenSpec tasks 是实施细节权威。
+OpenSpec change：`module-00-project-setup`。已完成依赖与目录 → health/错误/模型传输/后端注册器/静态托管 → 前端壳/前端注册器 → 测试与 CodeGraph。任务组提交：`704c299`、`85e3b14`、`7e20b05`。
 
 ## 17. 当前状态
 
-OpenSpec change `module-00-project-setup` 的 proposal/spec/design/tasks 已生成并通过严格校验；21项实施任务均未开始，等待用户明确批准代码实施。
+OpenSpec change `module-00-project-setup` 的21项任务全部完成，严格校验通过。后端 unit/integration 16项、Vitest 8项、后端 smoke 1项、Playwright 4项均通过；CodeGraph 索引 up to date。边界 diff 未发现章程第9节之外的实现文件。当前可执行 OpenSpec 归档并交接 Module 01，新模块必须使用新对话。
 
 ## 18. 开放问题/后续事项
 
-无未裁决业务问题。环境前置已确认（见 D-028）：直接采用本机实测运行时 Node 24.14.0 / npm 11.9.0 / Python 3.11.9 / uv 0.10.9，tech-stack 已同步；实施与锁文件生成使用该环境，`requires-python` 设为 `>=3.11`。
+无未裁决业务问题。环境运行时继续遵循 D-028；中文路径下的 uv 安装方式遵循 D-029。Module 00 不进入后续业务开发，下一步仅为归档 change 与在新对话启动 Module 01。

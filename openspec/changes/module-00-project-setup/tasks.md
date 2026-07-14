@@ -23,10 +23,10 @@
 
 ## 4. Verification and module handoff
 
-- [ ] 4.1 Run the complete Module 00 backend unit/integration suite and frontend Vitest suite with the D-028 Node 24.14.0 and Python 3.11.9 baseline; record exact commands and results.
-- [ ] 4.2 Run both cumulative smoke commands exactly as contracted: `uv run --project server pytest tests/smoke -q` and `npm --prefix web run test:e2e`.
-- [ ] 4.3 Run `codegraph init -i`, verify CodeGraph index health, and retain only the generated `.codegraph/` state owned by Module 00.
-- [ ] 4.4 Compare the implementation diff with the ownership list in `方案/docs/modules/00-project-setup.md`; exclude pre-existing unrelated deletions and `UI效果图/`, and remove or justify any new path outside Module 00, approved global docs, or this OpenSpec change.
-- [ ] 4.5 Reconcile `方案/docs/modules/00-project-setup.md` and `方案/docs/progress.md` with implemented behavior and test evidence; update `方案/docs/decisions.md` only if implementation creates a genuinely new durable decision.
-- [ ] 4.6 Run OpenSpec verification for `module-00-project-setup`, review all remaining checkboxes, then prepare sync/archive and module handoff without entering Module 01.
-- [ ] 4.7 Commit the verified Module 00 reconciliation and OpenSpec handoff artifacts without staging pre-existing unrelated changes.
+- [x] 4.1 Run the complete Module 00 backend unit/integration suite and frontend Vitest suite with the D-028 Node 24.14.0 and Python 3.11.9 baseline; record exact commands and results.
+- [x] 4.2 Run both cumulative smoke commands exactly as contracted: `uv run --project server pytest tests/smoke -q` and `npm --prefix web run test:e2e`.
+- [x] 4.3 Run `codegraph init -i`, verify CodeGraph index health, and retain only the generated `.codegraph/` state owned by Module 00.
+- [x] 4.4 Compare the implementation diff with the ownership list in `方案/docs/modules/00-project-setup.md`; exclude pre-existing unrelated deletions and `UI效果图/`, and remove or justify any new path outside Module 00, approved global docs, or this OpenSpec change.
+- [x] 4.5 Reconcile `方案/docs/modules/00-project-setup.md` and `方案/docs/progress.md` with implemented behavior and test evidence; update `方案/docs/decisions.md` only if implementation creates a genuinely new durable decision.
+- [x] 4.6 Run OpenSpec verification for `module-00-project-setup`, review all remaining checkboxes, then prepare sync/archive and module handoff without entering Module 01.
+- [x] 4.7 Commit the verified Module 00 reconciliation and OpenSpec handoff artifacts without staging pre-existing unrelated changes.

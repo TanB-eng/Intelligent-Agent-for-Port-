@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Approved for Module 00
-Version: 1.2
+Status: Module 00 Complete
+Version: 1.3
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -92,3 +92,6 @@ CI 假模型消融证明"管道对提案敏感"(确定性、进 CI);真实模型
 
 **D-028 采用本机运行时,不强制升级 Node/Python（2026-07-14 用户确认）**
 经 `node -v`/`npm -v`/`python --version`/`uv --version` 实测,开发环境为 Node 24.14.0、npm 11.9.0、Python 3.11.9、uv 0.10.9。直接以该环境为准,`tech-stack.md` 与 Module 00 章程同步为这些版本,`server/pyproject.toml` 的 `requires-python` 设为 `>=3.11`,锁文件在此环境生成。理由:技术栈无任何组件依赖 Node 22 / Python 3.12 的特有能力,"依赖可复现"只要求声明版本与实际运行时一致,故适配环境比升级更省事且风险可忽略。此裁决推翻此前"必须使用 Node 22 LTS / Python 3.12"及不实的"已安装 Volta 22.23.1 / Python 3.12.13"记录。
+
+**D-029 uv 项目使用 virtual-project 模式规避中文路径 editable 安装故障**
+Python 3.11 在 Windows 中文仓库路径下启动时按本机 GBK 解码 site-packages 的 `.pth`，而 uv/Hatch editable 安装写入 UTF-8 绝对路径，导致解释器在导入 `site` 阶段因 `UnicodeDecodeError` 退出。`server/pyproject.toml` 因此设置 `[tool.uv] package = false`：uv 只同步锁定依赖，不自动 editable 安装本地项目；pytest 在各自 Module 00 owned test 目录的 `conftest.py` 中加入 `server/`，uvicorn 使用 `--app-dir server`。项目仍保留标准 Hatch wheel 配置，可显式构建/安装；该裁决保证两条既定命令在当前中文路径下原样可运行。
