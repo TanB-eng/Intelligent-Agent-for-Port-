@@ -1,54 +1,76 @@
-# 06-concessions-fallback — 让步、第二轮与不可行分支（核心模块）
+# 06-concessions-fallback — 让步、第二轮与不可行分支
 
 ## 1. 模块目标
 
-补全协商机制的全部剩余分支:引擎生成让步、原子应用、候选重生成、第二轮、空候选分支、`completed + feasible=false`。完成后主状态图(architecture.md 三)全部路径可达且被测试覆盖。
+在前序单轮子图上组合让步、候选重生成、第二轮、最终兜底和业务不可行全部分支。
 
 ## 2. 负责功能
 
-- 让步生成器:按五类模板从当前 `Conflict` 派生 `Concession`(约束全集见 architecture.md 五:单向放宽、每动作一次、每智能体每轮一个、emergency 批次不可取消保护、只发给冲突动作所有者、第二轮不再生成);
-- `apply_all_concessions`:同轮全部选中让步基于让步前快照校验后**单事务原子应用**;两让步改同一 action_id 时拒绝(确定性规则:按 concession_id 排序保留第一个并记录);
-- `regenerate_candidates`:新 `candidate_set_id`、全新 option_id、旧选项 superseded;**重生成路径必须再过空候选检查(D-019)**;
-- 空候选分支:`request_concession_choices_without_options`(不做空选项集接受/拒绝调用);
-- 第二轮 `collect_option_responses(round=2)` 与终止语义;
-- `completed + feasible=false`:输出不可行原因与约束诊断,不生成"可执行的最小损失方案";
-- `predicted_effect` / `realized_effect` 分别标注;
-- 前端:时间线的让步节点(谁、让了什么、预估 vs 重算)、superseded 候选灰显、不可行诊断页。
+五类 Concession、选择/整批校验/原子应用、完整两轮组合图、旧候选失效、空候选分支、predicted/realized effect 和不可行诊断 UI。
 
 ## 3. 明确不负责
 
-兜底排序实现(05 已交付,本模块只接线两轮失败路径);时延预算(08)。
+不重新实现提案/候选服务、单轮共识或兜底排序；不直接写候选/运行表；不实现 SSE、checkpoint、时延预算。
 
-## 4. 错误与边界情况（必测清单）
+## 4. 用户旅程
 
-- 同轮多让步原子应用;同一动作不能循环让步;第二轮不生成新让步;
-- 让步后单向性:后续轮次不得恢复原偏好;
-- 过期 `candidate_set_id` / 旧 option_id 返回领域错误;
-- 空候选 → 让步 → 重生成非空 → 正常继续;空候选 → 无让步 → feasible=false;
-- 第二轮仍无共识 → 兜底;第二轮候选仍空 → feasible=false;
-- infeasible-01..04 场景端到端返回 feasible=false 且无伪造计划;
-- 机制消融(D-020):删除船公司让步 → 候选集合或延误变化。
+第一轮无共识或空候选 → 受影响角色选择引擎提供的让步 → 整批校验并原子应用 → 新候选集 → 第二轮评价 → 共识选择、兜底或不可行诊断。
 
-## 5. 数据结构
+## 5. 前端页面/组件
 
-`Concession`(含 predicted_effect)、candidate_set 版本化结构。
+拥有让步节点、预估/重算对比、superseded 标记和不可行诊断；复用04候选和05时间线/报告组件。
 
-## 6. 依赖 / 被依赖
+## 6. 后端 API
 
-依赖 05;被 09 依赖。
+无新增 HTTP 路由；完整结果通过 Module 03 查询，后续由 Module 08 SSE 推送。
 
-## 7. 测试方法
+## 7. 服务/业务逻辑
 
-假模型剧本覆盖上述全部分支;状态图路径覆盖表(每条边至少一个用例);LangGraph 图级集成测试。
+`ConcessionService`、`ConcessionBatchValidator`、`TwoRoundCoordinationGraph`。调用 Module 04 CandidateService 重生成，调用 Module 05 单轮子图/兜底。
 
-## 8. 验收标准
+## 8. 本模块拥有的数据表/数据结构
 
-- [ ] 主状态图全部分支路径覆盖表通过;
-- [ ] 主场景假模型下"至少一项动作在让步后改变"断言通过;
-- [ ] 4 个不可行场景端到端 feasible=false;
-- [ ] 让步约束每条均有专项用例;
-- [ ] progress.md 已更新。
+唯一拥有 `concessions`、ConcessionChoice/BatchResult；不拥有 candidate_set、selected_option 或 run_event 表。
 
-## 9. 当前状态 / 待办
+## 9. 本模块拥有的文件和目录
 
-未开始。Open Questions:无。
+`server/app/modules/concessions_fallback/`、`web/src/features/concessions_fallback/`、`tests/unit/concessions_fallback/`、`tests/integration/concessions_fallback/`、`tests/smoke/concessions_fallback/`。
+
+## 10. 公共契约
+
+实现 `coordination.md` 的 Module 06 类型；消费 `run-api.md`、Module 04 CandidateService 和 Module 05 ConsensusService/SingleRoundSubgraph。
+
+## 11. 依赖的前序模块
+
+直接依赖 Module 03、04、05。
+
+## 12. 依赖本模块的后续模块
+
+Module 08 包装完整图，Module 09 运行多智能体臂，Module 10 使用让步演示路径。
+
+## 13. 错误和边界情况
+
+同动作多让步、恢复已让步偏好、取消紧急保护、第二轮新让步、过期 candidate_set、重生成仍空和无可放宽动作均有确定结果。
+
+## 14. 测试方法
+
+每条状态图边至少一例；让步约束专项；同动作冲突整批失败；空→非空、空→不可行、第二轮无共识→兜底；4个不可行场景；船公司让步消融；累计 smoke 全跑。
+
+## 15. 验收标准
+
+- 同一 action_id 多让步使整批失败，不保留排序第一项；成功批次单事务提交；
+- 重生成使用全新 candidate_set/option ID，并重新检查空集合；
+- 第二轮必终止；不可行返回 completed+feasible=false 且 plan=null；
+- 主场景至少一个动作经让步变化。
+
+## 16. 实施阶段摘要
+
+OpenSpec change：`module-06-concessions-fallback`。阶段：让步类型/校验 → 原子提交 → 重生成/失效 → 两轮图 → 不可行/UI/路径覆盖。
+
+## 17. 当前状态
+
+未开始；依赖 Module 05 已验证归档。
+
+## 18. 开放问题/后续事项
+
+无。55/85秒预算只能由 Module 08 包装完整图，不写入本模块业务节点。

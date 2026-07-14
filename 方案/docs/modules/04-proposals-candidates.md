@@ -1,58 +1,76 @@
-# 04-proposals-candidates — 三方提案与候选生成（核心模块）
+# 04-proposals-candidates — 三方提案与候选生成
 
 ## 1. 模块目标
 
-实现三个业务智能体的结构化提案、提案校验、冲突检测、候选枚举与共识保护截断。完成后:假模型下主场景可稳定产出 冲突 + ≥2 个可行候选。
+实现三个业务智能体的受限提案、确定性校验/冲突检测、候选枚举、Pareto 筛选和六槽位截断。
 
 ## 2. 负责功能
 
-- 三个业务智能体(港口/船公司/货主):提示词、角色动作权限、Pydantic 结构化输出(DeepSeek JSON mode 约定见 tech-stack.md 三)、一次定向修复;
-- **假模型框架**:剧本化返回(固定提案/超时/非法 JSON/未知实体/越权动作),供本模块及 05/06 全部集成测试使用;
-- 提案校验器:实体白名单(必须来自冻结快照)、字段范围、角色越权拒绝;
-- 冲突检测器(确定性):泊位、岸桥、时间窗、偏好冲突,输出 `Conflict`(引用动作、资源、时间区间、参与角色);
-- 候选生成器:4×3×4×3 维度枚举 → 去重 → 调度仿真(调用 02)→ 删不可行 → 五指标 Pareto → **共识保护六槽位截断**(规则见 architecture.md 七,D-007);
-- `ReferencePreferenceSet` 的生成与存档:三方提案调用即其来源,存档并计算 `preference_set_hash`(评分器在 09,存档结构在本模块定型);
-- 偏好满足度计算(严格口径 D-003/D-004,整数交叉相乘)——截断槽位①~④依赖它;
-- 前端:提案卡片(区分模型输出/引擎计算,D-021)、冲突矩阵、**候选方案对比视图**(每候选指标摘要;接受/拒绝标记在 05 补)。
+港口/船公司/货主提示词与权限、假模型、提案校验、Conflict、候选生成子流程、ReferencePreferenceSet、偏好满足度和候选对比 UI。
 
 ## 3. 明确不负责
 
-共识判定与协调选择(05)、让步(06)、真实模型评测(09)。
+不判断共识、不调用协调者、不应用让步、不组装完整两轮图、不实现 SSE 或正式评测。
 
-## 4. 后端接口
+## 4. 用户旅程
 
-本模块产物挂入 LangGraph 图的 `collect_proposals → validate_proposals → detect_conflicts → generate_candidate_policies → build_and_simulate_candidates` 节点;图的组装与运行在 05 完成端到端,本模块以节点级单测为主。
+运行冻结快照 → 三方并行提交结构化提案 → 引擎拒绝非法动作 → 展示冲突 → 生成最多6个可行、取舍不同的候选供后续评价。
 
-## 5. 数据结构
+## 5. 前端页面/组件
 
-`AgentProposal`、`ProposalAction`(封闭判别联合)、`Conflict`、`CandidateEvaluation`、`ResolutionOption`(含三哈希与指标摘要)、`ReferencePreferenceSet`、`PolicyProvenance`。
+拥有提案卡、模型/引擎归因徽章、冲突矩阵和候选对比组件；不拥有接受/拒绝、让步或最终报告组件。
 
-## 6. 依赖 / 被依赖
+## 6. 后端 API
 
-依赖 02/03;被 05/06/09 依赖。
+无新增 HTTP 路由。结果通过 Module 03 RunDetail/RunEvent read model 展示。
 
-## 7. 错误与边界情况（必测清单）
+## 7. 服务/业务逻辑
 
-- 未知实体/越界参数/越权动作被拒;修复一次仍非法 → 运行 paused 语义(状态落地在 08,此处断言节点返回错误);
-- 主场景断言:产生至少一个 Conflict;候选 ≥2 且取舍不同;
-- **黄金测试:主场景三方可接受的平衡候选在截断后存活**(D-007);
-- Pareto 与截断的确定性:同输入候选集与排序逐字节一致;
-- 30 回归场景记录截断前 Pareto 集合大小;
-- 机制消融(CI,假模型,D-020):删除货主提案 → 候选集合或货物顺序变化;修改港口泊位偏好 → 候选计划变化。
+`ProposalService`、`ProposalValidator`、`ConflictDetector`、`CandidateService`、偏好满足评分与 Module 05 可复用的候选生成子流程。
 
-## 8. 测试方法
+## 8. 本模块拥有的数据表/数据结构
 
-全部用假模型;候选生成器纯函数化单测;真实 DeepSeek 只做一次录制回放式契约冒烟(不进常规测试)。
+唯一拥有 `agent_proposals`、`conflicts`、`candidate_sets`、`candidate_evaluations`、`reference_preference_sets`，以及对应契约类型。
 
-## 9. 验收标准
+## 9. 本模块拥有的文件和目录
 
-- [ ] 主场景冲突+候选断言通过;
-- [ ] 平衡候选存活黄金测试通过;
-- [ ] 三条机制消融用例通过;
-- [ ] 提案校验器每类非法输入均有用例;
-- [ ] 候选对比视图渲染真实引擎数据;
-- [ ] progress.md 已更新。
+`server/app/modules/proposals_candidates/`、`web/src/features/proposals_candidates/`、`tests/unit/proposals_candidates/`、`tests/integration/proposals_candidates/`、`tests/smoke/proposals_candidates/`。
 
-## 10. 当前状态 / 待办
+## 10. 公共契约
 
-未开始。Open Questions:无。
+实现 `coordination.md` 的 Module 04 类型；消费 `scenario.md`、`engine.md`、`run-api.md`。发布 CandidateService，后续模块不得直接写候选表。
+
+## 11. 依赖的前序模块
+
+直接依赖 Module 01 快照、Module 02 引擎、Module 03 运行服务。
+
+## 12. 依赖本模块的后续模块
+
+Module 05、06、09 直接消费候选/参考偏好；Module 08 包装其图节点。
+
+## 13. 错误和边界情况
+
+未知实体、额外字段、越权动作、范围错误、空提案、模型非法 JSON、空 Pareto 集和重复候选都有确定错误；修复一次仍非法使运行 paused。
+
+## 14. 测试方法
+
+假模型覆盖正常/超时/非法/越权；主场景冲突与至少2候选；六槽位黄金测试；30场景记录 `tests/artifacts/candidate-pareto-sizes.json`；三角色机制消融；累计 smoke 全跑。
+
+## 15. 验收标准
+
+- 主场景至少一个 Conflict、至少两个候选；候选的五项效率向量或三角色偏好向量至少一项不同；
+- 平衡候选截断后存活；
+- 删除货主提案、修改港口泊位偏好、删除船公司时间窗三项消融均使候选/计划/指标至少一项可解释变化；
+- 所有 ResolutionOption 均 feasible=true 且哈希齐全。
+
+## 16. 实施阶段摘要
+
+OpenSpec change：`module-04-proposals-candidates`。阶段：假模型/提案 → 校验/冲突 → 候选/Pareto → 截断/偏好 → UI/消融。
+
+## 17. 当前状态
+
+未开始；依赖 Module 03 已验证归档。
+
+## 18. 开放问题/后续事项
+
+真实 DeepSeek 只做录制回放契约冒烟，不作为本模块关闭条件；正式重复评测归 Module 09。
