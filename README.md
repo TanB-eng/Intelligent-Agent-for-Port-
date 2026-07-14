@@ -12,7 +12,7 @@ npm --prefix web ci
 ## 开发启动
 
 ```powershell
-uv run --project server uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uv run --project server uvicorn app.main:app --app-dir server --reload --host 127.0.0.1 --port 8000
 npm --prefix web run dev -- --host 127.0.0.1
 ```
 
@@ -26,4 +26,3 @@ npm --prefix web run dev -- --host 127.0.0.1
 uv run --project server pytest tests/smoke -q
 npm --prefix web run test:e2e
 ```
-

@@ -7,12 +7,12 @@
 
 ## 2. Backend platform foundation
 
-- [ ] 2.1 Add focused tests under `tests/unit/project_setup/` and `tests/integration/project_setup/` for the exact health schema, `ApiError` envelope, synthetic unhandled-exception 500 mapping with trace ID, and secret-safe configuration; do not add Module 03 business tests for 404/409/422.
-- [ ] 2.2 Implement the application factory, typed settings, structured logging, `HealthResponse`, `ApiError`, health route, and exception mapping in `server/app/main.py` and `server/app/core/` until task 2.1 passes.
-- [ ] 2.3 Add tests for first-call `LLM_API_KEY` validation, zero implicit retries, injected HTTP transport, and structured response metadata, then implement the generic OpenAI-compatible client under `server/app/core/` without role prompts or business schemas.
-- [ ] 2.4 Add deterministic backend discovery/conflict tests, then implement `RouterDescriptor` discovery through `server/app/modules/__init__.py` and `server/app/core/` with import-path ordering and fail-closed duplicate module ID or method/path behavior.
-- [ ] 2.5 Add integration tests for disabled static hosting, enabled `web/dist` hosting, SPA fallback, missing-build failure, and `/api` precedence, then implement the production-only static-hosting switch in the Module 00 application factory.
-- [ ] 2.6 Add the backend health smoke test under `tests/smoke/project_setup/`, run the backend unit/integration/smoke suites, and commit the backend platform task group without unrelated paths.
+- [x] 2.1 Add focused tests under `tests/unit/project_setup/` and `tests/integration/project_setup/` for the exact health schema, `ApiError` envelope, synthetic unhandled-exception 500 mapping with trace ID, and secret-safe configuration; do not add Module 03 business tests for 404/409/422.
+- [x] 2.2 Implement the application factory, typed settings, structured logging, `HealthResponse`, `ApiError`, health route, and exception mapping in `server/app/main.py` and `server/app/core/` until task 2.1 passes.
+- [x] 2.3 Add tests for first-call `LLM_API_KEY` validation, zero implicit retries, injected HTTP transport, and structured response metadata, then implement the generic OpenAI-compatible client under `server/app/core/` without role prompts or business schemas.
+- [x] 2.4 Add deterministic backend discovery/conflict tests, then implement `RouterDescriptor` discovery through `server/app/modules/__init__.py` and `server/app/core/` with import-path ordering and fail-closed duplicate module ID or method/path behavior.
+- [x] 2.5 Add integration tests for disabled static hosting, enabled `web/dist` hosting, SPA fallback, missing-build failure, and `/api` precedence, then implement the production-only static-hosting switch in the Module 00 application factory.
+- [x] 2.6 Add the backend health smoke test under `tests/smoke/project_setup/`, run the backend unit/integration/smoke suites, and commit the backend platform task group without unrelated paths.
 
 ## 3. Frontend application shell
 
