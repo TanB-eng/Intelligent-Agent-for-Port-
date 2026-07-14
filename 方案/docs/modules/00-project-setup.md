@@ -2,40 +2,79 @@
 
 ## 1. 模块目标
 
-建立可启动的前后端工程骨架与测试基座,为全部后续模块提供统一目录、依赖与质量工具。
+建立可启动、可测试、可扩展注册的前后端骨架，为后续业务模块提供统一目录、依赖锁、错误契约和质量基座。
 
-## 2. 负责内容
+## 2. 负责功能
 
-- 仓库目录:`web/`(Vite + React + TS + AntD + ECharts + Vitest + Playwright)、`server/`(Python 3.12 + FastAPI + LangGraph + Pydantic v2 + SQLAlchemy + pytest)、`server/data/scenarios/`;
-- 后端:`GET /api/v1/health` 返回 200;`.env.example`(LLM_BASE_URL / LLM_API_KEY / LLM_MODEL,真实密钥不入库);
-- 前端:dev 页面可渲染,预留 态势/场景/协商/报告 四个路由壳;
-- 测试基座:pytest 与 vitest 各一条冒烟用例跑通;
-- 骨架完成后执行 `codegraph init -i`。
+- Python 3.12/FastAPI 与 React/TypeScript/Vite 工程初始化；
+- npm `package-lock.json` 与 uv `uv.lock` 依赖锁；
+- `GET /api/v1/health`、统一 `ApiError`、环境变量加载；
+- 后端 router 和前端 route descriptor 的稳定模块注册器；
+- pytest、Vitest、Playwright 基座；骨架完成后执行 `codegraph init -i`。
 
 ## 3. 明确不负责
 
-任何业务逻辑、场景数据、数据库表、智能体代码、CI 流水线(本项目不设远程 CI,测试本地跑)。
+不实现场景、数据库业务表、调度、智能体、运行流程、SSE、评测或比赛 UI；不运行 Module 01 以后内容。
 
-## 4. 依赖
+## 4. 用户旅程
 
-无(首个模块)。
+开发者安装依赖 → 启动 FastAPI 与 Vite → 浏览四个空路由壳 → 调用 health 获得版本响应 → 运行前后端冒烟测试。
 
-## 5. 被依赖
+## 5. 前端页面/组件
 
-全部后续模块。
+拥有应用壳、导航、错误边界和场景/态势/协商/报告四个空路由壳；不展示任何硬编码业务数字。
 
-## 6. 测试方法
+## 6. 后端 API
 
-`pytest` 冒烟(health 接口);`vitest` 冒烟(App 渲染);手动:一条命令分别启动前后端。
+仅 `GET /api/v1/health`，响应和错误以 `方案/docs/contracts/platform.md` 为准。
 
-## 7. 验收标准
+## 7. 服务/业务逻辑
 
-- [ ] `uvicorn` 启动后 `GET /api/v1/health` 返回 200;
-- [ ] `npm run dev` 页面可访问,四个路由壳可切换;
-- [ ] pytest / vitest 各至少 1 条用例通过;
-- [ ] `codegraph init -i` 完成,索引健康;
-- [ ] progress.md 已更新。
+配置加载、结构化日志初始化、异常到 `ApiError` 的映射、模块 router 自动发现；无业务规则。
 
-## 8. 当前状态 / 待办
+## 8. 本模块拥有的数据表/数据结构
 
-未开始。Open Questions:无。
+拥有 `ApiError`、`HealthResponse` 实现；无业务数据库表。
+
+## 9. 本模块拥有的文件和目录
+
+`server/pyproject.toml`、`server/uv.lock`、`server/app/main.py`、`server/app/core/`、`web/package.json`、`web/package-lock.json`、`web/vite.config.ts`、`web/tsconfig*.json`、`web/src/main.tsx`、`web/src/app/`、`.env.example`、`.gitignore`、`README.md`、`tests/unit/project_setup/`、`tests/smoke/project_setup/`。
+
+## 10. 公共契约
+
+发布 `方案/docs/contracts/platform.md`。后续模块通过注册器增加自己的 router/route descriptor，不直接修改本模块入口文件。
+
+## 11. 依赖的前序模块
+
+无。开始前只依赖已批准的全局文档、Git 与 OpenSpec CLI。
+
+## 12. 依赖本模块的后续模块
+
+Module 01–10 全部依赖工程、错误和注册基座。
+
+## 13. 错误和边界情况
+
+缺失必需环境变量时启动失败并指出变量名；不得打印密钥。重复 router ID、路由冲突、无效日志配置必须在启动期失败。
+
+## 14. 测试方法
+
+pytest 断言 health 精确 schema；Vitest 断言 App 和路由壳渲染；Playwright 断言导航；运行 `pytest tests/smoke -q` 作为累计套件起点。
+
+## 15. 验收标准
+
+- FastAPI/Vite 可分别单命令启动；health 返回200且匹配契约；
+- npm/uv 锁文件存在；pytest/Vitest/Playwright 基座可运行；
+- 后续测试模块可通过描述文件注册；CodeGraph 索引健康；
+- 未生成任何业务假数据或生产逻辑。
+
+## 16. 实施阶段摘要
+
+OpenSpec change：`module-00-project-setup`。阶段：依赖与目录 → health/错误 → 前端壳/注册器 → 测试与 CodeGraph。OpenSpec tasks 是实施细节权威。
+
+## 17. 当前状态
+
+未开始；等待全局文档门通过后创建 OpenSpec change，生成 tasks 后等待用户批准代码实施。
+
+## 18. 开放问题/后续事项
+
+无未裁决业务问题。Module 00 OpenSpec 设计需最终确认 Node/npm 与 uv 的可用版本，但不得更换已定技术栈。

@@ -2,42 +2,75 @@
 
 ## 1. 模块目标
 
-定义 `ScenarioSnapshot` 等场景侧数据契约,交付三个预设场景与 30 个回归场景文件,场景可加载、可校验、可哈希。
+交付可加载、校验、冻结和规范化哈希的场景数据层，包括3个预设与30个回归场景。
 
-## 2. 负责内容
+## 2. 负责功能
 
-- Pydantic 契约:`ScenarioSnapshot`(资源日历、原始计划、泊位、岸桥、船舶、货物批次、成本常数、规划范围 72h、版本、`snapshot_hash`);货物含 `criticality`(emergency / cold-chain / normal)与衔接截止时间;
-- 资源时间日历模型:封港、泊位关闭、岸桥降容统一表示(供模块 02 消费);
-- 三个预设场景 JSON:基础无冲突 / 比赛主场景 / 岸桥降容压力(主场景数据见 product.md 六);
-- 30 个回归场景:`conflict-01..10`、`no-conflict-01..08`、`scarcity-01..08`、`infeasible-01..04`,含数据来源说明与合成数据标签;
-- 场景加载器与 schema 校验。
+实现 `ScenarioService`、Pydantic 场景模型、资源日历、版本化 JSON、合成数据说明、`canonical_json_sha256` 和 `snapshot_hash`。
 
 ## 3. 明确不负责
 
-调度与仿真计算(02);`canonical_json_sha256` 的实现归 02,本模块先以占位函数引用其接口。
+不计算调度、可行性、延误、成本或冲突结果；`infeasible/scarcity` 标签的求解语义由 Module 02 验证。
 
-## 4. 关键设计约束
+## 4. 用户旅程
 
-- 主场景必须**数学上保证冲突**:重开后恢复窗口内两船窗口重叠、岸桥请求合计 > 4,写成断言测试,不靠调参碰运气;
-- `infeasible-*` 场景必须是"删除全部软偏好仍无解",`scarcity-*` 必须是"可行但很晚"——与 72h 规划范围匹配,各写断言;
-- 所有数值为整数(分钟 / TEU / 分)。
+操作者打开场景列表 → 查看基础/主/压力场景摘要 → 选择场景并填写允许覆盖参数 → 系统校验并生成不可变快照。
 
-## 5. 依赖 / 被依赖
+## 5. 前端页面/组件
 
-依赖 00;被 02 起全部模块依赖。
+无。本模块只提供场景数据与服务；场景控制台由 Module 03 拥有。
 
-## 6. 测试方法
+## 6. 后端 API
 
-schema 校验通过;主场景冲突断言;infeasible/scarcity 意图断言;快照冻结后不可变(修改抛错)。
+无 HTTP 路由。Module 03 调用 `ScenarioService` 暴露场景 API。
 
-## 7. 验收标准
+## 7. 服务/业务逻辑
 
-- [ ] 33 个场景文件全部通过 schema 校验;
-- [ ] 主场景冲突结构断言通过;
-- [ ] 4 个 infeasible 与 8 个 scarcity 场景意图断言通过;
-- [ ] 场景列表 API 所需的数据访问层就绪(接口在 03 暴露);
-- [ ] progress.md 已更新。
+场景列表/详情加载、引用完整性校验、排序规范化、覆盖参数应用、资源日历构建、快照冻结与哈希。
 
-## 8. 当前状态 / 待办
+## 8. 本模块拥有的数据表/数据结构
 
-未开始。Open Questions:30 个回归场景可先交付结构骨架 + 主场景精修,其余在模块 02 的回归测试中迭代补齐(允许,记录于此)。
+拥有 `ScenarioSummary`、`ScenarioOverrides`、资源/泊位/船舶/货物/成本模型、`ScenarioSnapshot`。场景只存在 JSON，不建立 `scenarios` 表。
+
+## 9. 本模块拥有的文件和目录
+
+`server/app/modules/scenario_data/`、`server/data/scenarios/`、`tests/unit/scenario_data/`、`tests/integration/scenario_data/`、`tests/smoke/scenario_data/`。
+
+## 10. 公共契约
+
+发布 `方案/docs/contracts/scenario.md`。公开 `list_scenarios()`、`get_scenario(id)`、`freeze_snapshot(id, overrides)` 和 `canonical_json_sha256(value)`。
+
+## 11. 依赖的前序模块
+
+直接依赖 Module 00 的配置、错误和注册基座。
+
+## 12. 依赖本模块的后续模块
+
+Module 02、03、04、07、09 直接消费场景/快照契约。
+
+## 13. 错误和边界情况
+
+重复/未知 ID、非整数数值、资源区间重叠、TEU 不守恒、越界覆盖、非法截止时间和快照修改均失败；错误使用 `VALIDATION_ERROR`/`NOT_FOUND`。
+
+## 14. 测试方法
+
+schema/引用/冻结/排序测试；主场景只断言结构性容量冲突前置条件；黄金 JSON/SHA-256；全部33个场景可加载；运行累计 `tests/smoke/`。
+
+## 15. 验收标准
+
+- 3个预设与30个回归 JSON 通过 schema；
+- 主场景具备窗口重叠和请求容量>4的结构前置条件；
+- 相同输入快照与 hash 完全一致，修改冻结对象失败；
+- 不使用 Module 02 占位函数，不在本模块自证可行/不可行。
+
+## 16. 实施阶段摘要
+
+OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/校验 → 预设 → 回归集 → 哈希/冻结 → smoke。
+
+## 17. 当前状态
+
+未开始；必须在 Module 00 验证、归档和交接后进入新上下文。
+
+## 18. 开放问题/后续事项
+
+30个回归场景可分批录入，但本模块关闭前必须全部通过结构校验；求解语义在 Module 02 关闭。

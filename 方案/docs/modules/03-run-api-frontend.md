@@ -2,39 +2,75 @@
 
 ## 1. 模块目标
 
-打通 `页面选择场景 → POST /runs（FCFS 策略）→ 引擎调度 → GET /runs/{id} → 甘特图与指标卡` 的完整链路。**这是集成风险的早期暴露点(D-015),不接入任何模型。**
+打通“选择场景→创建 FCFS 运行→查询结果→查看港区态势、甘特图与指标”的首个可运行纵向切片。
 
-## 2. 负责内容
+## 2. 负责功能
 
-- API:`GET /scenarios`、`GET /scenarios/{id}`、`POST /runs`(202/409/422 语义)、`GET /runs`、`GET /runs/{id}`;
-- 运行持久化:`app.db` 业务表(场景、运行、RunEvent 追加式)、运行状态机的 `queued|running|completed` 子集;
-- 本模块前端用**轮询** `GET /runs/{id}` 刷新;SSE 在模块 08 升级(此为已定实现顺序);
-- 前端:场景控制台(预设选择+结构化参数表单+启动)、恢复调度甘特图(ECharts,原计划 vs 恢复计划)、指标卡(数字全部来自接口,D-021)。
+场景/运行 HTTP API、`runs`/`run_events` 持久化、单活动运行锁、轮询刷新、场景控制台、港区态势总览、FCFS 甘特图和指标卡。
 
 ## 3. 明确不负责
 
-智能体与候选(04+)、事件自然语言解析(07)、SSE/checkpoint/暂停恢复(08)。
+不实现模型、提案/候选/共识、自然语言解析、SSE/checkpoint 或评测；Module 08 之前保留轮询。
 
-## 4. 错误与边界
+## 4. 用户旅程
 
-非法参数 422;重复启动 409;未知场景 404;运行中后端异常时运行标记 failed 并可查询。
+操作者选择预设 → 编辑结构化覆盖 → 启动 FCFS → 页面轮询状态 → 查看泊位/船舶/货物态势、恢复甘特图和引擎指标。
 
-## 5. 依赖 / 被依赖
+## 5. 前端页面/组件
 
-依赖 02;被 04/07/08 依赖。
+拥有场景控制台、港区态势总览、运行状态容器、FCFS 甘特图和基础指标卡；通过 Module 00 route descriptor 注册。
 
-## 6. 测试方法
+## 6. 后端 API
 
-pytest 接口测试(202/409/422/404);Playwright:选主场景 → 启动 → 甘特图渲染 → 指标与引擎黄金值一致。
+拥有 `GET /api/v1/scenarios`、`GET /api/v1/scenarios/{id}`、`POST /api/v1/runs`、`GET /api/v1/runs`、`GET /api/v1/runs/{id}`。
 
-## 7. 验收标准
+## 7. 服务/业务逻辑
 
-- [ ] 页面从选择场景到查看 FCFS 甘特图与指标全程可用;
-- [ ] 指标数字与模块 02 黄金测试值一致(证明前端零硬编码);
-- [ ] 接口状态码语义测试全绿;
-- [ ] RunEvent 追加写入并带递增 seq(为 08 的 SSE 打底);
-- [ ] progress.md 已更新。
+`RunService`、`RunEventWriter`、单活动运行守卫、FCFS 执行适配器、运行查询 read model。其他模块写运行事件必须调用公开服务。
 
-## 8. 当前状态 / 待办
+## 8. 本模块拥有的数据表/数据结构
 
-未开始。Open Questions:无。
+唯一拥有 `runs`、`run_events` 和最终结果记录。`runs.snapshot_json` 是 Module 01 快照不可变副本；不拥有场景定义表。
+
+## 9. 本模块拥有的文件和目录
+
+`server/app/modules/run_api_frontend/`、`web/src/features/run_api_frontend/`、`tests/unit/run_api_frontend/`、`tests/integration/run_api_frontend/`、`tests/smoke/run_api_frontend/`。
+
+## 10. 公共契约
+
+实现 `run-api.md`，消费 `platform.md`、`scenario.md`、`engine.md`。公开 `RunService`/`RunEventWriter` 给04/05/06/08。
+
+## 11. 依赖的前序模块
+
+直接依赖 Module 01 场景服务和 Module 02 引擎。
+
+## 12. 依赖本模块的后续模块
+
+Module 04、05、06、07、08、10 直接消费运行 API、事件服务或 UI read model。
+
+## 13. 错误和边界情况
+
+未知场景404、非法覆盖422、重复启动409、后台异常 failed、刷新恢复、无紧急货 N/A、feasible=false 无甘特计划。
+
+## 14. 测试方法
+
+API 202/404/409/422；RunEvent seq；数据库写入；Vitest 组件；Playwright 从主场景到 FCFS 结果；指标与 Module 02 黄金值一致；累计 smoke 全跑。
+
+## 15. 验收标准
+
+- 完整纵向链路可用；态势与全部数字来自 API；
+- app.db 只含本模块拥有的运行表；
+- 页面刷新能通过 GET 恢复；
+- 后续模块可经服务写事件而无需直接访问表。
+
+## 16. 实施阶段摘要
+
+OpenSpec change：`module-03-run-api-frontend`。阶段：表/服务 → API → 轮询页面 → 态势/甘特图 → E2E/smoke。
+
+## 17. 当前状态
+
+未开始；依赖 Module 02 已验证归档。
+
+## 18. 开放问题/后续事项
+
+SSE、恢复按钮和历史回放明确留给 Module 08；本模块不得提前实现。

@@ -1,58 +1,76 @@
-# 02-deterministic-engine — 确定性引擎（核心模块）
+# 02-deterministic-engine — 确定性引擎
 
 ## 1. 模块目标
 
-交付纯函数、可确定性测试的引擎:调度器、仿真器、指标计算、成本、规范化哈希、FCFS 基准。这是全系统的可信内核,后续任何模块不得破坏本模块锁定的黄金测试。
+交付无 I/O、无时钟、无随机数和无模型依赖的调度、仿真、指标、FCFS 与重放内核。
 
 ## 2. 负责功能
 
-- **构造式贪心调度器**(规则与公式见 architecture.md 九):`ResolvedPolicy → RecoveryPlan | infeasible`;
-- **仿真器**:批次完成时间、船舶延误、恢复周期;
-- **指标计算器**:五项效率指标 + 协调指标的引擎侧部分(全整数,见 architecture.md 十);
-- **约束校验器**:泊位重叠、岸桥并发(事件扫描)、ETA/重开边界、72h 范围;违反即不可行,**从不输出违规计划**(D-002);
-- **canonical_json_sha256** 与四哈希链(architecture.md 十二);
-- **FCFS 基准**:ETA 排序、默认 2 桥、最早兼容泊位、原始货物顺序,无模型调用。
+构造式贪心调度、约束校验、批次完成时间、效率/协调指标、模拟成本、FCFS、策略/计划/指标哈希与 provenance。
 
 ## 3. 明确不负责
 
-候选枚举与截断(04)、共识与让步(05/06)、API(03)、任何模型调用。
+不负责候选枚举、智能体、共识、让步、HTTP、数据库或前端；不宣称全局最优。
 
-## 4. 服务/接口形态
+## 4. 用户旅程
 
-纯 Python 函数/类,无 I/O、无全局状态、无时钟与随机数;`engine_version`、`metrics_version` 为模块内常量,任何规则变更必须递增。
+上游传入冻结快照和策略 → 引擎返回可行计划与整数指标，或返回无计划的不可行诊断 → 最终选择用同输入重放核对哈希。
 
-## 5. 数据结构
+## 5. 前端页面/组件
 
-输入 `ScenarioSnapshot + ResolvedPolicy`;输出 `RecoveryPlan`、`SimulationResult`、`PlanProvenance`(调度规则 ID)。
+无。前端只能渲染消费者返回的引擎结果。
 
-## 6. 依赖 / 被依赖
+## 6. 后端 API
 
-依赖 01;被 03/04/05/06/09 依赖。
+无 HTTP 路由，只发布纯 Python 接口。
 
-## 7. 错误与边界情况（必测清单）
+## 7. 服务/业务逻辑
 
-- 泊位时间重叠被拒;岸桥并发超限被拒;
-- 半开区间边界:前船 `[a,b)` 结束,后船 `b` 即刻开工合法;岸桥即时复用正确;
-- 作业不早于 ETA 与港口重开;封港/降容日历生效;
-- `duration` 公式人工复算(含 15 分钟向上取整边界值);
-- 批次完成时间按累计 TEU 复算;
-- 超 72h 判不可行;
-- 全部 30 个回归场景:同一输入重复运行,计划与指标逐字段一致;
-- infeasible 场景返回不可行,scarcity 场景可行但延误大。
+`build_fcfs_policy`、`build_schedule`、`validate_plan`、`simulate`、`replay`；规则以 `engine.md` 为准。
 
-## 8. 测试方法
+## 8. 本模块拥有的数据表/数据结构
 
-TDD;人工可计算小样例的黄金测试(计划、指标、三哈希的预期值写死);canonical 哈希固定黄金 JSON 及预期 SHA-256;性质测试:任意合法策略输出必过约束校验器。
+拥有 `ResolvedPolicy`、`RecoveryPlan`、`SimulationResult`、效率/协调指标与三类 provenance；无数据库表。
 
-## 9. 验收标准
+## 9. 本模块拥有的文件和目录
 
-- [ ] 黄金测试全绿(计划字段、指标、哈希逐项断言);
-- [ ] 30 场景重复运行逐字段一致;
-- [ ] FCFS 在主场景产出可人工复算的基准结果;
-- [ ] 约束校验器对每类违规均有专项用例;
-- [ ] 引擎代码零模型依赖、零时钟/随机数;
-- [ ] progress.md、decisions.md(如有新裁决)已更新。
+`server/app/modules/deterministic_engine/`、`tests/unit/deterministic_engine/`、`tests/integration/deterministic_engine/`、`tests/smoke/deterministic_engine/`。
 
-## 10. 当前状态 / 待办
+## 10. 公共契约
 
-未开始。Open Questions:无。
+发布 `方案/docs/contracts/engine.md`，复用 Module 01 的 `scenario.md` 与 `canonical_json_sha256`。
+
+## 11. 依赖的前序模块
+
+直接依赖 Module 01 场景/哈希契约；传递使用 Module 00 基座。
+
+## 12. 依赖本模块的后续模块
+
+Module 03、04、05、09 直接调用引擎；Module 06 通过 Module 04 CandidateService 使用。
+
+## 13. 错误和边界情况
+
+泊位重叠、岸桥超限、ETA/重开边界、半开区间、15分钟取整、72小时上限、零紧急货分母和哈希篡改均有确定结果。
+
+## 14. 测试方法
+
+TDD；人工可复算黄金计划/指标/三哈希；30场景重复运行；性质测试断言任何输出计划通过全部硬约束；累计 smoke 全跑。
+
+## 15. 验收标准
+
+- 黄金结果逐字段一致；30场景重复无差异；
+- infeasible 标签场景无计划，scarcity 场景可行但延误大；
+- FCFS 主场景可人工复算；
+- 引擎代码零 I/O、模型、时钟和随机数依赖。
+
+## 16. 实施阶段摘要
+
+OpenSpec change：`module-02-deterministic-engine`。阶段：策略/规则 → 调度 → 仿真指标 → FCFS → 哈希重放 → 回归套件。
+
+## 17. 当前状态
+
+未开始；依赖 Module 01 已验证归档。
+
+## 18. 开放问题/后续事项
+
+无。规则变化必须递增 `engine_version`/`metrics_version` 并更新黄金测试和契约。
