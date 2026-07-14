@@ -16,10 +16,10 @@
 
 ## 3. Frontend application shell
 
-- [ ] 3.1 Add Vitest cases for descriptor ordering, duplicate route IDs, duplicate mount/path providers, and mount/path mismatches, then implement the `import.meta.glob` route registry under `web/src/app/`.
-- [ ] 3.2 Add Vitest rendering/navigation cases, then implement `web/src/main.tsx`, the application shell, error boundary, navigation, and neutral fallbacks for `/scenarios`, `/overview`, `/negotiation`, and `/reports` under `web/src/app/`.
-- [ ] 3.3 Configure Playwright and add `web/tests/smoke/project_setup/` coverage proving that all four stable URLs are navigable without any later business module.
-- [ ] 3.4 Run Vitest and Playwright for the frontend shell, then commit the frontend task group without unrelated paths.
+- [x] 3.1 Add Vitest cases for descriptor ordering, duplicate route IDs, duplicate mount/path providers, and mount/path mismatches, then implement the `import.meta.glob` route registry under `web/src/app/`.
+- [x] 3.2 Add Vitest rendering/navigation cases, then implement `web/src/main.tsx`, the application shell, error boundary, navigation, and neutral fallbacks for `/scenarios`, `/overview`, `/negotiation`, and `/reports` under `web/src/app/`.
+- [x] 3.3 Configure Playwright and add `web/tests/smoke/project_setup/` coverage proving that all four stable URLs are navigable without any later business module.
+- [x] 3.4 Run Vitest and Playwright for the frontend shell, then commit the frontend task group without unrelated paths.
 
 ## 4. Verification and module handoff
 
