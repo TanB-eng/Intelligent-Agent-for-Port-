@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
@@ -165,6 +166,19 @@ class ScenarioDefinition(FrozenModel):
     cargo_batches: tuple[CargoBatch, ...]
     crane_rate_teu_per_hour: PositiveInt
     cost_parameters: CostParameters
+
+    @field_validator("scenario_start_at")
+    @classmethod
+    def validate_scenario_start_at(cls, value: str) -> str:
+        if "T" not in value or not value.endswith("Z"):
+            raise ValueError("scenario_start_at must be RFC 3339 UTC")
+        try:
+            parsed = datetime.fromisoformat(value[:-1] + "+00:00")
+        except ValueError as error:
+            raise ValueError("scenario_start_at must be RFC 3339 UTC") from error
+        if parsed.utcoffset() != timedelta(0):
+            raise ValueError("scenario_start_at must be UTC")
+        return value
 
     @field_validator("default_closed_berth_ids", mode="before")
     @classmethod

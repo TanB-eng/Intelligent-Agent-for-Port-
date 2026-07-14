@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: 模块01规划中、等待实施批准
-Version: 1.6
+Status: 模块01实施完成、等待归档
+Version: 1.7
 ```
 
 ## 当前阶段
 
-模块00已完成并归档。模块01已恢复 Git/OpenSpec 状态、完成章程/契约定稿，并生成 `module-01-scenario-data` 的 proposal、3份 capability spec、design 和 tasks；OpenSpec 4/4 artifacts complete 且 strict validation 通过。当前等待用户明确批准实施，尚未运行 `/opsx:apply`。
+模块00已完成并归档。模块01的场景模型、加载、校验、冻结、override 日历编译与规范化哈希已实现；3个精修预设和30个回归结构骨架均可加载。OpenSpec change `module-01-scenario-data` 的27项 tasks、模块测试、累计 smoke 和边界审计已完成，当前等待 spec sync/archive，不进入 Module 02。
 
 ## 已完成
 
@@ -29,6 +29,8 @@ Version: 1.6
 - 2026-07-14：OpenSpec change `module-00-project-setup` 已同步并归档到 `openspec/changes/archive/2026-07-14-module-00-project-setup/`；`frontend-shell`、`platform-foundation`、`quality-baseline` 已成为 `openspec/specs/` 下的稳定 capability specs，当前无 active change。
 - 2026-07-14：模块01章程审查确认现行契约缺少可直接断言的恢复窗口与软性岸桥需求；用户批准在快照增加 `desired_recovery_window`、`desired_crane_count`，补齐原始计划、完整资源日历、override 编译、时间戳哈希排除和无序集合规则。场景契约 Source Contract Version 递增至 1.1；这些字段只证明数据层结构性竞争，不产生调度、可行性或 scarcity 结论。
 - 2026-07-14：创建 OpenSpec change `module-01-scenario-data`，生成 `scenario-catalog`、`scenario-snapshot`、`canonical-json-hashing` 三份 capability spec、design 和含27项未开始任务的 tasks；`openspec validate module-01-scenario-data --strict` 通过，4/4 artifacts complete。未运行 apply，未新增生产代码。
+- 2026-07-15：用户批准 `/opsx:apply module-01-scenario-data`。按任务组提交 `ec1c698` 场景契约与服务、`cf4dc5b` canonical hash、`97e168c` 冻结与日历、`18a4d68` 33个合成场景、`cf05388` integration/smoke。Module 00 自动发现要求每个业务包提供 router descriptor，因此 Module 01 在 owned 目录提供空 descriptor 以保持应用启动，但没有注册 HTTP endpoint。
+- 2026-07-15：边界扫描确认没有 Module 02、SQLAlchemy 或 HTTP method decorator 依赖；实现 diff 只落在章程第9节五个 owned 目录，另有 OpenSpec `tasks.md` 勾选及本次全局文档协调两类治理元数据例外。30个回归场景按用户批准采用最小结构骨架，比赛主场景精修为2泊位、4岸桥、3船、6批次共40 TEU。
 
 ## 验证结果
 
@@ -44,6 +46,23 @@ wrong_operational_docs_paths=0
 ```
 
 Module 00 回测已确认可从全局文档、platform contract 和模块章程确定：目标、技术栈、依赖锁、health schema、拥有文件、测试、非目标、change ID 和审批门。
+
+Module 01 最终验证命令：
+
+```text
+uv run --project server pytest tests/unit/scenario_data tests/integration/scenario_data -q
+46 passed
+
+uv run --project server pytest tests/smoke -q
+2 passed
+
+npm --prefix web test
+Test Files  2 passed (2)
+Tests       8 passed (8)
+
+npm --prefix web run test:e2e
+4 passed
+```
 
 ```text
 uv run --project server pytest tests/unit/project_setup tests/integration/project_setup -q
@@ -70,13 +89,13 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-无文档或 OpenSpec 规划阻塞。模块01实施仍受人工审批门约束；未明确批准前不得运行 `/opsx:apply` 或编写生产代码。
+无实现、测试或边界阻塞。当前项目的 OpenSpec core profile 没有独立 `/opsx:verify` workflow；已逐项对照 proposal/spec/design/tasks 手工核验并运行 strict validation，作为本次 verify 等价证据。
 
 ## 下一步
 
-1. 向用户提交 `module-01-scenario-data` 的任务、文件范围和测试摘要；
-2. 等待用户明确回复“批准实施”；
-3. 未批准前不运行 `/opsx:apply`，不进入生产代码实施。
+1. 同步三份 capability spec 并归档 `module-01-scenario-data`；
+2. 归档后记录 change ID 与最终提交；
+3. 在新上下文启动 Module 02，不在本对话实现调度或求解语义。
 
 ---
 

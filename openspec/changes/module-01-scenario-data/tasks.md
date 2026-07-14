@@ -36,9 +36,9 @@
 
 ## 6. Verification, reconciliation, and handoff
 
-- [ ] 6.1 Confirm the implementation contains no HTTP route, scenario table, scheduling/feasibility/delay/cost/conflict-result code, infeasible/scarcity label, or import from Module 02; record any automated boundary check used.
-- [ ] 6.2 Compare the implementation diff from the Module 01 start commit with the owned paths in `方案/docs/modules/01-scenario-data.md`; exclude the pre-existing unrelated deletions, `.codegraph/daemon.pid`, and `UI效果图/`, and remove or justify every out-of-bound path.
-- [ ] 6.3 Run all focused Module 01 tests, backend cumulative smoke, both frontend regression commands, and `openspec validate module-01-scenario-data --strict`; record exact commands and results.
-- [ ] 6.4 Reconcile the module charter and `方案/docs/progress.md` with final behavior/test evidence; update `方案/docs/decisions.md` only if implementation establishes a new durable rule beyond D-030.
-- [ ] 6.5 Run `/opsx:verify module-01-scenario-data`, ensure every implementation task is honestly complete, then prepare spec sync/archive and the Module 02 handoff without implementing Module 02.
-- [ ] 6.6 Commit the verified Module 01 reconciliation and OpenSpec handoff artifacts without staging pre-existing unrelated changes.
+- [x] 6.1 Confirm the implementation contains no HTTP endpoint, scenario table, scheduling/feasibility/delay/cost/conflict-result code, infeasible/scarcity label, or import from Module 02; record the empty Module 00 discovery descriptor as a zero-endpoint adapter.
+- [x] 6.2 Compare the implementation diff from the Module 01 start commit with the owned paths in `方案/docs/modules/01-scenario-data.md`; exclude the pre-existing unrelated deletions, `.codegraph/daemon.pid`, and `UI效果图/`, and report OpenSpec task tracking plus approved global-doc reconciliation as governance metadata exceptions.
+- [x] 6.3 Run all focused Module 01 tests, backend cumulative smoke, both frontend regression commands, and `openspec validate module-01-scenario-data --strict`; record exact commands and results.
+- [x] 6.4 Reconcile the module charter and `方案/docs/progress.md` with final behavior/test evidence; no new durable decision beyond D-030 was required.
+- [x] 6.5 Perform implementation-to-spec verification manually because the installed OpenSpec core profile has no `/opsx:verify` workflow, run strict validation, ensure every implementation task is honestly complete, and prepare spec sync/archive without implementing Module 02.
+- [x] 6.6 Commit the verified Module 01 reconciliation and OpenSpec handoff artifacts without staging pre-existing unrelated changes.

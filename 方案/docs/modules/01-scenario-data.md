@@ -22,7 +22,7 @@
 
 ## 6. 后端 API
 
-无 HTTP 路由。Module 03 调用 `ScenarioService` 暴露场景 API。
+无 HTTP endpoint。Module 03 调用 `ScenarioService` 暴露场景 API。为兼容 Module 00“每个业务包均提供 router descriptor”的自动发现约定，本模块包含一个空 `APIRouter` descriptor，但它不注册任何 method/path。
 
 ## 7. 服务/业务逻辑
 
@@ -56,6 +56,8 @@ Module 02、03、04、07、09 直接消费场景/快照契约。
 
 schema/引用/冻结/排序测试；资源日历完整覆盖与三个 override 编译测试；货物枚举/截止时间规则测试；主场景只断言结构性容量冲突前置条件；黄金 JSON/SHA-256；全部33个场景可加载；运行累计 `tests/smoke/`。
 
+实施验证覆盖46项 unit/integration、2项后端累计 smoke、8项前端 Vitest 和4项 Playwright smoke。最终命令与原始输出记录在 `progress.md`。
+
 ## 15. 验收标准
 
 - 3个预设与30个回归 JSON 通过 schema；
@@ -69,8 +71,8 @@ OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/�
 
 ## 17. 当前状态
 
-规划完成、等待实施批准。Module 00 已验证归档；OpenSpec change `module-01-scenario-data` 的 proposal、3份 capability spec、design、tasks 已生成并通过 strict validation，尚未运行 `/opsx:apply`。
+实施与测试完成、等待 OpenSpec 归档。`module-01-scenario-data` 已按五个任务组提交实现；27项 tasks 完成，严格校验、边界审计和累计回归通过。本模块未新增 HTTP endpoint、数据库或 Module 02 求解语义。
 
 ## 18. 开放问题/后续事项
 
-已批准的契约取值：原始结束时间直接保存为 `original_end_minute`，不调用 Module 02 推导；无序 ID 集合仅为 `closed_berth_ids` 与 `compatible_vessel_ids`，其余公共数组按契约指定顺序保留。30个回归场景可分批录入，但本模块关闭前必须全部通过结构校验；求解语义在 Module 02 关闭。
+已批准的契约取值：原始结束时间直接保存为 `original_end_minute`，不调用 Module 02 推导；无序 ID 集合仅为 `closed_berth_ids` 与 `compatible_vessel_ids`，其余公共数组按契约指定顺序保留。30个回归场景已按“结构骨架 + 主场景精修”交付并通过结构校验；求解语义在 Module 02 关闭。当前 OpenSpec core profile 未安装独立 `/opsx:verify` workflow，实施采用逐 spec/manual verification 加 `openspec validate --strict` 的等价核验，归档前保留该说明。

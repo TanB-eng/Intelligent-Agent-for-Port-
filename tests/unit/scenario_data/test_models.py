@@ -37,6 +37,12 @@ def test_non_integer_business_number_is_rejected() -> None:
     assert "planning_horizon_minutes" in validation_message(payload)
 
 
+def test_scenario_start_anchor_must_be_rfc3339_utc() -> None:
+    payload = scenario_payload(scenario_start_at="2026-07-15 00:00:00")
+
+    assert "scenario_start_at" in validation_message(payload)
+
+
 @pytest.mark.parametrize(
     ("mutate", "field_name"),
     [
@@ -131,4 +137,3 @@ def test_berth_capacity_is_binary() -> None:
     payload["berths"][0]["availability"][0]["capacity"] = 2
 
     assert "availability" in validation_message(payload)
-
