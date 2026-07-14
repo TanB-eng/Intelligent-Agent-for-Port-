@@ -1,8 +1,8 @@
 # tech-stack.md — 技术栈与实现约束
 
 ```text
-Status: Approved for Module 00
-Version: 1.0
+Status: Draft — Global Validation In Progress
+Version: 1.1
 ```
 
 ## 一、前端 `web/`

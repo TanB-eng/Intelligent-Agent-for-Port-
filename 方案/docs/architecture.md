@@ -1,9 +1,11 @@
 # architecture.md — 系统架构与公共契约
 
 ```text
-Status: Approved for Module 00
-Version: 1.0（v2.2.1 为主干,55/85秒预算、哈希规范、状态机、让步细则等自 v2.2 评审版回填）
+Status: Draft — Global Validation In Progress
+Version: 1.1
 ```
+
+版本来源：以 v2.2.1 架构为主干，合并 55/85 秒预算、哈希规范、状态机和让步裁决；冲突时以 `decisions.md` 为准。
 
 ## 一、系统总览
 

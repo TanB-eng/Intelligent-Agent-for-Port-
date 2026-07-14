@@ -1,5 +1,10 @@
 # decisions.md — 决策记录
 
+```text
+Status: Draft — Global Validation In Progress
+Version: 1.1
+```
+
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
 
 ---
@@ -69,3 +74,15 @@ CI 假模型消融证明"管道对提案敏感"(确定性、进 CI);真实模型
 
 **D-022 时间与人数不作为约束**
 按模块串行推进,任何模块停下时系统都处于可运行状态;不设周为单位的排期承诺。
+
+**D-023 使用 `方案/docs/` 作为项目文档根（2026-07-14 用户确认）**
+本项目保留 `方案/docs/product.md`、`architecture.md`、`tech-stack.md`、`progress.md`、`decisions.md`、`contracts/` 与 `modules/`。这是对 BoT_eng 默认 `docs/PRD.md` 布局的项目级例外；所有项目提示和路径必须使用 `方案/docs/...`，不得混用根目录 `docs/...`。
+
+**D-024 原方案只作为历史输入，拆分文档按关注点分别权威**
+`方案/港航智能体方案.md` 用于补充业务背景、场景和验收信息，不再作为持续权威源。产品范围归 `product.md`，系统关系和数据所有权归 `architecture.md`，技术约束归 `tech-stack.md`，字段级公共契约归 `contracts/*`，模块边界归对应模块文件，持久裁决归本文件。冲突时先服从本文件，再修正其他文档。
+
+**D-025 公共契约与跨模块访问规则**
+前后端及跨模块公共字段以 `方案/docs/contracts/*` 为权威。每个公共类型和持久化结构只有一个所有者；跨模块写入必须通过所有者公开的 service/repository，禁止直接写其他模块表。跨模块读取也使用发布的只读接口，不采用未记录的直接 SQL 例外。
+
+**D-026 模块实施采用 OpenSpec、人工审批和累计回归门**
+每个模块使用唯一 OpenSpec change ID。proposal/spec/design/tasks 生成后必须等待用户明确批准，之后才能运行 `/opsx:apply` 或编写生产代码。模块完成前必须运行边界 diff、模块测试、受影响集成测试和全部前序 smoke 测试，并记录验证与归档结果。

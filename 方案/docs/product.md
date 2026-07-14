@@ -1,9 +1,11 @@
 # product.md — 港链灵枢产品文档
 
 ```text
-Status: Approved for Module 00
-Version: 1.0（内容源自 港航智能体方案.md v2.2.1 及其评审裁决,只做搬运与回填,未重新设计）
+Status: Draft — Global Validation In Progress
+Version: 1.1
 ```
+
+版本来源：以《港航智能体方案.md》v2.2.1 为业务参考，并合并 `decisions.md` 已生效裁决；发生冲突时以 `decisions.md` 为准。
 
 ## 一、产品目标
 
