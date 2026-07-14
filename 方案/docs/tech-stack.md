@@ -9,6 +9,7 @@ Version: 1.1
 
 | 选择 | 理由 |
 |---|---|
+| Node.js 22 LTS + npm | 固定前端运行时，使用 `package-lock.json` 保证依赖可复现 |
 | React + TypeScript + Vite | 生态成熟,类型与后端 Pydantic 契约对齐 |
 | Ant Design | 控制台/表单/时间线组件开箱即用 |
 | ECharts | 甘特图、指标卡、对比图 |
@@ -21,7 +22,7 @@ Version: 1.1
 
 | 选择 | 理由 |
 |---|---|
-| Python 3.12 + FastAPI | 单机单进程,托管前端静态构建产物 |
+| Python 3.12 + uv + FastAPI | `pyproject.toml`/`uv.lock` 固定后端依赖，单机单进程托管前端静态构建产物 |
 | LangGraph | 有状态智能体编排,自带 SQLite checkpointer |
 | Pydantic v2 | 全部数据契约与结构化输出闭集校验 |
 | SQLAlchemy + SQLite | 单机持久化,无外部依赖 |

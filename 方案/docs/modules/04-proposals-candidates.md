@@ -42,7 +42,7 @@
 
 ## 11. 依赖的前序模块
 
-直接依赖 Module 01 快照、Module 02 引擎、Module 03 运行服务。
+直接依赖 Module 00 结构化模型客户端、Module 01 快照、Module 02 引擎、Module 03 运行服务。
 
 ## 12. 依赖本模块的后续模块
 

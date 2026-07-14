@@ -72,3 +72,17 @@ Consumers: all modules, web, server, tests
 ## 5. 契约测试
 
 Module 00 负责断言 200 响应逐字段匹配 `HealthResponse`，以及所有 API 错误都符合 `ApiError`。消费者不得通过错误文本子串判断业务分支，只能使用 `error.code`。
+
+## 6. 结构化模型客户端
+
+Module 00 只提供通用 OpenAI-compatible 传输接口，不拥有角色提示词或业务 schema：
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `purpose` | `string` | `event_parse`、`proposal_port` 等稳定用途 |
+| `prompt_version` | `string` | 提示词版本 |
+| `input_payload` | `object<string, unknown>` | 已裁剪且不含密钥 |
+| `output_schema_name` | `string` | 已发布 Pydantic schema 名 |
+| `max_output_tokens` | `integer` | `1..4000` |
+
+响应包含 `json_payload`、`configured_model`、`actual_model_version`、`input_tokens`、`output_tokens`、`elapsed_ms`。Module 04/07 拥有角色提示词与业务校验；Module 08 通过包装器增加超时、重试和时限预算，不修改客户端基础接口。

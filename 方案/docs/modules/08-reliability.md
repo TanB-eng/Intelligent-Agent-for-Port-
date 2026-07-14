@@ -42,7 +42,7 @@ SSE/Last-Event-ID、checkpoint、进程重启暂停、resume、单写队列/WAL�
 
 ## 11. 依赖的前序模块
 
-直接依赖 Module 03、05、06；不能只声明依赖05。
+直接依赖 Module 00 模型传输接口、Module 03、05、06；不能只声明依赖05。
 
 ## 12. 依赖本模块的后续模块
 

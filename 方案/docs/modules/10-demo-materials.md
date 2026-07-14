@@ -34,7 +34,7 @@
 
 ## 9. 本模块拥有的文件和目录
 
-`docs/deployment.md`、`docs/demo-script.md`、`docs/project-description.md`、`docs/defense-notes.md`、`docs/rehearsal-checklist.md`、`tests/smoke/demo_materials/`。根 README 归 Module 00，本模块不直接拥有。
+`方案/docs/deliverables/deployment.md`、`方案/docs/deliverables/demo-script.md`、`方案/docs/deliverables/project-description.md`、`方案/docs/deliverables/defense-notes.md`、`方案/docs/deliverables/rehearsal-checklist.md`、`tests/smoke/demo_materials/`。根 README 归 Module 00，本模块不直接拥有。
 
 ## 10. 公共契约
 
@@ -42,7 +42,7 @@
 
 ## 11. 依赖的前序模块
 
-直接依赖 Module 03、04、05、06、07、08、09 的 UI、运行记录和评测产物。
+直接依赖 Module 00、03、04、05、06、07、08、09 的启动基座、UI、运行记录和评测产物。
 
 ## 12. 依赖本模块的后续模块
 

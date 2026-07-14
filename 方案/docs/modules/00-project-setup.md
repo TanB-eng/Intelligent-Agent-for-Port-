@@ -8,7 +8,7 @@
 
 - Python 3.12/FastAPI 与 React/TypeScript/Vite 工程初始化；
 - npm `package-lock.json` 与 uv `uv.lock` 依赖锁；
-- `GET /api/v1/health`、统一 `ApiError`、环境变量加载；
+- `GET /api/v1/health`、统一 `ApiError`、环境变量加载和通用 OpenAI-compatible 结构化模型客户端；
 - 后端 router 和前端 route descriptor 的稳定模块注册器；
 - pytest、Vitest、Playwright 基座；骨架完成后执行 `codegraph init -i`。
 
@@ -30,11 +30,11 @@
 
 ## 7. 服务/业务逻辑
 
-配置加载、结构化日志初始化、异常到 `ApiError` 的映射、模块 router 自动发现；无业务规则。
+配置加载、结构化日志初始化、异常到 `ApiError` 的映射、通用模型传输客户端、模块 router 自动发现；无角色提示词或业务规则。
 
 ## 8. 本模块拥有的数据表/数据结构
 
-拥有 `ApiError`、`HealthResponse` 实现；无业务数据库表。
+拥有 `ApiError`、`HealthResponse` 和通用模型请求/响应实现；无业务数据库表。
 
 ## 9. 本模块拥有的文件和目录
 

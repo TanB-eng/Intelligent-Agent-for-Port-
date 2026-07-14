@@ -42,7 +42,7 @@ NegotiationResponse、共识计算、协调决策智能体、最小遗憾兜底�
 
 ## 11. 依赖的前序模块
 
-直接依赖 Module 02 重放引擎、Module 03 运行服务、Module 04 候选服务。
+直接依赖 Module 00 结构化模型客户端、Module 02 重放引擎、Module 03 运行服务、Module 04 候选服务。
 
 ## 12. 依赖本模块的后续模块
 
