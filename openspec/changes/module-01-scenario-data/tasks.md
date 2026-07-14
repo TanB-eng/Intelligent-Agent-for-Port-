@@ -14,10 +14,10 @@
 
 ## 3. Override compilation and immutable freezing
 
-- [ ] 3.1 Add tests for default/null resolution and pointwise compilation of closure, closed berths, and available-crane ceilings into complete effective calendars, including boundary splitting, adjacent-segment coalescing, invalid overrides, and post-compilation coverage validation.
-- [ ] 3.2 Implement pure calendar validation/composition and `freeze_snapshot()` so source definitions remain unchanged across repeated freezes and nested snapshot mutation attempts fail.
-- [ ] 3.3 Add the competition-preset structural predicate test using only desired-window intersection and integer desired-demand/capacity comparison on reopened segments; assert that no feasible/infeasible/scarcity/delay/cost result or Module 02 call exists.
-- [ ] 3.4 Run the focused freezing/immutability/structural tests and commit the snapshot task group without unrelated paths.
+- [x] 3.1 Add tests for default/null resolution and pointwise compilation of closure, closed berths, and available-crane ceilings into complete effective calendars, including boundary splitting, adjacent-segment coalescing, invalid overrides, and post-compilation coverage validation.
+- [x] 3.2 Implement pure calendar validation/composition and `freeze_snapshot()` so source definitions remain unchanged across repeated freezes and nested snapshot mutation attempts fail.
+- [x] 3.3 Add the competition-preset structural predicate test using only desired-window intersection and integer desired-demand/capacity comparison on reopened segments; assert that no feasible/infeasible/scarcity/delay/cost result or Module 02 call exists.
+- [x] 3.4 Run the focused freezing/immutability/structural tests and commit the snapshot task group without unrelated paths.
 
 ## 4. Versioned synthetic scenario catalog
 

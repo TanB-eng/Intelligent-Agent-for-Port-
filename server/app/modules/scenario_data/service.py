@@ -3,10 +3,12 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .calendars import compile_capacity_calendar
 from .errors import ScenarioDataError
 from .hashing import canonical_json_sha256
 from .models import (
     ScenarioDefinition,
+    Berth,
     ScenarioOverrides,
     ScenarioSnapshot,
     ScenarioSummary,
@@ -57,6 +59,21 @@ class ScenarioService:
         overrides: ScenarioOverrides,
     ) -> ScenarioSnapshot:
         definition = self._get_definition(scenario_id)
+        closure_minutes = (
+            definition.default_closure_minutes
+            if overrides.closure_minutes is None
+            else overrides.closure_minutes
+        )
+        available_crane_count = (
+            definition.default_available_crane_count
+            if overrides.available_crane_count is None
+            else overrides.available_crane_count
+        )
+        resolved_overrides = ScenarioOverrides(
+            closure_minutes=closure_minutes,
+            closed_berth_ids=overrides.closed_berth_ids,
+            available_crane_count=available_crane_count,
+        )
         if not set(overrides.closed_berth_ids) <= {
             berth.berth_id for berth in definition.berths
         }:
@@ -69,8 +86,8 @@ class ScenarioService:
             interval.capacity for interval in definition.crane_capacity_calendar
         )
         if (
-            overrides.available_crane_count is not None
-            and overrides.available_crane_count > max_capacity
+            available_crane_count is not None
+            and available_crane_count > max_capacity
         ):
             raise ScenarioDataError(
                 "VALIDATION_ERROR",
@@ -78,15 +95,36 @@ class ScenarioService:
                 {"scenario_id": scenario_id},
             )
 
+        compiled_berths = tuple(
+            Berth(
+                berth_id=berth.berth_id,
+                name=berth.name,
+                compatible_vessel_ids=berth.compatible_vessel_ids,
+                availability=compile_capacity_calendar(
+                    berth.availability,
+                    horizon=definition.planning_horizon_minutes,
+                    closure_minutes=closure_minutes,
+                    forced_closed=berth.berth_id in overrides.closed_berth_ids,
+                ),
+            )
+            for berth in definition.berths
+        )
+        compiled_cranes = compile_capacity_calendar(
+            definition.crane_capacity_calendar,
+            horizon=definition.planning_horizon_minutes,
+            closure_minutes=closure_minutes,
+            capacity_ceiling=available_crane_count,
+        )
+
         payload = {
             "scenario_id": definition.scenario_id,
             "scenario_version": definition.scenario_version,
             "snapshot_schema_version": "1.1",
             "scenario_start_at": definition.scenario_start_at,
             "planning_horizon_minutes": definition.planning_horizon_minutes,
-            "overrides": overrides,
-            "berths": definition.berths,
-            "crane_capacity_calendar": definition.crane_capacity_calendar,
+            "overrides": resolved_overrides,
+            "berths": compiled_berths,
+            "crane_capacity_calendar": compiled_cranes,
             "vessels": definition.vessels,
             "cargo_batches": definition.cargo_batches,
             "crane_rate_teu_per_hour": definition.crane_rate_teu_per_hour,
