@@ -1,0 +1,269 @@
+# architecture.md — 系统架构与公共契约
+
+```text
+Status: Approved for Module 00
+Version: 1.0（v2.2.1 为主干,55/85秒预算、哈希规范、状态机、让步细则等自 v2.2 评审版回填）
+```
+
+## 一、系统总览
+
+单机、单进程、单活动推演。FastAPI 托管前端构建产物;LangGraph 编排五个智能体;确定性 Python 引擎负责候选生成、调度、校验、指标与哈希;SQLite 持久化。大模型只负责理解、提案、评价和选择,**模型输出不得绕过结构化校验和硬约束**。
+
+## 二、五个智能体与权限边界
+
+| 智能体 | 职责 | 允许输出 |
+|---|---|---|
+| 事件研判 | 运行前解析自然语言事件 | 封港时长、关闭泊位、可用岸桥数 |
+| 港口运营 | 码头作业目标 | SetVesselPriority、SetBerthPreference、RequestCraneCount |
+| 船公司 | 航线与船期目标 | RequestStartWindow、AcceptDelay |
+| 货主保障 | 货物交付目标 | ProtectCargoBatch、SetCargoOrder |
+| 协调决策 | 从共识集合中选择 | 唯一 `option_id` + 简短理由 + 异议引用 |
+
+`ProposalAction` 为封闭判别联合,仅上述 7 类,禁止自由扩展。每项动作含 `action_id`、实体 ID、结构化参数、`source_refs` 和 ≤200 字业务理由。
+
+智能体不得:创建不存在的船舶/泊位/货物/岸桥;修改真实截止时间;自行计算延误、成本和优化比例;绕过候选直接生成最终计划;创建权重或成本。所有实体 ID 必须来自冻结的 ScenarioSnapshot。
+
+## 三、固定工作流
+
+### 运行前
+
+```text
+用户输入自然语言事件
+→ 事件研判智能体解析（仅 TYPHOON_CLOSURE;仅封港时长/关闭泊位/可用岸桥数）
+→ Pydantic 闭集校验（修复一次,仍非法返回 422）
+→ 前端显示解析结果与警告
+→ 用户确认结构化参数（表单显式值优先;未确认不创建运行）
+→ 冻结 ScenarioSnapshot
+```
+
+### 主状态图
+
+```text
+freeze_snapshot
+→ calculate_baseline（FCFS）
+→ collect_proposals（三业务智能体并行;同时形成 ReferencePreferenceSet 存档）
+→ validate_proposals
+→ detect_conflicts
+→ generate_candidate_policies
+→ build_and_simulate_candidates
+    ├─ 可行候选为空:
+    │   ├─ round=1 且存在可放宽软偏好
+    │   │   → request_concession_choices_without_options（只向冲突动作所有者展示让步,不做空选项集接受/拒绝调用）
+    │   │   → apply_concessions → regenerate_candidates(round=2)
+    │   │   → 重新进入本节点（重生成路径同样必须过空候选检查,D-019）
+    │   └─ 无让步或 round=2 仍为空 → completed + feasible=false
+    └─ 非空: collect_option_responses(round=1)
+        ├─ 有共识 → select_option
+        ├─ 无共识且有让步 → apply_all_concessions → regenerate_candidates
+        │   → collect_option_responses(round=2)
+        │       ├─ 有共识 → select_option
+        │       └─ 无共识 → deterministic_fallback
+        └─ 无共识且无人让步 → deterministic_fallback（不重复相同调用）
+→ replay_selected_option（冻结快照重放,核对三哈希）
+→ finalize_report
+```
+
+不变量:`collect_option_responses` 只能在候选非空时执行。无任何可行候选时输出不可行诊断,不生成"可执行的最小损失方案"。
+
+## 四、共识规则
+
+每轮三个业务智能体并行评价当前全部候选,返回:
+
+```text
+NegotiationResponse
+- agent_role / round_index / candidate_set_id
+- acceptable_option_ids[]
+- rejections[{option_id, reason_code, blocking_action_ids[]}]
+- selected_concession_id | null
+```
+
+```text
+consensus_set = 港口 ∩ 船公司 ∩ 货主 的 acceptable_option_ids
+```
+
+- 恰一个共同接受选项:直接选中,省略协调模型调用;
+- 多个:协调智能体从集合中选一个,**不得选集合之外的选项**;
+- 为空:尝试让步;
+- 两轮后仍无共识:最小遗憾兜底并记录异议。
+
+## 五、让步规则
+
+`Concession` 由确定性冲突引擎生成,模型只能选 `concession_id`,不得自由编写:
+
+```text
+Concession: concession_id / conflict_id / owner_agent / target_action_id / patch / predicted_effect
+```
+
+允许模板:岸桥请求减 1 台(最低 1 台);作业窗口后放宽 30 分钟(不超场景最大延误);删除泊位偏好;船舶优先级降一位;非紧急货物优先级降一位。
+
+约束:
+
+- `criticality=emergency`(医疗)批次不得取消保护;
+- 让步单向放宽,后续轮次不得恢复原偏好;
+- 同一动作每次运行最多让步一次;每个智能体每轮最多选一个让步;
+- 同一轮被选中的全部让步基于让步前快照校验后**一个事务原子应用**;不允许两个让步修改同一 `action_id`;
+- 提交后只重新生成一次候选;第二轮不再生成新让步;
+- 让步必须减少当前冲突,不能引入未知实体;只有动作参与当前冲突的智能体才收到对应让步选项。
+
+`predicted_effect` 仅为引擎局部预估;重新仿真后产生 `realized_effect`,前端分别标注"引擎预估"和"重算结果"。
+
+## 六、轮次与选项失效
+
+- `round_index=1` 为第一次候选响应;只有成功应用至少一个让步才进入 `round_index=2`;第二轮结束必须终止;
+- 每次重新生成候选创建新 `candidate_set_id` 与全新 `option_id`;旧选项标记 `superseded`,前端灰显留审计;
+- 响应携带的 `candidate_set_id` 非当前集合时按过期响应拒绝;过期/未知 `option_id` 返回领域错误。
+
+## 七、候选生成与共识保护截断
+
+### 候选维度（组合上限 4×3×4×3 = 144）
+
+- 船舶顺序 ≤4:ETA 顺序、港口提案、船期紧迫度、货物截止时间;
+- 泊位偏好 ≤3:原计划、港口提案、最早可用兼容泊位;
+- 岸桥方案 ≤4:港口请求、平均分配、紧急任务优先、最低资源;
+- 货物顺序 ≤3:原计划、货主提案、截止时间顺序。
+
+处理顺序:规范化 JSON 去重 → 构造调度 → 仿真 → 删除硬约束不可行 → 五指标 Pareto 非支配筛选 → 共识保护截断至最多 `max_candidates`(默认 6)。
+
+Pareto 指标(均越小越好):`urgent_missed_teu`、`total_vessel_delay_minutes`、`max_vessel_delay_minutes`、`recovery_minutes`、`simulated_loss_cents`。
+
+### 共识保护截断（六槽位,D-007）
+
+依次保留:① 港口偏好满足比例最高;② 船公司偏好满足比例最高;③ 货主偏好满足比例最高;④ `min_role_preference_satisfaction` 最高的平衡候选;⑤ `simulated_loss_cents` 最低的效率候选;⑥ 五项效率指标序位和最低。同一候选占多槽时去重,空余按效率序位和、`policy_hash` 补齐;最终按 `option_id` 稳定排序。
+
+偏好满足比较使用整数分子/分母交叉相乘,不用浮点。`max_candidates` 进入 `engine_version` 与运行审计,调整即变更评测口径,不得静默修改。黄金测试:主场景的三方可接受平衡候选在截断后必须存活;30 个回归场景记录截断前 Pareto 集合大小。
+
+**单智能体臂使用完全相同的截断规则**:统一提案按动作类型归属映射到三个角色后套用同一六槽位(D-009)。
+
+## 八、最小遗憾兜底
+
+仅用于:无共识、协调输出非法且修复失败、时间预算耗尽。排序:
+
+```text
+objecting_agent_count → urgent_missed_teu → simulated_loss_cents
+→ total_vessel_delay_minutes → recovery_minutes → option_id
+```
+
+结果必须展示 `selection_mode=deterministic_fallback`、触发原因、反对角色、被覆盖异议、与共识选择的区别,不冒充智能体共识。
+
+## 九、确定性调度器
+
+构造式贪心,不宣称全局最优:
+
+- 时间为相对场景起点的整数分钟;TEU、成本分、岸桥数均为整数;`crane_rate_teu_per_hour` 为正整数;
+- 作业区间 `[start, end)` 半开;每艘船一次靠泊、整个作业期固定岸桥数,不支持中途增减/转移;
+- 按策略船舶顺序依次搜索最早可行时隙;先偏好泊位,再按泊位 ID;
+- 同一泊位区间不重叠;事件扫描校验任意时刻岸桥总数 ≤ 资源日历容量;
+- 作业不早于船舶 ETA 和港口重开时间;封港、泊位关闭、岸桥降容统一表示为资源时间日历;
+- 规划范围为港口重开后 72 小时(写入场景文件),超出判该候选不可行。
+
+```text
+raw_minutes = ceil(60 × workload_teu ÷ (crane_count × crane_rate_teu_per_hour))
+duration_minutes = ((raw_minutes + 14) // 15) × 15
+```
+
+同船货物按策略顺序连续卸载,批次完成时间用相同整数公式按累计 TEU 计算。
+
+给定相同的 `ScenarioSnapshot + ResolvedPolicy + engine_version + metrics_version`,必须得到逐字段一致的 `RecoveryPlan` 和 `SimulationResult`。
+
+## 十、指标与成本
+
+- 保存原始整数计数:`urgent_ontime_teu`、`urgent_total_teu`、`urgent_missed_teu`;比例只在展示层计算;`urgent_total_teu=0` 时显示 N/A,不写伪造的 0%/100%,不参与跨场景平均(D-012);
+- 模拟总损失 = `delay_minutes × delay_cost_cents_per_minute + missed_teu × miss_penalty_cents_per_teu + changed_berth_count × berth_change_cost_cents`;
+- `changed_berth_count` 相对**台风发生前的原始计划**,不相对 FCFS(D-013);
+- 硬约束违规数为引擎不变量,不作为策略间比较指标(D-002)。
+
+## 十一、核心数据契约
+
+`ParsedEvent`、`ScenarioSnapshot`(含资源日历、原始计划、成本常数、版本)、`AgentProposal`、`ProposalAction`、`Conflict`、`Concession`、`CandidateEvaluation`、`ResolutionOption`(仅已验证可行候选)、`NegotiationResponse`、`SelectedOption`、`RecoveryPlan`、`SimulationResult`、`RunEvent`(递增 seq)、`ReferencePreferenceSet`、`PolicyProvenance` / `PlanProvenance` / `MetricProvenance`。
+
+来源追踪定位为**来源追溯**而非因果证明:策略字段 → `action_id`/`concession_id`/默认规则 ID;计划字段 → `policy_hash` + 调度规则 ID + `engine_version`;指标 → `plan_hash` + 公式版本 + 输入字段。
+
+## 十二、规范化哈希
+
+统一 `canonical_json_sha256(value)`:全部数值为整数;对象键按 Unicode 码点排序;无空白 JSON;UTF-8 + NFC;无序 ID 集合先排序;SHA-256;展示理由、时间戳和自然语言不进哈希。
+
+哈希链:`snapshot_hash` → `policy_hash`(策略字段+snapshot_hash+engine_version) → `plan_hash`(调度结果+policy_hash+snapshot_hash) → `metrics_hash`(整数指标+plan_hash+metrics_version)。
+
+最终选项用冻结快照重放并逐项核对三个结果哈希;不一致属系统完整性故障,运行进入 `failed`。测试固定至少一个黄金 JSON 及其预期 SHA-256。
+
+## 十三、API
+
+```text
+GET  /api/v1/health
+GET  /api/v1/scenarios          GET /api/v1/scenarios/{id}
+POST /api/v1/events/parse
+POST /api/v1/runs               GET /api/v1/runs    GET /api/v1/runs/{id}
+GET  /api/v1/runs/{id}/events   （SSE,带递增 seq,支持 Last-Event-ID 续传）
+POST /api/v1/runs/{id}/resume
+GET  /api/v1/evaluations/latest
+```
+
+`POST /runs` 只接收用户确认后的结构化参数:成功 202、非法 422、已有活动运行 409。SSE 事件先写库再推送;断开只影响展示,不改变运行状态。
+
+## 十四、运行状态与失败语义
+
+```text
+queued | running | paused | completed | failed
+```
+
+- `paused`:模型超时、429、服务不可用、进程重启后待继续;
+- `failed`:哈希重放不一致、数据库损坏、调度器不变量破坏;
+- `completed + feasible=false`:业务上无可行方案(不是系统故障);
+- 模型传输错误最多重试两次;结构化输出错误允许一次定向修复;业务智能体修复后仍非法则暂停;
+- 协调智能体返回未知 `option_id`:修复一次,仍非法则在当前共识集合内确定性兜底并标注;
+- 云 API 完全不可用:不伪造实时协商,只允许明确标记的历史回放。
+
+## 十五、模型时延预算
+
+| 阶段 | 并行调用 | 输入上限/次 | 输出上限/次 | 阶段时限 |
+|---|---:|---:|---:|---:|
+| 事件解析(运行前) | 1 | 1500 | 400 | 8秒 |
+| 三方提案 | 3 | 2500 | 600 | 15秒 |
+| 第一轮响应 | 3 | 3500 | 400 | 12秒 |
+| 第二轮响应 | 0或3 | 3500 | 400 | 12秒 |
+| 协调选择 | 0或1 | 3500 | 250 | 8秒 |
+
+每阶段最多一次重试或修复;全运行最多增加 2 次重试调用。**55 秒软预算**:不再进入第二轮,用当前可行候选执行时间预算兜底;**85 秒硬预算**:进入 `paused` 并展示历史回放入口。中位耗时目标 ≤60 秒,在线运行 ≤90 秒。真实模型接入后记录每阶段延迟、tokens 和失败原因。
+
+## 十六、评测架构
+
+三臂共享同一 `ScenarioSnapshot`、候选引擎、调度器、截断规则与指标公式:
+
+- **FCFS**:无模型调用;按 ETA 排序、每船默认 2 桥(不超单船上限)、最早可用兼容泊位、原始货物顺序;
+- **单智能体**:**可见同一份 ReferencePreferenceSet**(D-005);在同源候选池上一次调用自由选择 `option_id`,无共识约束、无让步;选择后三个业务角色各做一次只读事后评价(评价角色同样可见参考偏好集),不允许改方案;
+- **多智能体**:三角色分别提案(即参考偏好集来源)、交叉评价、让步、共识/兜底。
+
+`ReferencePreferenceSet` 每个"场景+重复序号"生成一份:由三个业务智能体的提案调用引出,存档并哈希(`preference_set_hash`);多智能体以其为第一轮提案,单智能体读同一份,三种策略最终结果统一与其比较。
+
+**严格保留口径(D-003/D-004)**:偏好型动作(泊位偏好、岸桥数、货物顺序、船舶优先级)= 最终策略包含原值;约束型动作(时间窗、延误容忍、批次保护)= 最终计划满足**原始未放宽**的约束。主动让步、被减桥、被放宽、被取消偏好、被降优先级、被兜底覆盖均不算保留;主动让步单独统计。
+
+评测 CLI 直接调用引擎(不走 HTTP、绕过单任务锁),顺序或最大并发 2;执行前输出费用上限,显式传 `--confirm-cost` 才开始。审计保存:场景哈希、模型名与响应中的实际模型版本、提示词版本、引擎版本、运行事件、三个结果哈希。
+
+## 十七、模块清单、串行顺序与依赖
+
+单人串行开发,顺序即优先级;每模块以验收测试锁定后关闭,后续模块不得破坏已锁定测试。
+
+| # | 模块 | 依赖 | 完成后系统状态 |
+|---|---|---|---|
+| 00 | project-setup | — | 前后端骨架可启动 |
+| 01 | scenario-data | 00 | 场景可加载、快照可哈希 |
+| 02 | deterministic-engine | 01 | 引擎黄金测试通过 |
+| 03 | run-api-frontend | 02 | 页面可跑 FCFS 并看甘特图(**纵向切片**) |
+| 04 | proposals-candidates | 03 | 假模型下提案→冲突→候选 |
+| 05 | consensus-selection | 04 | 单轮共识全流程+哈希重放 |
+| 06 | concessions-fallback | 05 | 让步/第二轮/兜底/不可行分支 |
+| 07 | event-parse | 03 | 自然语言事件→确认→推演 |
+| 08 | reliability | 05 | SSE/checkpoint/暂停恢复/时延预算 |
+| 09 | evaluation | 06,08 | 三臂评测报告 |
+| 10 | demo-materials | 09 | 演示与答辩就绪 |
+
+## 十八、目录结构原则
+
+```text
+web/                  前端
+server/               后端(引擎、智能体、API 分层清晰)
+server/data/scenarios/ 版本化场景与数据来源说明
+方案/docs/            本文档体系(全局五文档 + modules/)
+```
+
+引擎(纯函数、可确定性测试)与智能体层(模型调用)物理分离;任何模型输出进入引擎前必须经 Pydantic 闭集校验。
