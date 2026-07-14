@@ -2,15 +2,15 @@
 
 ## 1. 模块目标
 
-交付可加载、校验、冻结和规范化哈希的场景数据层，包括3个预设与30个回归场景。
+交付可加载、校验、冻结和规范化哈希的场景数据层，包括3个预设与30个回归场景；场景只声明结构性软需求前置条件，不作调度或求解结论。
 
 ## 2. 负责功能
 
-实现 `ScenarioService`、Pydantic 场景模型、资源日历、版本化 JSON、合成数据说明、`canonical_json_sha256` 和 `snapshot_hash`。
+实现 `ScenarioService`、Pydantic 场景模型、完整覆盖规划范围的资源日历、版本化 JSON、合成数据说明、`canonical_json_sha256` 和 `snapshot_hash`。每船保存原始计划及 `desired_recovery_window`、`desired_crane_count` 两个场景侧软需求输入。
 
 ## 3. 明确不负责
 
-不计算调度、可行性、延误、成本或冲突结果；`infeasible/scarcity` 标签的求解语义由 Module 02 验证。
+不计算调度、可行性、延误、成本或冲突结果；不把软需求字段传入调度语义，也不通过数据标签自证 `feasible`、`infeasible` 或 `scarcity`。这些求解语义全部属于 Module 02。
 
 ## 4. 用户旅程
 
@@ -26,11 +26,11 @@
 
 ## 7. 服务/业务逻辑
 
-场景列表/详情加载、引用完整性校验、排序规范化、覆盖参数应用、资源日历构建、快照冻结与哈希。
+场景列表/详情加载、引用完整性校验、排序规范化、覆盖参数应用、资源日历构建、快照冻结与哈希。冻结时把封港时长、关闭泊位和可用岸桥数确定性编译进完整覆盖 `[0,4320)` 的泊位/岸桥日历。
 
 ## 8. 本模块拥有的数据表/数据结构
 
-拥有 `ScenarioSummary`、`ScenarioOverrides`、资源/泊位/船舶/货物/成本模型、`ScenarioSnapshot`。场景只存在 JSON，不建立 `scenarios` 表。
+拥有 `ScenarioSummary`、`ScenarioOverrides`、`ResourceCapacityInterval`、`DesiredRecoveryWindow`、泊位/船舶/货物/成本模型、原始计划、`ScenarioSnapshot` 和 `snapshot_hash`。原始计划逐船保存 `original_berth_id`、`original_start_minute`、`original_end_minute`、`original_crane_count`；场景只存在 JSON，不建立 `scenarios` 表。
 
 ## 9. 本模块拥有的文件和目录
 
@@ -38,7 +38,7 @@
 
 ## 10. 公共契约
 
-拥有 `方案/docs/contracts/前后端对接文档.md#module-01-scenario`。公开 `list_scenarios()`、`get_scenario(id)`、`freeze_snapshot(id, overrides)` 和 `canonical_json_sha256(value)`。
+拥有 `方案/docs/contracts/前后端对接文档.md#module-01-scenario`。公开 `list_scenarios()`、`get_scenario(id)`、`freeze_snapshot(id, overrides)` 和 `canonical_json_sha256(value)`；前三个方法的具体返回类型、稳定排序和 `NOT_FOUND`/`VALIDATION_ERROR` 语义由本模块 OpenSpec spec 锁定。Module 03 仅消费服务，不由本模块新增 HTTP 路由。
 
 ## 11. 依赖的前序模块
 
@@ -50,17 +50,17 @@ Module 02、03、04、07、09 直接消费场景/快照契约。
 
 ## 13. 错误和边界情况
 
-重复/未知 ID、非整数数值、资源区间重叠、TEU 不守恒、越界覆盖、非法截止时间和快照修改均失败；错误使用 `VALIDATION_ERROR`/`NOT_FOUND`。
+重复/未知 ID、非整数数值、资源区间空缺/重叠/越界、TEU 不守恒、越界覆盖、非法截止时间和快照修改均失败；错误使用 `VALIDATION_ERROR`/`NOT_FOUND`。资源日历必须连续完整覆盖规划范围。`emergency`、`cold_chain` 必须有衔接截止时间，`normal` 可为 null。
 
 ## 14. 测试方法
 
-schema/引用/冻结/排序测试；主场景只断言结构性容量冲突前置条件；黄金 JSON/SHA-256；全部33个场景可加载；运行累计 `tests/smoke/`。
+schema/引用/冻结/排序测试；资源日历完整覆盖与三个 override 编译测试；货物枚举/截止时间规则测试；主场景只断言结构性容量冲突前置条件；黄金 JSON/SHA-256；全部33个场景可加载；运行累计 `tests/smoke/`。
 
 ## 15. 验收标准
 
 - 3个预设与30个回归 JSON 通过 schema；
-- 主场景具备窗口重叠和请求容量>4的结构前置条件；
-- 相同输入快照与 hash 完全一致，修改冻结对象失败；
+- 主场景至少两艘船的 `desired_recovery_window` 重叠，且重叠的重开后区段中 `desired_crane_count` 整数和大于该段有效容量；断言不得输出求解结论；
+- 相同业务输入的所有哈希参与字段与 `snapshot_hash` 完全一致，修改冻结对象失败；`scenario_start_at` 仅展示且明确排除在哈希输入外；
 - 不使用 Module 02 占位函数，不在本模块自证可行/不可行。
 
 ## 16. 实施阶段摘要
@@ -69,8 +69,8 @@ OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/�
 
 ## 17. 当前状态
 
-未开始；必须在 Module 00 验证、归档和交接后进入新上下文。
+规划完成、等待实施批准。Module 00 已验证归档；OpenSpec change `module-01-scenario-data` 的 proposal、3份 capability spec、design、tasks 已生成并通过 strict validation，尚未运行 `/opsx:apply`。
 
 ## 18. 开放问题/后续事项
 
-30个回归场景可分批录入，但本模块关闭前必须全部通过结构校验；求解语义在 Module 02 关闭。
+已批准的契约取值：原始结束时间直接保存为 `original_end_minute`，不调用 Module 02 推导；无序 ID 集合仅为 `closed_berth_ids` 与 `compatible_vessel_ids`，其余公共数组按契约指定顺序保留。30个回归场景可分批录入，但本模块关闭前必须全部通过结构校验；求解语义在 Module 02 关闭。

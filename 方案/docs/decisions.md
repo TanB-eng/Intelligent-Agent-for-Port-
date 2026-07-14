@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 00 Complete
-Version: 1.3
+Status: Module 01 Planning
+Version: 1.4
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -95,3 +95,6 @@ CI 假模型消融证明"管道对提案敏感"(确定性、进 CI);真实模型
 
 **D-029 uv 项目使用 virtual-project 模式规避中文路径 editable 安装故障**
 Python 3.11 在 Windows 中文仓库路径下启动时按本机 GBK 解码 site-packages 的 `.pth`，而 uv/Hatch editable 安装写入 UTF-8 绝对路径，导致解释器在导入 `site` 阶段因 `UnicodeDecodeError` 退出。`server/pyproject.toml` 因此设置 `[tool.uv] package = false`：uv 只同步锁定依赖，不自动 editable 安装本地项目；pytest 在各自 Module 00 owned test 目录的 `conftest.py` 中加入 `server/`，uvicorn 使用 `--app-dir server`。项目仍保留标准 Hatch wheel 配置，可显式构建/安装；该裁决保证两条既定命令在当前中文路径下原样可运行。
+
+**D-030 Module 01 只声明结构性软需求，不作求解结论（2026-07-14 用户确认）**
+`ScenarioSnapshot` 每船增加 `desired_recovery_window` 与 `desired_crane_count`，仅用于数据层断言窗口重叠及重叠的重开后区段中软需求整数和大于有效容量；两字段不参与调度，不代表硬约束，也不得推出 feasible、infeasible 或 scarcity。原始计划直接保存泊位、起止分钟和岸桥数；资源日历完整覆盖 `[0,4320)`，三个场景覆盖参数在冻结时编译进日历。`scenario_start_at` 仅作展示锚点并排除于 `snapshot_hash`，业务时间统一使用相对整数分钟。求解、可行性和资源紧张语义仍由 Module 02 唯一拥有。
