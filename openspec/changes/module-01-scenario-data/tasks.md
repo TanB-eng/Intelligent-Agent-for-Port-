@@ -29,10 +29,10 @@
 
 ## 5. Integration and cumulative regression
 
-- [ ] 5.1 Add Module 01 integration tests that construct `ScenarioService` from the repository directory, list/get/freeze representative scenarios, preserve source data across different overrides, and expose only the typed service boundary for later modules.
-- [ ] 5.2 Add `tests/smoke/scenario_data/` coverage for loading all 33 scenarios and deterministically freezing/hashing the three presets; keep the smoke path free of HTTP, database, scheduler, and model dependencies.
-- [ ] 5.3 Run `uv run --project server pytest tests/unit/scenario_data tests/integration/scenario_data -q`, then run the complete backend cumulative suite with `uv run --project server pytest tests/smoke -q`.
-- [ ] 5.4 Run both unchanged frontend regression commands, `npm --prefix web test` and `npm --prefix web run test:e2e`, to prove Module 01 has not broken the Module 00 shell, then commit the integration/smoke task group without unrelated paths.
+- [x] 5.1 Add Module 01 integration tests that construct `ScenarioService` from the repository directory, list/get/freeze representative scenarios, preserve source data across different overrides, and expose only the typed service boundary for later modules.
+- [x] 5.2 Add `tests/smoke/scenario_data/` coverage for loading all 33 scenarios and deterministically freezing/hashing the three presets; keep the smoke path free of HTTP, database, scheduler, and model dependencies.
+- [x] 5.3 Run `uv run --project server pytest tests/unit/scenario_data tests/integration/scenario_data -q`, then run the complete backend cumulative suite with `uv run --project server pytest tests/smoke -q`.
+- [x] 5.4 Run both unchanged frontend regression commands, `npm --prefix web test` and `npm --prefix web run test:e2e`, to prove Module 01 has not broken the Module 00 shell, then commit the integration/smoke task group without unrelated paths.
 
 ## 6. Verification, reconciliation, and handoff
 
