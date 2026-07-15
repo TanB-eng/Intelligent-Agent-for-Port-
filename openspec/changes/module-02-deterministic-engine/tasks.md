@@ -14,13 +14,13 @@
 
 ## 3. Policy Resolution, FCFS, and Policy Hash
 
-- [ ] 3.1 Add failing tests for unknown/missing/duplicate policy entities, incompatible berth preferences, invalid protected batches, mismatched snapshot hashes, binding start/delay/protection semantics, and sorted unordered ID sets.
-- [ ] 3.2 Implement resolved-policy validation in `policy.py`, distinguishing illegal policy input from legal business infeasibility.
-- [ ] 3.3 Add failing FCFS tests for ETA/vessel-ID ordering, empty berth preferences, fixed `min(2,max_crane_count)` requests, neutral start windows, null delays, empty protection/actions, and original cargo order.
-- [ ] 3.4 Implement `build_fcfs_policy` with the exact contract defaults and no fallback crane reduction.
-- [ ] 3.5 Add failing policy-hash tests for the explicit payload, semantic-field sensitivity, array/set ordering, and import-level reuse of Module 01 `canonical_json_sha256`.
-- [ ] 3.6 Implement the policy payload builder in `hash_chain.py` and make all policy/FCFS/hash tests pass without importing `hashlib`, `json`, or `unicodedata` in Module 02.
-- [ ] 3.7 Commit the approved policy/FCFS/hash task group with the change ID in the commit message.
+- [x] 3.1 Add failing tests for unknown/missing/duplicate policy entities, incompatible berth preferences, invalid protected batches, mismatched snapshot hashes, binding start/delay/protection semantics, and sorted unordered ID sets.
+- [x] 3.2 Implement resolved-policy validation in `policy.py`, distinguishing illegal policy input from legal business infeasibility.
+- [x] 3.3 Add failing FCFS tests for ETA/vessel-ID ordering, empty berth preferences, fixed `min(2,max_crane_count)` requests, neutral start windows, null delays, empty protection/actions, and original cargo order.
+- [x] 3.4 Implement `build_fcfs_policy` with the exact contract defaults and no fallback crane reduction.
+- [x] 3.5 Add failing policy-hash tests for the explicit payload, semantic-field sensitivity, array/set ordering, and import-level reuse of Module 01 `canonical_json_sha256`.
+- [x] 3.6 Implement the policy payload builder in `hash_chain.py` and make all policy/FCFS/hash tests pass without importing `hashlib`, `json`, or `unicodedata` in Module 02.
+- [x] 3.7 Commit the approved policy/FCFS/hash task group with the change ID in the commit message.
 
 ## 4. Constructive Scheduling and Public Validation
 

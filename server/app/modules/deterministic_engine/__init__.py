@@ -12,6 +12,8 @@ from .models import (
     SimulationResult,
     VesselAssignment,
 )
+from .hash_chain import calculate_policy_hash, policy_hash_payload
+from .policy import build_fcfs_policy, validate_policy
 from .provenance import (
     MetricProvenance,
     PlanProvenance,
@@ -44,6 +46,10 @@ __all__ = [
     "SimulationResult",
     "VesselAssignment",
     "build_metric_provenance",
+    "build_fcfs_policy",
     "build_plan_provenance",
     "build_policy_provenance",
+    "calculate_policy_hash",
+    "policy_hash_payload",
+    "validate_policy",
 ]
