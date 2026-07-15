@@ -95,6 +95,7 @@ class ScenarioService:
                 {"scenario_id": scenario_id},
             )
 
+        snapshot_end_minute = closure_minutes + definition.planning_horizon_minutes
         compiled_berths = tuple(
             Berth(
                 berth_id=berth.berth_id,
@@ -102,7 +103,7 @@ class ScenarioService:
                 compatible_vessel_ids=berth.compatible_vessel_ids,
                 availability=compile_capacity_calendar(
                     berth.availability,
-                    horizon=definition.planning_horizon_minutes,
+                    horizon=snapshot_end_minute,
                     closure_minutes=closure_minutes,
                     forced_closed=berth.berth_id in overrides.closed_berth_ids,
                 ),
@@ -111,7 +112,7 @@ class ScenarioService:
         )
         compiled_cranes = compile_capacity_calendar(
             definition.crane_capacity_calendar,
-            horizon=definition.planning_horizon_minutes,
+            horizon=snapshot_end_minute,
             closure_minutes=closure_minutes,
             capacity_ceiling=available_crane_count,
         )
@@ -119,7 +120,7 @@ class ScenarioService:
         payload = {
             "scenario_id": definition.scenario_id,
             "scenario_version": definition.scenario_version,
-            "snapshot_schema_version": "1.1",
+            "snapshot_schema_version": "1.2",
             "scenario_start_at": definition.scenario_start_at,
             "planning_horizon_minutes": definition.planning_horizon_minutes,
             "overrides": resolved_overrides,

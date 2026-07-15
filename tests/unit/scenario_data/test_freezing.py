@@ -5,6 +5,8 @@ import pytest
 from pydantic import ValidationError
 
 from app.modules.scenario_data import ScenarioDataError, ScenarioOverrides, ScenarioService
+from app.modules.scenario_data.calendars import compile_capacity_calendar
+from app.modules.scenario_data.models import ResourceCapacityInterval
 
 from factories import scenario_payload
 from test_service import write_scenario
@@ -13,6 +15,25 @@ from test_service import write_scenario
 def service_for(tmp_path: Path, payload: dict[str, object] | None = None) -> ScenarioService:
     write_scenario(tmp_path, payload or scenario_payload())
     return ScenarioService(tmp_path)
+
+
+def test_compiler_extends_terminal_capacity_to_effective_endpoint() -> None:
+    base = (
+        ResourceCapacityInterval(start_minute=0, end_minute=600, capacity=4),
+        ResourceCapacityInterval(start_minute=600, end_minute=4320, capacity=3),
+    )
+
+    compiled = compile_capacity_calendar(
+        base,
+        horizon=4800,
+        closure_minutes=480,
+        capacity_ceiling=2,
+    )
+
+    assert [interval.model_dump() for interval in compiled] == [
+        {"start_minute": 0, "end_minute": 480, "capacity": 0},
+        {"start_minute": 480, "end_minute": 4800, "capacity": 2},
+    ]
 
 
 def test_overrides_compile_and_coalesce_complete_calendars(tmp_path: Path) -> None:
@@ -45,15 +66,17 @@ def test_overrides_compile_and_coalesce_complete_calendars(tmp_path: Path) -> No
 
     assert [interval.model_dump() for interval in snapshot.crane_capacity_calendar] == [
         {"start_minute": 0, "end_minute": 480, "capacity": 0},
-        {"start_minute": 480, "end_minute": 4320, "capacity": 2},
+        {"start_minute": 480, "end_minute": 4800, "capacity": 2},
     ]
     assert [interval.model_dump() for interval in snapshot.berths[0].availability] == [
-        {"start_minute": 0, "end_minute": 4320, "capacity": 0}
+        {"start_minute": 0, "end_minute": 4800, "capacity": 0}
     ]
     assert [interval.model_dump() for interval in snapshot.berths[1].availability] == [
         {"start_minute": 0, "end_minute": 480, "capacity": 0},
-        {"start_minute": 480, "end_minute": 4320, "capacity": 1},
+        {"start_minute": 480, "end_minute": 4800, "capacity": 1},
     ]
+    assert snapshot.planning_horizon_minutes == 4320
+    assert snapshot.snapshot_schema_version == "1.2"
 
 
 def test_null_override_values_resolve_to_defaults(tmp_path: Path) -> None:
@@ -73,6 +96,13 @@ def test_null_override_values_resolve_to_defaults(tmp_path: Path) -> None:
         closed_berth_ids=(),
         available_crane_count=4,
     )
+    assert snapshot.crane_capacity_calendar[-1].end_minute == 4320
+
+
+def test_corrected_snapshot_uses_schema_version_1_2(tmp_path: Path) -> None:
+    snapshot = service_for(tmp_path).get_scenario("basic")
+
+    assert snapshot.snapshot_schema_version == "1.2"
 
 
 def test_invalid_override_returns_no_partial_snapshot(tmp_path: Path) -> None:

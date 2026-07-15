@@ -26,7 +26,7 @@
 
 ## 7. 服务/业务逻辑
 
-场景列表/详情加载、引用完整性校验、排序规范化、覆盖参数应用、资源日历构建、快照冻结与哈希。冻结时把封港时长、关闭泊位和可用岸桥数确定性编译进完整覆盖 `[0,4320)` 的泊位/岸桥日历。
+场景列表/详情加载、引用完整性校验、排序规范化、覆盖参数应用、资源日历构建、快照冻结与哈希。`planning_horizon_minutes=4320` 表示以港口重开时刻为锚点的规划时长；冻结时把封港时长、关闭泊位和可用岸桥数确定性编译进完整覆盖 `[0, closure_minutes+4320)` 的泊位/岸桥日历。源场景日历仍须完整覆盖 `[0,4320)`，冻结时将其末段容量延续至快照终点。
 
 ## 8. 本模块拥有的数据表/数据结构
 
@@ -71,7 +71,7 @@ OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/�
 
 ## 17. 当前状态
 
-模块01完成、下一步模块02。OpenSpec change `module-01-scenario-data` 已同步三份稳定 capability spec，并归档到 `openspec/changes/archive/2026-07-14-module-01-scenario-data/`；27项 tasks、严格校验、边界审计和累计回归均完成。本模块未新增 HTTP endpoint、数据库或 Module 02 求解语义。
+模块01规划范围修正实施中。OpenSpec fix change `module-01-horizon-fix` 将冻结日历终点修正为 `closure_minutes+4320` 并递增快照 schema；边界仍限于数据、加载、校验、冻结和哈希，不新增 HTTP endpoint、数据库或 Module 02 求解语义。
 
 ## 18. 开放问题/后续事项
 

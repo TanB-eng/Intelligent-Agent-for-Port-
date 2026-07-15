@@ -1,15 +1,15 @@
 ## 1. Reproduce the horizon defect with Module 01 tests
 
-- [ ] 1.1 Add focused unit tests for `compile_capacity_calendar` proving a validated base calendar ending at minute 4320 carries its terminal capacity to a larger requested endpoint and still coalesces to exact gap-free coverage.
-- [ ] 1.2 Add freeze tests for zero and positive closures proving `planning_horizon_minutes` remains 4320, every effective berth/crane calendar ends at `resolved closure_minutes + 4320`, closed berths remain zero through that endpoint, and source definitions remain unchanged.
-- [ ] 1.3 Add a failing assertion that corrected snapshots use `snapshot_schema_version="1.2"`, then run the focused tests and record the expected pre-fix failures before changing production code.
+- [x] 1.1 Add focused unit tests for `compile_capacity_calendar` proving a validated base calendar ending at minute 4320 carries its terminal capacity to a larger requested endpoint and still coalesces to exact gap-free coverage.
+- [x] 1.2 Add freeze tests for zero and positive closures proving `planning_horizon_minutes` remains 4320, every effective berth/crane calendar ends at `resolved closure_minutes + 4320`, closed berths remain zero through that endpoint, and source definitions remain unchanged.
+- [x] 1.3 Add a failing assertion that corrected snapshots use `snapshot_schema_version="1.2"`, then run the focused tests and record the expected pre-fix failures before changing production code.
 
 ## 2. Correct snapshot compilation and contract semantics
 
-- [ ] 2.1 Update the Module 01 calendar compiler to accept an effective endpoint beyond the validated source endpoint by carrying the final base capacity forward, without weakening source `[0,4320)` validation.
-- [ ] 2.2 Update `ScenarioService.freeze_snapshot` to resolve overrides first, calculate `snapshot_end_minute = closure_minutes + planning_horizon_minutes`, compile every resource calendar to that endpoint, and emit snapshot schema version 1.2.
-- [ ] 2.3 Increment contract section 3 Source Contract Version to 1.2 (and the consolidated document version), document the reopening anchor and endpoint formula, and update only the Module 01 charter's calendar/planning-horizon wording and fix-change status.
-- [ ] 2.4 Run the focused compiler/freezing/model tests until green and commit the corrected compilation/contract task group without unrelated paths.
+- [x] 2.1 Update the Module 01 calendar compiler to accept an effective endpoint beyond the validated source endpoint by carrying the final base capacity forward, without weakening source `[0,4320)` validation.
+- [x] 2.2 Update `ScenarioService.freeze_snapshot` to resolve overrides first, calculate `snapshot_end_minute = closure_minutes + planning_horizon_minutes`, compile every resource calendar to that endpoint, and emit snapshot schema version 1.2.
+- [x] 2.3 Increment contract section 3 Source Contract Version to 1.2 (and the consolidated document version), document the reopening anchor and endpoint formula, and update only the Module 01 charter's calendar/planning-horizon wording and fix-change status.
+- [x] 2.4 Run the focused compiler/freezing/model tests until green and commit the corrected compilation/contract task group without unrelated paths.
 
 ## 3. Refresh snapshot hashes and regression coverage
 

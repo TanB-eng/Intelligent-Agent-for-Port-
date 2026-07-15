@@ -17,11 +17,14 @@ def compile_capacity_calendar(
 
     compiled: list[ResourceCapacityInterval] = []
     for start, end in zip(ordered, ordered[1:], strict=False):
-        base_capacity = next(
-            interval.capacity
-            for interval in base
-            if interval.start_minute <= start < interval.end_minute
-        )
+        if start >= base[-1].end_minute:
+            base_capacity = base[-1].capacity
+        else:
+            base_capacity = next(
+                interval.capacity
+                for interval in base
+                if interval.start_minute <= start < interval.end_minute
+            )
         if forced_closed or start < closure_minutes:
             capacity = 0
         elif capacity_ceiling is None:
