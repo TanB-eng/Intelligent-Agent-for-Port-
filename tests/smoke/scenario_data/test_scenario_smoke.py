@@ -28,3 +28,11 @@ def test_all_scenarios_load_and_presets_freeze_deterministically() -> None:
         second = service.get_scenario(scenario_id)
         assert first == second
         assert first.snapshot_hash == second.snapshot_hash
+        expected_end = (
+            first.overrides.closure_minutes + first.planning_horizon_minutes
+        )
+        assert first.crane_capacity_calendar[-1].end_minute == expected_end
+        assert all(
+            berth.availability[-1].end_minute == expected_end
+            for berth in first.berths
+        )

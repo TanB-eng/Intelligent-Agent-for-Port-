@@ -30,6 +30,27 @@ def test_repository_catalog_list_get_and_freeze_are_consistent() -> None:
     assert overridden.berths[1].availability[0].capacity == 0
 
 
+def test_all_presets_end_after_the_post_reopening_horizon() -> None:
+    service = ScenarioService(SCENARIO_DIRECTORY)
+    preset_ids = (
+        "basic-default",
+        "competition-main",
+        "pressure-crane-reduction",
+    )
+
+    for scenario_id in preset_ids:
+        snapshot = service.get_scenario(scenario_id)
+        expected_end = (
+            snapshot.overrides.closure_minutes
+            + snapshot.planning_horizon_minutes
+        )
+        assert snapshot.crane_capacity_calendar[-1].end_minute == expected_end
+        assert all(
+            berth.availability[-1].end_minute == expected_end
+            for berth in snapshot.berths
+        )
+
+
 def test_service_registers_no_http_or_persistence_surface() -> None:
     from app.core.config import Settings
     from app.main import create_app

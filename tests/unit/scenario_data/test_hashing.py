@@ -1,4 +1,5 @@
 import math
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -85,6 +86,44 @@ def test_scenario_start_anchor_is_excluded_from_snapshot_hash(tmp_path: Path) ->
 
     assert first.scenario_start_at != second.scenario_start_at
     assert first.snapshot_hash == second.snapshot_hash
+
+
+def test_corrected_positive_closure_snapshot_hash_is_golden(tmp_path: Path) -> None:
+    write_scenario(tmp_path, scenario_payload())
+    snapshot = ScenarioService(tmp_path).freeze_snapshot(
+        "basic",
+        ScenarioOverrides(
+            closure_minutes=480,
+            closed_berth_ids=(),
+            available_crane_count=2,
+        ),
+    )
+
+    assert snapshot.snapshot_schema_version == "1.2"
+    assert snapshot.planning_horizon_minutes == 4320
+    assert snapshot.overrides.closure_minutes == 480
+    assert snapshot.crane_capacity_calendar[-1].end_minute == 4800
+    assert snapshot.snapshot_hash == (
+        "518f8b52ba84517c00044e4c771999d3040a7d0b6778bff6579a8be0f7325afb"
+    )
+
+    hash_payload = snapshot.model_dump(
+        mode="json", exclude={"scenario_start_at", "snapshot_hash"}
+    )
+    assert canonical_json_sha256(hash_payload) == snapshot.snapshot_hash
+
+    for path, changed_value in (
+        (("snapshot_schema_version",), "1.1"),
+        (("overrides", "closure_minutes"), 481),
+        (("planning_horizon_minutes",), 4319),
+        (("crane_capacity_calendar", -1, "end_minute"), 4799),
+    ):
+        changed_payload = deepcopy(hash_payload)
+        target = changed_payload
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = changed_value
+        assert canonical_json_sha256(changed_payload) != snapshot.snapshot_hash
 
 
 @pytest.mark.parametrize(

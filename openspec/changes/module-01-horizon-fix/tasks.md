@@ -13,10 +13,10 @@
 
 ## 3. Refresh snapshot hashes and regression coverage
 
-- [ ] 3.1 Add or update a hard-coded golden `snapshot_hash` for a corrected positive-closure snapshot; prove `scenario_start_at` remains excluded while schema version, resolved closure, planning duration, and extended calendar payload remain included.
-- [ ] 3.2 Update Module 01 integration and smoke assertions so all three presets freeze deterministically and each effective endpoint equals its resolved reopening minute plus 4320; do not add scheduler or feasibility assertions.
-- [ ] 3.3 Run `uv run --project server pytest tests/unit/scenario_data tests/integration/scenario_data -q`, the complete backend `tests/smoke` suite, and both unchanged frontend regression commands.
-- [ ] 3.4 Commit the golden-hash and regression task group without modifying scenario JSON or any other module's files.
+- [x] 3.1 Add or update a hard-coded golden `snapshot_hash` for a corrected positive-closure snapshot; prove `scenario_start_at` remains excluded while schema version, resolved closure, planning duration, and extended calendar payload remain included.
+- [x] 3.2 Update Module 01 integration and smoke assertions so all three presets freeze deterministically and each effective endpoint equals its resolved reopening minute plus 4320; do not add scheduler or feasibility assertions.
+- [x] 3.3 Run `uv run --project server pytest tests/unit/scenario_data tests/integration/scenario_data -q`, the complete backend `tests/smoke` suite, and both unchanged frontend regression commands.
+- [x] 3.4 Commit the golden-hash and regression task group without modifying scenario JSON or any other module's files.
 
 ## 4. Verify the fix boundary and prepare handoff
 
