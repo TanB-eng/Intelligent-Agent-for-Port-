@@ -1,5 +1,8 @@
-## ADDED Requirements
+# deterministic-scheduling Specification
 
+## Purpose
+TBD - created by archiving change module-02-deterministic-engine. Update Purpose after archive.
+## Requirements
 ### Requirement: Scheduling is a deterministic constructive search
 `build_schedule` SHALL process vessels in resolved priority order. For each vessel it SHALL search integer start minutes from `max(eta_minute, closure_minutes, start_window.earliest_minute)` upward, stop after the inclusive latest start or when the work would end after `closure_minutes+4320`, and evaluate berth choices at each minute using policy preference order followed by remaining compatible berth IDs. It SHALL enforce half-open berth intervals, compiled berth availability, and the event-scanned crane calendar. Production scheduling MUST perform no I/O and MUST NOT read `desired_recovery_window` or `desired_crane_count`.
 
@@ -76,6 +79,8 @@ A legal policy with no feasible plan SHALL return `Infeasible` with at least one
 
 ### Requirement: Regression harness respects cross-module data ownership
 Module 02 SHALL provide test-only harness logic that can consume Module 01's future `server/data/scenarios/regression-manifest.json` in deterministic scenario-ID order. Production engine code MUST NOT read the manifest. Before the manifest exists, Module 02 SHALL close all engine rule coverage with fixtures under its own test directories; the later `module-01-scenario-enrichment` change SHALL own the 30 scenarios, manifest contents, target intent distribution, and final data acceptance.
+
+The sidecar SHALL use `manifest_version="1.0"`, an `intent_counts` object with exactly the four closed keys `conflict`, `no-conflict`, `scarcity`, and `infeasible`, and a `scenarios` array of unique `scenario_id`/`intent` entries. Scarcity entries SHALL also carry a positive `minimum_total_vessel_delay_minutes`. The harness SHALL interpret `conflict` as a feasible FCFS plan with at least one vessel starting after `max(eta_minute,closure_minutes)`, `no-conflict` as a feasible plan without such resource wait, `scarcity` as a valid feasible plan whose total vessel delay reaches the declared threshold, and `infeasible` as an `Infeasible` result with no plan.
 
 #### Scenario: Engine tests run without the Module 01 manifest
 - **WHEN** Module 02 is tested before scenario enrichment

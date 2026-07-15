@@ -113,3 +113,6 @@ FCFS 使用 `policy_schema_version="1.0"`、`(eta_minute,vessel_id)` 船序、�
 
 **D-035 确定性输出排序、重放、版本与黄金更新门（2026-07-15 用户确认）**
 `assignments` 按 `vessel_id`、批次完成按 `(vessel_id,sequence)`、不可行原因按 `(code,entity_type,entity_id)` 稳定排序；不可行原因使用封闭枚举和实体引用。`validate_plan` 是公共纯函数，`replay(snapshot,policy,expected_hashes)` 逐项返回三哈希匹配结果。初始常量为 `engine-1`、`metrics-1`：调度/策略/校验/平局/规划范围/策略或计划哈希载荷/`max_candidates` 变化递增 engine；指标定义/公式/边界/指标哈希载荷变化递增 metrics；同时影响则都递增；黄金输出完全不变的纯重构不递增。黄金测试固定人工推导的主场景 FCFS policy、计划、效率指标和三个 SHA-256 字面量，统一复用 Module 01 的 `canonical_json_sha256`。
+
+**D-036 Module 02 回归 harness 固定 sidecar v1.0 语义（2026-07-15 实施对账）**
+Module 01 后续拥有的 manifest 使用 `manifest_version="1.0"`、四键 `intent_counts` 和唯一 `scenario_id` 条目；意图闭集为 conflict/no-conflict/scarcity/infeasible，scarcity 另带正整数总延误阈值。Module 02 测试 harness 按场景 ID 排序并以 FCFS 验证：conflict 是可行但存在晚于 `max(ETA,重开)` 的资源等待，no-conflict 是可行且无此等待，scarcity 是可行且总延误达到阈值，infeasible 是无计划结果。该 sidecar 只进入测试，不进入快照、生产引擎或任何哈希。

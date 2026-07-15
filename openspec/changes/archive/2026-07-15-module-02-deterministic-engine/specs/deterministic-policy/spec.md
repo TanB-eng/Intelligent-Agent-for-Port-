@@ -54,4 +54,3 @@ Module 02 SHALL publish `ENGINE_VERSION="engine-1"`, `METRICS_VERSION="metrics-1
 #### Scenario: Observable rule change requires a bump
 - **WHEN** a proposed change alters any golden plan field or applicable hash
 - **THEN** the corresponding version, contract, derivation, and literal golden digest are updated together
-

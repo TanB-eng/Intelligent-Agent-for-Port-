@@ -70,7 +70,7 @@ OpenSpec change：`module-02-deterministic-engine`。阶段：策略/规则 → 
 
 ## 17. 当前状态
 
-规划完成；OpenSpec proposal/specs/design/tasks 已生成，51项任务全部未开始。`module-01-horizon-fix` 已以提交 `4a76f4b` 同步归档，当前只等待用户明确实施批准。
+实施、累计回归、边界审计和严格 OpenSpec 校验已完成，51/51 任务关闭。版本固定为 `engine-1` / `metrics-1` / policy schema `1.0`；主场景三哈希已用人工载荷与 Module 01 canonicalizer 锁定。change 已同步为三份稳定 capability specs 并归档，不开始 Module 03。
 
 ## 18. 开放问题/后续事项
 

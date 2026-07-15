@@ -65,4 +65,3 @@ Module 02 SHALL freeze the default `competition-main@1.0.0` snapshot after the h
 #### Scenario: Golden update requires version review
 - **WHEN** a rule change alters a golden field or digest
 - **THEN** the applicable version bump, contract update, derivation update, and literal replacement are reviewed as one change
-

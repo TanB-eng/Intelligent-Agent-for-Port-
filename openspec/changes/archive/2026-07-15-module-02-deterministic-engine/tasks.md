@@ -65,10 +65,10 @@
 
 ## 8. Verification, Reconciliation, and Handoff
 
-- [ ] 8.1 Run all Module 02 unit and integration tests, then run the full Module 00/01 unit/integration suite and full backend smoke suite.
-- [ ] 8.2 Run frontend unit tests, production build, and Playwright routes to prove the no-route engine package does not break the existing platform.
-- [ ] 8.3 Scan Module 02 production files for filesystem/network/database/model/clock/random imports, `desired_recovery_window`/ `desired_crane_count` reads, and any second canonical JSON/SHA-256 implementation; require zero violations.
-- [ ] 8.4 Run the boundary diff from the recorded start commit and require every changed implementation/test path to be within Module 02 ownership; treat approved contract/global docs and OpenSpec metadata as the only governance exceptions.
-- [ ] 8.5 Validate `module-02-deterministic-engine` and all stable OpenSpec specs strictly, then manually reconcile every proposal/spec/design requirement with implementation and task status because the current core profile lacks standalone `/opsx:verify`.
-- [ ] 8.6 Reconcile the Module 02 charter, architecture/contract truth, `progress.md`, and `decisions.md`; record exact test evidence, versions, golden digests, boundary results, and the pending `module-01-scenario-enrichment` gate before Module 03.
-- [ ] 8.7 Sync the three capability specs and archive the change only after all checks pass and the user accepts the implemented module; do not begin Module 03.
+- [x] 8.1 Run all Module 02 unit and integration tests, then run the full Module 00/01 unit/integration suite and full backend smoke suite.
+- [x] 8.2 Run frontend unit tests, production build, and Playwright routes to prove the no-route engine package does not break the existing platform.
+- [x] 8.3 Scan Module 02 production files for filesystem/network/database/model/clock/random imports, `desired_recovery_window`/ `desired_crane_count` reads, and any second canonical JSON/SHA-256 implementation; require zero violations.
+- [x] 8.4 Run the boundary diff from the recorded start commit and require every changed implementation/test path to be within Module 02 ownership; treat approved contract/global docs and OpenSpec metadata as the only governance exceptions.
+- [x] 8.5 Validate `module-02-deterministic-engine` and all stable OpenSpec specs strictly, then manually reconcile every proposal/spec/design requirement with implementation and task status because the current core profile lacks standalone `/opsx:verify`.
+- [x] 8.6 Reconcile the Module 02 charter, architecture/contract truth, `progress.md`, and `decisions.md`; record exact test evidence, versions, golden digests, boundary results, and the pending `module-01-scenario-enrichment` gate before Module 03.
+- [x] 8.7 Sync the three capability specs and archive the change only after all checks pass and the user accepts the implemented module; do not begin Module 03.
