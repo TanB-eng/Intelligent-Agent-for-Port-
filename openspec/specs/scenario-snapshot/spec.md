@@ -4,18 +4,26 @@
 TBD - created by archiving change module-01-scenario-data. Update Purpose after archive.
 ## Requirements
 ### Requirement: Confirmed overrides compile into resource calendars
-`ScenarioService.freeze_snapshot(scenario_id, overrides)` SHALL return an immutable `ScenarioSnapshot`. It SHALL set all berth and crane capacities to zero on `[0, closure_minutes)`, set every berth named in `closed_berth_ids` to zero across `[0,4320)`, preserve other base berth availability after reopening, and cap each reopened crane interval at the lesser of its base capacity and the confirmed available-crane count. Null override values SHALL use scenario defaults. The compiled calendars MUST be split at all relevant boundaries, coalesce adjacent equal-capacity intervals, and still exactly cover `[0,4320)`.
+`ScenarioService.freeze_snapshot(scenario_id, overrides)` SHALL return an immutable `ScenarioSnapshot`. `planning_horizon_minutes` SHALL remain the post-reopening duration of 4320 minutes, and the effective snapshot endpoint SHALL equal `resolved closure_minutes + planning_horizon_minutes`. The method SHALL set all berth and crane capacities to zero on `[0, closure_minutes)`, set every berth named in `closed_berth_ids` to zero across `[0, effective endpoint)`, preserve other base berth availability after reopening, and cap each reopened crane interval at the lesser of its base capacity and the confirmed available-crane count. Source base calendars SHALL continue to validate over `[0, planning_horizon_minutes)`; when the effective endpoint is later than the source endpoint, compilation SHALL carry the terminal base interval's capacity forward to the effective endpoint before applying closure, closed-berth, and capacity-cap overrides. Null override values SHALL use scenario defaults. The compiled calendars MUST split at all relevant boundaries, coalesce adjacent equal-capacity intervals, and exactly cover `[0, closure_minutes + planning_horizon_minutes)`.
 
 #### Scenario: Closure is compiled into both resource types
 - **WHEN** a snapshot is frozen with a positive closure duration
 - **THEN** every berth and the crane calendar have zero capacity from minute 0 until the reopening minute
 
+#### Scenario: Effective endpoint includes the post-reopening duration
+- **WHEN** a snapshot is frozen with `closure_minutes=480` and `planning_horizon_minutes=4320`
+- **THEN** every compiled berth and crane calendar ends at minute 4800 and covers that range without gaps or overlaps
+
+#### Scenario: Terminal base capacity extends through the added tail
+- **WHEN** a source calendar ends at minute 4320 and the resolved effective endpoint is later
+- **THEN** its final declared base capacity is carried forward from minute 4320 to the effective endpoint before overrides are applied
+
 #### Scenario: Closed berth remains unavailable
 - **WHEN** a known berth ID is included in `closed_berth_ids`
-- **THEN** its compiled availability is zero throughout the planning horizon
+- **THEN** its compiled availability is zero throughout `[0, closure_minutes + planning_horizon_minutes)`
 
 #### Scenario: Reopened crane capacity is capped
-- **WHEN** the confirmed available-crane count is lower than a base calendar segment
+- **WHEN** the confirmed available-crane count is lower than a base or extended terminal segment
 - **THEN** the compiled segment uses the confirmed lower integer capacity after reopening
 
 #### Scenario: Invalid override fails before freezing
@@ -49,13 +57,17 @@ Every vessel SHALL carry `desired_recovery_window` and `desired_crane_count` as 
 - **THEN** its result contains only the raw vessel IDs, overlap interval, desired integer sum, and effective integer capacity, with no scheduling or feasibility conclusion
 
 ### Requirement: Snapshot display anchor is outside hash identity
-`scenario_start_at` SHALL be a UTC display anchor only, and all business time SHALL use integer minutes relative to the scenario origin. `snapshot_hash` SHALL exclude both `scenario_start_at` and `snapshot_hash` itself, so changing only the display anchor cannot change snapshot identity.
+`scenario_start_at` SHALL be a UTC display anchor only, and all business timestamps SHALL use integer `RelativeMinute` values from scenario minute zero. `planning_horizon_minutes` SHALL represent a duration anchored at the resolved port-reopening minute rather than an absolute endpoint; therefore the final in-scope minute boundary SHALL be `closure_minutes + planning_horizon_minutes`. `snapshot_hash` SHALL exclude both `scenario_start_at` and `snapshot_hash` itself, while `planning_horizon_minutes`, resolved overrides, the corrected compiled calendars, and `snapshot_schema_version` SHALL participate in identity.
 
 #### Scenario: Display anchor does not affect hash
 - **WHEN** two otherwise identical normalized snapshots differ only in `scenario_start_at`
 - **THEN** they receive the same `snapshot_hash`
 
+#### Scenario: Planning duration is anchored at reopening
+- **WHEN** two snapshots use the same 4320-minute planning duration but different closure durations
+- **THEN** each compiled endpoint equals its own reopening minute plus 4320 and the corrected calendar payloads produce distinct hashes
+
 #### Scenario: Business field changes hash
-- **WHEN** any included scenario, override, resource, vessel, cargo, rate, or cost field changes
+- **WHEN** any included scenario, override, resource, vessel, cargo, rate, cost, planning-duration, schema-version, or compiled-calendar field changes
 - **THEN** the recomputed `snapshot_hash` differs from the original golden value
 

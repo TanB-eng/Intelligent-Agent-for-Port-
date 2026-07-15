@@ -71,7 +71,7 @@ OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/�
 
 ## 17. 当前状态
 
-模块01规划范围修正已实施并验证，OpenSpec fix change `module-01-horizon-fix` 待显式 sync/archive。冻结日历终点为 `closure_minutes+4320`，`snapshot_schema_version` 为1.2；边界仍限于数据、加载、校验、冻结和哈希，不新增 HTTP endpoint、数据库或 Module 02 求解语义。归档后下一步仍为模块02。
+模块01规划范围修正已实施、验证并归档。OpenSpec fix change `module-01-horizon-fix` 已同步稳定 `scenario-snapshot` spec，并归档到 `openspec/changes/archive/2026-07-15-module-01-horizon-fix/`。冻结日历终点为 `closure_minutes+4320`，`snapshot_schema_version` 为1.2；边界仍限于数据、加载、校验、冻结和哈希，不新增 HTTP endpoint、数据库或 Module 02 求解语义。下一步仍为模块02。
 
 ## 18. 开放问题/后续事项
 
