@@ -37,12 +37,12 @@
 
 ## 5. Efficiency Simulation and Metrics Hash
 
-- [ ] 5.1 Add failing tests for original-end vessel delay, total/max delay, deadline-bearing urgent TEU, inclusive on-time boundary, zero urgent denominator, recovery from reopening, original-berth changes, and integer synthetic loss.
-- [ ] 5.2 Implement efficiency formulas in `simulation.py`, with no coordination fields or inputs.
-- [ ] 5.3 Add failing tests for feasible and infeasible `SimulationResult` invariants, including null plan/metrics/hash on infeasible input and rejection of an invalid purported plan.
-- [ ] 5.4 Implement `simulate(snapshot, RecoveryPlan|Infeasible)` and system-invariant handling for plans that fail public validation.
-- [ ] 5.5 Add failing metrics-hash tests for the exact efficiency-only payload and coordination independence, then implement canonical metrics hashing through Module 01's canonicalizer.
-- [ ] 5.6 Commit the approved simulation/metrics task group with the change ID in the commit message.
+- [x] 5.1 Add failing tests for original-end vessel delay, total/max delay, deadline-bearing urgent TEU, inclusive on-time boundary, zero urgent denominator, recovery from reopening, original-berth changes, and integer synthetic loss.
+- [x] 5.2 Implement efficiency formulas in `simulation.py`, with no coordination fields or inputs.
+- [x] 5.3 Add failing tests for feasible and infeasible `SimulationResult` invariants, including null plan/metrics/hash on infeasible input and rejection of an invalid purported plan.
+- [x] 5.4 Implement `simulate(snapshot, RecoveryPlan|Infeasible)` and system-invariant handling for plans that fail public validation.
+- [x] 5.5 Add failing metrics-hash tests for the exact efficiency-only payload and coordination independence, then implement canonical metrics hashing through Module 01's canonicalizer.
+- [x] 5.6 Commit the approved simulation/metrics task group with the change ID in the commit message.
 
 ## 6. Replay and Golden Oracle
 

@@ -13,13 +13,16 @@ from .models import (
     VesselAssignment,
 )
 from .hash_chain import (
+    calculate_metrics_hash,
     calculate_plan_hash,
     calculate_policy_hash,
+    metrics_hash_payload,
     plan_hash_payload,
     policy_hash_payload,
 )
 from .policy import build_fcfs_policy, validate_policy
 from .scheduler import build_schedule, calculate_duration_minutes, validate_plan
+from .simulation import calculate_efficiency_metrics, simulate
 from .provenance import (
     MetricProvenance,
     PlanProvenance,
@@ -56,11 +59,15 @@ __all__ = [
     "build_schedule",
     "build_plan_provenance",
     "build_policy_provenance",
+    "calculate_efficiency_metrics",
     "calculate_duration_minutes",
+    "calculate_metrics_hash",
     "calculate_plan_hash",
     "calculate_policy_hash",
+    "metrics_hash_payload",
     "plan_hash_payload",
     "policy_hash_payload",
+    "simulate",
     "validate_policy",
     "validate_plan",
 ]
