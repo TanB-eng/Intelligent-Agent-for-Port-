@@ -20,7 +20,7 @@
 
 ## 4. Verify the fix boundary and prepare handoff
 
-- [ ] 4.1 Scan Module 01 implementation/tests for Module 02 imports or scheduling/feasibility/scarcity semantics and confirm the fix changed no other module implementation, tests, or scenario JSON.
-- [ ] 4.2 Compare the fix diff with the approved scope: `server/app/modules/scenario_data/`, Module 01-owned tests, contract section 3, `方案/docs/modules/01-scenario-data.md`, and this OpenSpec change; report every path outside that set.
-- [ ] 4.3 Run `openspec validate module-01-horizon-fix --strict`, reconcile the Module 01 charter with final test/hash evidence, and perform the installed-profile equivalent of `/opsx:verify` if no dedicated verify workflow is available.
-- [ ] 4.4 Ensure every task is honestly complete, commit the verified fix handoff, and stop ready for explicit sync/archive without entering Module 02.
+- [x] 4.1 Scan Module 01 implementation/tests for Module 02 imports or scheduling/feasibility/scarcity semantics and confirm the fix changed no other module implementation, tests, or scenario JSON.
+- [x] 4.2 Compare the fix diff with the approved scope: `server/app/modules/scenario_data/`, Module 01-owned tests, contract section 3, `方案/docs/modules/01-scenario-data.md`, and this OpenSpec change; report every path outside that set.
+- [x] 4.3 Run `openspec validate module-01-horizon-fix --strict`, reconcile the Module 01 charter with final test/hash evidence, and perform the installed-profile equivalent of `/opsx:verify` if no dedicated verify workflow is available.
+- [x] 4.4 Ensure every task is honestly complete, commit the verified fix handoff, and stop ready for explicit sync/archive without entering Module 02.

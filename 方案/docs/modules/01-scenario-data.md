@@ -56,7 +56,7 @@ Module 02、03、04、07、09 直接消费场景/快照契约。
 
 schema/引用/冻结/排序测试；资源日历完整覆盖与三个 override 编译测试；货物枚举/截止时间规则测试；主场景只断言结构性容量冲突前置条件；黄金 JSON/SHA-256；全部33个场景可加载；运行累计 `tests/smoke/`。
 
-实施验证覆盖46项 unit/integration、2项后端累计 smoke、8项前端 Vitest 和4项 Playwright smoke。最终命令与原始输出记录在 `progress.md`。
+规划范围修正后的实施验证覆盖50项 unit/integration、2项后端累计 smoke、8项前端 Vitest 和4项 Playwright smoke。正闭港黄金 `snapshot_hash` 固定为 `518f8b52ba84517c00044e4c771999d3040a7d0b6778bff6579a8be0f7325afb`；最终命令与输出由 fix change 验收记录保留。
 
 ## 15. 验收标准
 
@@ -71,7 +71,7 @@ OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/�
 
 ## 17. 当前状态
 
-模块01规划范围修正实施中。OpenSpec fix change `module-01-horizon-fix` 将冻结日历终点修正为 `closure_minutes+4320` 并递增快照 schema；边界仍限于数据、加载、校验、冻结和哈希，不新增 HTTP endpoint、数据库或 Module 02 求解语义。
+模块01规划范围修正已实施并验证，OpenSpec fix change `module-01-horizon-fix` 待显式 sync/archive。冻结日历终点为 `closure_minutes+4320`，`snapshot_schema_version` 为1.2；边界仍限于数据、加载、校验、冻结和哈希，不新增 HTTP endpoint、数据库或 Module 02 求解语义。归档后下一步仍为模块02。
 
 ## 18. 开放问题/后续事项
 
