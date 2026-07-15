@@ -21,6 +21,7 @@ from .hash_chain import (
     policy_hash_payload,
 )
 from .policy import build_fcfs_policy, validate_policy
+from .replay import replay
 from .scheduler import build_schedule, calculate_duration_minutes, validate_plan
 from .simulation import calculate_efficiency_metrics, simulate
 from .provenance import (
@@ -67,6 +68,7 @@ __all__ = [
     "metrics_hash_payload",
     "plan_hash_payload",
     "policy_hash_payload",
+    "replay",
     "simulate",
     "validate_policy",
     "validate_plan",

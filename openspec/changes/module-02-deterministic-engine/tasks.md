@@ -46,12 +46,12 @@
 
 ## 6. Replay and Golden Oracle
 
-- [ ] 6.1 Add failing replay tests for feasible/infeasible expected hashes, individual mismatch flags, `all_match`, and tampered policy/plan/metrics digests.
-- [ ] 6.2 Implement pure three-hash replay in `replay.py` without persistence, HTTP errors, clocks, or coordination state.
-- [ ] 6.3 Freeze the corrected default `competition-main@1.0.0` input and write a reviewed human derivation fixture covering the FCFS policy, 480–510/510–540 assignments, cargo completions, 14/14/0 urgent TEU, 810/330 delay, 60 recovery minutes, zero berth changes, and 97,200-cent loss.
-- [ ] 6.4 Build the three explicit canonical payloads independently of the engine output path, calculate their SHA-256 values only through Module 01 `canonical_json_sha256`, and lock the literal policy/plan/metrics digests in the golden fixture.
-- [ ] 6.5 Add field-by-field golden tests that compare engine output with literals rather than dynamically generated expectations; add mutation tests proving each hash layer changes only for its contracted inputs.
-- [ ] 6.6 Commit the approved replay/golden task group with the change ID in the commit message.
+- [x] 6.1 Add failing replay tests for feasible/infeasible expected hashes, individual mismatch flags, `all_match`, and tampered policy/plan/metrics digests.
+- [x] 6.2 Implement pure three-hash replay in `replay.py` without persistence, HTTP errors, clocks, or coordination state.
+- [x] 6.3 Freeze the corrected default `competition-main@1.0.0` input and write a reviewed human derivation fixture covering the FCFS policy, 480–510/510–540 assignments, cargo completions, 14/14/0 urgent TEU, 810/330 delay, 60 recovery minutes, zero berth changes, and 97,200-cent loss.
+- [x] 6.4 Build the three explicit canonical payloads independently of the engine output path, calculate their SHA-256 values only through Module 01 `canonical_json_sha256`, and lock the literal policy/plan/metrics digests in the golden fixture.
+- [x] 6.5 Add field-by-field golden tests that compare engine output with literals rather than dynamically generated expectations; add mutation tests proving each hash layer changes only for its contracted inputs.
+- [x] 6.6 Commit the approved replay/golden task group with the change ID in the commit message.
 
 ## 7. Rule Fixtures, Regression Harness, and Smoke Coverage
 
