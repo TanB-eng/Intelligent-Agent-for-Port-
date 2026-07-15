@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: 模块01完成、下一步模块02
-Version: 1.8
+Status: 模块02规划完成、待实施前置门
+Version: 1.9
 ```
 
 ## 当前阶段
 
-模块00、模块01均已完成并归档。模块01的场景模型、加载、校验、冻结、override 日历编译与规范化哈希已实现；3个精修预设和30个回归结构骨架均可加载。OpenSpec change `module-01-scenario-data` 已同步三份稳定 specs，并归档到 `openspec/changes/archive/2026-07-14-module-01-scenario-data/`。下一步在新对话启动模块02。
+模块00、模块01基础 change 均已完成并归档。规划范围修复 `module-01-horizon-fix` 已完成15/15任务、同步稳定 `scenario-snapshot` spec，并以提交 `4a76f4b` 归档。用户已明确批准 `/opsx:apply module-02-deterministic-engine`，Module 02 以 `4a76f4b` 为实施起点进入 TDD；既有无关删除与未跟踪项继续排除。
 
 ## 已完成
 
@@ -32,6 +32,10 @@ Version: 1.8
 - 2026-07-15：用户批准 `/opsx:apply module-01-scenario-data`。按任务组提交 `ec1c698` 场景契约与服务、`cf4dc5b` canonical hash、`97e168c` 冻结与日历、`18a4d68` 33个合成场景、`cf05388` integration/smoke。Module 00 自动发现要求每个业务包提供 router descriptor，因此 Module 01 在 owned 目录提供空 descriptor 以保持应用启动，但没有注册 HTTP endpoint。
 - 2026-07-15：边界扫描确认没有 Module 02、SQLAlchemy 或 HTTP method decorator 依赖；实现 diff 只落在章程第9节五个 owned 目录，另有 OpenSpec `tasks.md` 勾选及本次全局文档协调两类治理元数据例外。30个回归场景按用户批准采用最小结构骨架，比赛主场景精修为2泊位、4岸桥、3船、6批次共40 TEU。
 - 2026-07-15：用户验收模块01通过。`openspec archive module-01-scenario-data -y` 将 `canonical-json-hashing`、`scenario-catalog`、`scenario-snapshot` 三份 delta spec 同步为主 specs（共新增11项 requirements），并将 change 归档为 `openspec/changes/archive/2026-07-14-module-01-scenario-data/`；当前无 active change。
+- 2026-07-15：用户裁决 Module 02 契约缺口：回归意图 sidecar manifest 与30个场景归 Module 01；Module 02 只交付 harness 和自有规则夹具；规划范围取重开后4320分钟；FCFS 全字段、绑定约束、效率公式、稳定排序、不可行枚举、重放签名、版本与黄金更新门全部唯一化；协调结果迁至 Module 05 `CoordinationOutcome`。持久裁决记录为 D-031–D-035。
+- 2026-07-15：`module-01-horizon-fix` 已将冻结日历终点修正为 `closure_minutes+4320`、递增快照 schema 并锁定新 snapshot hashes；15/15任务完成、稳定 spec 已同步，并归档到 `openspec/changes/archive/2026-07-15-module-01-horizon-fix/`，归档提交为 `4a76f4b`。
+- 2026-07-15：创建 OpenSpec change `module-02-deterministic-engine`，生成 `deterministic-policy`、`deterministic-scheduling`、`efficiency-simulation` 三份 capability specs、proposal、design 和51项未开始 tasks；未运行 apply，未创建 Module 02 生产或测试代码。
+- 2026-07-15：用户批准 Module 02 tasks 与 apply。实施起点固定为 `4a76f4b`；排除工作树既有两项 superpowers 文档删除、`.codegraph/daemon.pid` 与 `UI效果图/`。实施前基线：Module 00/01 unit+integration 66 passed、backend smoke 2 passed、frontend 8 passed、build 成功、Playwright 4 passed。
 
 ## 验证结果
 
@@ -45,6 +49,22 @@ dependency_rows=11
 forward_dependencies=0
 wrong_operational_docs_paths=0
 ```
+
+Module 02 规划门验证：
+
+```text
+openspec status --change module-02-deterministic-engine --json
+proposal/specs/design/tasks = 4/4 done
+tasks = 51 unchecked, 0 checked
+
+openspec validate module-02-deterministic-engine --strict --json
+1 passed, 0 failed
+
+openspec validate --all --strict --json
+8 passed, 0 failed
+```
+
+规划边界检查确认 `server/app/modules/deterministic_engine/` 与三层 Module 02 测试目录均不存在，`server/data/scenarios/regression-manifest.json` 也未创建；本轮只修改批准的全局/契约/模块文档并新增 OpenSpec 规划目录，没有运行 apply 或写实现代码。
 
 Module 00 回测已确认可从全局文档、platform contract 和模块章程确定：目标、技术栈、依赖锁、health schema、拥有文件、测试、非目标、change ID 和审批门。
 
@@ -90,13 +110,15 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-无实现、测试或边界阻塞。当前项目的 OpenSpec core profile 没有独立 `/opsx:verify` workflow；已逐项对照 proposal/spec/design/tasks 手工核验并运行 strict validation，作为本次 verify 等价证据。
+Module 02 的 horizon fix 前置门已满足。当前唯一实施阻塞是人工审批门：用户必须明确批准 `module-02-deterministic-engine` 的51项 tasks 后才能运行 apply。
+
+`module-01-scenario-enrichment` 不是 Module 02 实施阻塞，但必须在 Module 02 完成后、Module 03 开始前补齐30个真实场景和10/8/8/4意图 manifest。
 
 ## 下一步
 
-1. 在新对话读取最新全局文档、`modules/02-deterministic-engine.md` 与 Module 01 稳定公共契约；
-2. 恢复 Git/OpenSpec 状态并审查 Module 02 边界；
-3. 为 Module 02 创建独立 change，不在本对话实现调度或求解语义。
+1. 用户审查 `module-02-deterministic-engine` proposal/specs/design/tasks，并明确决定是否批准实施；
+2. 获批后才运行 `/opsx:apply module-02-deterministic-engine`；完成并归档后，新对话执行 `module-01-scenario-enrichment`；
+3. enrichment 完成前不进入 Module 03。
 
 ---
 

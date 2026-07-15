@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 01 Planning
-Version: 1.4
+Status: Module 02 Planning
+Version: 1.5
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -98,3 +98,18 @@ Python 3.11 在 Windows 中文仓库路径下启动时按本机 GBK 解码 site-
 
 **D-030 Module 01 只声明结构性软需求，不作求解结论（2026-07-14 用户确认）**
 `ScenarioSnapshot` 每船增加 `desired_recovery_window` 与 `desired_crane_count`，仅用于数据层断言窗口重叠及重叠的重开后区段中软需求整数和大于有效容量；两字段不参与调度，不代表硬约束，也不得推出 feasible、infeasible 或 scarcity。原始计划直接保存泊位、起止分钟和岸桥数；资源日历完整覆盖 `[0,4320)`，三个场景覆盖参数在冻结时编译进日历。`scenario_start_at` 仅作展示锚点并排除于 `snapshot_hash`，业务时间统一使用相对整数分钟。求解、可行性和资源紧张语义仍由 Module 02 唯一拥有。
+
+**D-031 回归意图使用 Module 01 所有的外部 sidecar manifest（2026-07-15 用户确认）**
+`server/data/scenarios/regression-manifest.json` 保存 conflict/no-conflict/scarcity/infeasible 预期语义，只供测试使用，不进入 `ScenarioSnapshot`、运行时或任何哈希。manifest 与30个场景同属 Module 01；Module 02 只拥有读取和验证它们的回归 harness。Module 02 先用自有手工夹具关闭规则覆盖，完成后再以独立 `module-01-scenario-enrichment` change 补齐30个真实场景与 manifest，目标分布为10 conflict、8 no-conflict、8 scarcity、4 infeasible；enrichment 完成后才进入 Module 03。
+
+**D-032 规划范围固定为港口重开后4320分钟，先修 Module 01 日历（2026-07-15 用户确认）**
+`reopen_minute=closure_minutes`，`horizon_end=closure_minutes+4320`，冻结后的泊位与岸桥日历必须完整覆盖 `[0,horizon_end)`。该裁决取代 D-030 中“固定覆盖 `[0,4320)`”这一范围条款，其余 D-030 边界继续有效。独立 `module-01-horizon-fix` 必须先同步契约第3节、日历编译和受影响的 `snapshot_hash` 黄金值；Module 02 可以先完成规划，但不得在该 fix 归档前实施。
+
+**D-033 FCFS 默认策略与三类绑定性软约束唯一化（2026-07-15 用户确认）**
+FCFS 使用 `policy_schema_version="1.0"`、`(eta_minute,vessel_id)` 船序、每船空泊位偏好、`min(2,max_crane_count)` 岸桥、`[eta_minute,horizon_end]` 开始窗口、null 延误上限、空保护批次、原始货序和空来源动作。空泊位偏好表示搜索全部兼容泊位的最早可行时隙，同一开始时刻取最小 `berth_id`；降容导致固定岸桥请求无解时 FCFS 如实不可行，不自动减桥。开始窗口、非 null 延误上限和受保护批次截止时间均为策略绑定约束，违反即候选不可行。
+
+**D-034 Module 02 只计算效率指标，协调结果归 Module 05（2026-07-15 用户确认）**
+单船延误为 `max(0,计划结束-original_end_minute)`；urgent 为截止时间非空批次；完成时刻等于截止时间仍准时；recovery 为最后结束减重开时刻；missed 为 total 减 ontime。模拟损失使用总延误、urgent missed TEU 和相对原始计划的换泊数。`SimulationResult` 删除协调指标，`metrics_hash` 只覆盖效率指标；Module 05 新拥有 `CoordinationOutcome`，避免不可由纯仿真输入重算的协调状态污染哈希。
+
+**D-035 确定性输出排序、重放、版本与黄金更新门（2026-07-15 用户确认）**
+`assignments` 按 `vessel_id`、批次完成按 `(vessel_id,sequence)`、不可行原因按 `(code,entity_type,entity_id)` 稳定排序；不可行原因使用封闭枚举和实体引用。`validate_plan` 是公共纯函数，`replay(snapshot,policy,expected_hashes)` 逐项返回三哈希匹配结果。初始常量为 `engine-1`、`metrics-1`：调度/策略/校验/平局/规划范围/策略或计划哈希载荷/`max_candidates` 变化递增 engine；指标定义/公式/边界/指标哈希载荷变化递增 metrics；同时影响则都递增；黄金输出完全不变的纯重构不递增。黄金测试固定人工推导的主场景 FCFS policy、计划、效率指标和三个 SHA-256 字面量，统一复用 Module 01 的 `canonical_json_sha256`。

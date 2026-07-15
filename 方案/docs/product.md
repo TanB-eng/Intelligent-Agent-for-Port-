@@ -2,7 +2,7 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.1
+Version: 1.2
 ```
 
 版本来源：以《港航智能体方案.md》v2.2.1 为业务参考，并合并 `decisions.md` 已生效裁决；发生冲突时以 `decisions.md` 为准。
@@ -34,10 +34,10 @@ Version: 1.1
 |---|---|
 | 工程入口与健康检查 | 00-project-setup |
 | 场景数据与冻结快照 | 01-scenario-data |
-| FCFS、调度、仿真、指标与哈希 | 02-deterministic-engine |
+| FCFS、调度、仿真、效率指标与哈希 | 02-deterministic-engine |
 | 场景控制台、港区态势总览、运行 API、基础甘特图 | 03-run-api-frontend |
 | 三方提案、冲突矩阵、候选对比 | 04-proposals-candidates |
-| 单轮共识、协调选择、重放、决策报告 | 05-consensus-selection |
+| 单轮共识、协调选择、协调结果、重放、决策报告 | 05-consensus-selection |
 | 让步、第二轮、兜底和不可行诊断 | 06-concessions-fallback |
 | 自然语言事件解析预览 | 07-event-parse |
 | SSE、checkpoint、恢复、时延预算和回放 | 08-reliability |

@@ -2,14 +2,14 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.3
+Version: 1.4
 ```
 
 版本来源：以 v2.2.1 架构为主干，合并 55/85 秒预算、哈希规范、状态机和让步裁决；冲突时以 `decisions.md` 为准。
 
 ## 一、系统总览
 
-单机、单进程、单活动推演。FastAPI 托管前端构建产物;LangGraph 编排五个智能体;确定性 Python 引擎负责候选生成、调度、校验、指标与哈希;SQLite 持久化。大模型只负责理解、提案、评价和选择,**模型输出不得绕过结构化校验和硬约束**。
+单机、单进程、单活动推演。FastAPI 托管前端构建产物;LangGraph 编排五个智能体;确定性 Python 引擎负责候选生成所需的调度、校验、效率指标与哈希;SQLite 持久化。协调接受、异议、让步与偏好满足结果由 Module 05 计算。大模型只负责理解、提案、评价和选择,**模型输出不得绕过结构化校验和硬约束**。
 
 ## 二、五个智能体与权限边界
 
@@ -156,7 +156,7 @@ objecting_agent_count → urgent_missed_teu → simulated_loss_cents
 - 按策略船舶顺序依次搜索最早可行时隙;先偏好泊位,再按泊位 ID;
 - 同一泊位区间不重叠;事件扫描校验任意时刻岸桥总数 ≤ 资源日历容量;
 - 作业不早于船舶 ETA 和港口重开时间;封港、泊位关闭、岸桥降容统一表示为资源时间日历;
-- 规划范围为港口重开后 72 小时(写入场景文件),超出判该候选不可行。
+- 规划范围为港口重开后 72 小时，`horizon_end=closure_minutes+4320`；冻结后的全部资源日历必须覆盖 `[0,horizon_end)`，超出判该候选不可行。该日历前置条件由独立 `module-01-horizon-fix` 交付后才允许实施 Module 02。
 
 ```text
 raw_minutes = ceil(60 × workload_teu ÷ (crane_count × crane_rate_teu_per_hour))
@@ -166,6 +166,8 @@ duration_minutes = ((raw_minutes + 14) // 15) × 15
 同船货物按策略顺序连续卸载,批次完成时间用相同整数公式按累计 TEU 计算。
 
 给定相同的 `ScenarioSnapshot + ResolvedPolicy + engine_version + metrics_version`,必须得到逐字段一致的 `RecoveryPlan` 和 `SimulationResult`。
+
+FCFS 的唯一默认策略为：船舶按 `(eta_minute,vessel_id)` 升序；每船请求 `min(2,max_crane_count)` 台岸桥；泊位偏好为空并搜索全部兼容泊位的最早可行时隙，同一时刻并列取最小 `berth_id`；开始窗口为 `[eta_minute,horizon_end]`；延误上限为 null；保护批次和来源动作均为空；货物按原始顺序。降容使固定请求处处不可行时 FCFS 如实返回不可行，不自动减桥。字段级语义与哈希载荷以公共契约第4节为准。
 
 ## 十、指标与成本
 
@@ -182,10 +184,10 @@ duration_minutes = ((raw_minutes + 14) // 15) × 15
 |---|---|---|
 | [第2节：平台公共契约](contracts/前后端对接文档.md#module-00-platform) | Module 00 | 全模块、前后端 |
 | [第3节：场景与快照](contracts/前后端对接文档.md#module-01-scenario) | Module 01 | 02/03/04/07/09、前端 |
-| [第4节：确定性引擎](contracts/前后端对接文档.md#module-02-engine) | Module 02 | 03/04/05/06/09、前端 |
+| [第4节：确定性引擎](contracts/前后端对接文档.md#module-02-engine) | Module 02 | 03/04/05/06/09、前端；仅含效率指标 |
 | [第5节：运行 API](contracts/前后端对接文档.md#module-03-run-api) | Module 03 | 04–10、前端 |
 | [第6节：提案/候选类型](contracts/前后端对接文档.md#module-04-06-coordination) | Module 04 | 05/06/08/09、前端 |
-| [第6节：评价/选择类型](contracts/前后端对接文档.md#module-04-06-coordination) | Module 05 | 06/08/09、前端 |
+| [第6节：评价/选择及协调结果类型](contracts/前后端对接文档.md#module-04-06-coordination) | Module 05 | 06/08/09、前端 |
 | [第6节：让步类型](contracts/前后端对接文档.md#module-04-06-coordination) | Module 06 | 08/09、前端 |
 | [第7节：事件解析](contracts/前后端对接文档.md#module-07-event-parse) | Module 07 | 01/03、前端 |
 | [第8节：可靠性](contracts/前后端对接文档.md#module-08-reliability) | Module 08 | 03/05/06/09、前端 |
@@ -199,7 +201,7 @@ duration_minutes = ((raw_minutes + 14) // 15) × 15
 
 `canonical_json_sha256(value)` 由 Module 01 唯一拥有：全部数值为整数；对象键按 Unicode 码点排序；无空白 JSON；UTF-8 + NFC；无序 ID 集合先排序；SHA-256。Module 02 复用它构建后三个哈希，不得另写规范化实现；展示理由、时间戳和自然语言不进哈希。
 
-哈希链:`snapshot_hash` → `policy_hash`(策略字段+snapshot_hash+engine_version) → `plan_hash`(调度结果+policy_hash+snapshot_hash) → `metrics_hash`(整数指标+plan_hash+metrics_version)。
+哈希链:`snapshot_hash` → `policy_hash`(契约列明的策略语义字段+snapshot_hash+engine_version) → `plan_hash`(调度结果+policy_hash+snapshot_hash+engine_version) → `metrics_hash`(效率整数指标+plan_hash+metrics_version)。协调结果不进入 `SimulationResult` 或 `metrics_hash`。
 
 最终选项用冻结快照重放并逐项核对三个结果哈希;不一致属系统完整性故障,运行进入 `failed`。测试固定至少一个黄金 JSON 及其预期 SHA-256。
 
@@ -285,11 +287,11 @@ queued | running | paused | completed | failed
 | 模块 | 唯一拥有的数据/持久化结构 | 公开访问方式 |
 |---|---|---|
 | 00 | `ApiError`、`HealthResponse`；无业务表 | platform contract |
-| 01 | 场景 JSON、资源日历、原始计划、`ScenarioSnapshot`、`snapshot_hash` | `ScenarioService` |
-| 02 | `ResolvedPolicy`、`RecoveryPlan`、`SimulationResult`、引擎 provenance | 纯函数 Engine API |
+| 01 | 场景 JSON、回归意图 sidecar manifest、资源日历、原始计划、`ScenarioSnapshot`、`snapshot_hash` | `ScenarioService`；manifest 仅供测试 harness 读取，不进快照 |
+| 02 | `ResolvedPolicy`、`RecoveryPlan`、`SimulationResult`、效率指标、引擎 provenance | 纯函数 Engine API |
 | 03 | `runs`、`run_events`、运行最终结果 | `RunService`、`RunEventWriter`、只读 Run API |
 | 04 | `agent_proposals`、`conflicts`、`candidate_sets`、`candidate_evaluations`、`reference_preference_sets` | `ProposalService`、`CandidateService` |
-| 05 | `negotiation_responses`、`selected_options`、`decision_traces` | `ConsensusService` |
+| 05 | `negotiation_responses`、`selected_options`、`decision_traces`、`CoordinationOutcome` | `ConsensusService` |
 | 06 | `concessions` | `ConcessionService` |
 | 07 | `ParsedEvent`；无持久化表 | Event Parse API |
 | 08 | `checkpoints.db` 中 LangGraph checkpoint；无 app.db 业务表 | `ReliabilityRunner` |
@@ -304,10 +306,10 @@ queued | running | paused | completed | failed
 |---|---|
 | 工程入口、健康检查、模块注册器 | 00 |
 | 场景文件、资源日历、冻结快照 | 01 |
-| FCFS、调度、仿真、指标、哈希 | 02 |
+| FCFS、调度、仿真、效率指标、哈希 | 02 |
 | 场景控制台、港区态势总览、FCFS 甘特图、运行 API | 03 |
 | 提案卡、冲突矩阵、候选对比、候选生成子流程 | 04 |
-| 单轮协商子图、接受/拒绝、协调选择、重放、决策报告 | 05 |
+| 单轮协商子图、接受/拒绝、协调选择、协调结果、重放、决策报告 | 05 |
 | 两轮组合图、让步节点、过期候选、不可行诊断 | 06 |
 | 自然语言事件解析与确认前预览 | 07 |
 | SSE、checkpoint、暂停恢复、时延预算、历史回放 | 08 |
