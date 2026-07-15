@@ -64,32 +64,60 @@ def snapshot(
     vessels: tuple[Vessel, ...] | None = None,
     cargo_batches: tuple[CargoBatch, ...] | None = None,
     berths: tuple[Berth, ...] | None = None,
+    crane_calendar: tuple[ResourceCapacityInterval, ...] | None = None,
     closure_minutes: int = 480,
     crane_capacity: int = 4,
     snapshot_hash: str = SNAPSHOT_HASH,
 ) -> ScenarioSnapshot:
-    resolved_vessels = vessels or (vessel(),)
-    resolved_cargo = cargo_batches or (cargo(),)
+    resolved_vessels = (vessel(),) if vessels is None else vessels
+    resolved_cargo = (cargo(),) if cargo_batches is None else cargo_batches
     horizon_end = closure_minutes + 4320
-    resolved_berths = berths or (
+    default_availability = tuple(
+        interval
+        for interval in (
+            ResourceCapacityInterval(
+                start_minute=0,
+                end_minute=closure_minutes,
+                capacity=0,
+            )
+            if closure_minutes
+            else None,
+            ResourceCapacityInterval(
+                start_minute=closure_minutes,
+                end_minute=horizon_end,
+                capacity=1,
+            ),
+        )
+        if interval is not None
+    )
+    resolved_berths = (
         Berth(
             berth_id="berth-1",
             name="Berth 1",
             compatible_vessel_ids=(),
-            availability=(
+            availability=default_availability,
+        ),
+    ) if berths is None else berths
+    resolved_crane_calendar = crane_calendar
+    if resolved_crane_calendar is None:
+        resolved_crane_calendar = tuple(
+            interval
+            for interval in (
                 ResourceCapacityInterval(
                     start_minute=0,
                     end_minute=closure_minutes,
                     capacity=0,
-                ),
+                )
+                if closure_minutes
+                else None,
                 ResourceCapacityInterval(
                     start_minute=closure_minutes,
                     end_minute=horizon_end,
-                    capacity=1,
+                    capacity=crane_capacity,
                 ),
-            ),
-        ),
-    )
+            )
+            if interval is not None
+        )
     return ScenarioSnapshot(
         scenario_id="scenario-1",
         scenario_version="1.0.0",
@@ -102,18 +130,7 @@ def snapshot(
             available_crane_count=crane_capacity,
         ),
         berths=resolved_berths,
-        crane_capacity_calendar=(
-            ResourceCapacityInterval(
-                start_minute=0,
-                end_minute=closure_minutes,
-                capacity=0,
-            ),
-            ResourceCapacityInterval(
-                start_minute=closure_minutes,
-                end_minute=horizon_end,
-                capacity=crane_capacity,
-            ),
-        ),
+        crane_capacity_calendar=resolved_crane_calendar,
         vessels=resolved_vessels,
         cargo_batches=resolved_cargo,
         crane_rate_teu_per_hour=20,

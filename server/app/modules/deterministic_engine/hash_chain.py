@@ -3,7 +3,7 @@ from typing import Any
 
 from app.modules.scenario_data import canonical_json_sha256
 
-from .models import ResolvedPolicy
+from .models import RecoveryPlan, ResolvedPolicy
 
 
 POLICY_HASH_FIELDS = (
@@ -17,6 +17,14 @@ POLICY_HASH_FIELDS = (
     "cargo_orders",
     "source_action_ids",
     "snapshot_hash",
+    "engine_version",
+)
+
+PLAN_HASH_FIELDS = (
+    "assignments",
+    "cargo_completions",
+    "snapshot_hash",
+    "policy_hash",
     "engine_version",
 )
 
@@ -50,3 +58,24 @@ def calculate_policy_hash(policy: ResolvedPolicy) -> str:
 
 def calculate_policy_hash_from_values(values: Mapping[str, Any]) -> str:
     return canonical_json_sha256(_policy_hash_payload_from_values(values))
+
+
+def _plan_hash_payload_from_values(
+    values: Mapping[str, Any],
+) -> dict[str, Any]:
+    return {
+        field: _primitive(values[field])
+        for field in PLAN_HASH_FIELDS
+    }
+
+
+def plan_hash_payload(plan: RecoveryPlan) -> dict[str, Any]:
+    return _plan_hash_payload_from_values(plan.model_dump(mode="python"))
+
+
+def calculate_plan_hash(plan: RecoveryPlan) -> str:
+    return canonical_json_sha256(plan_hash_payload(plan))
+
+
+def calculate_plan_hash_from_values(values: Mapping[str, Any]) -> str:
+    return canonical_json_sha256(_plan_hash_payload_from_values(values))

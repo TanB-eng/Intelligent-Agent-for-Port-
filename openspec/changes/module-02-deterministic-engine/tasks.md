@@ -24,16 +24,16 @@
 
 ## 4. Constructive Scheduling and Public Validation
 
-- [ ] 4.1 Add failing duration and cargo-completion tests for integer ceiling division, quarter-hour rounding, cumulative TEU, inclusive deadlines, and continuous cargo order.
-- [ ] 4.2 Implement shared integer duration/cumulative-completion helpers in `scheduler.py` and pass the formula tests without floating-point arithmetic.
-- [ ] 4.3 Add failing scheduling tests for integer-minute earliest search, empty/non-empty berth preferences, compatible-berth fallback, same-minute berth-ID ties, touching half-open intervals, compiled berth closures, and event-scanned crane capacity.
-- [ ] 4.4 Implement constructive vessel scheduling over the corrected `[0,closure_minutes+4320)` calendars, ignoring `desired_recovery_window` and `desired_crane_count`.
-- [ ] 4.5 Add failing tests for binding start windows, accepted-delay limits, protected deadlines, planning-horizon exhaustion, fixed FCFS crane infeasibility, and deterministic closed reason ordering.
-- [ ] 4.6 Implement legal-policy `Infeasible` construction with stable `(code,entity_type,entity_id)` sorting and no executable plan.
-- [ ] 4.7 Add failing public `validate_plan` tests covering entity coverage, compatibility, ETA/reopening, duration, cargo completion, berth/calendar overlap, aggregate cranes, horizon, and all binding policy constraints.
-- [ ] 4.8 Implement `validate_plan`, require every generated plan to validate empty, and sort feasible assignments/completions independently of construction order.
-- [ ] 4.9 Add failing plan-hash tests for the explicit payload and literal ordering, then implement canonical plan hashing through Module 01's canonicalizer.
-- [ ] 4.10 Commit the approved scheduler/validation/plan-hash task group with the change ID in the commit message.
+- [x] 4.1 Add failing duration and cargo-completion tests for integer ceiling division, quarter-hour rounding, cumulative TEU, inclusive deadlines, and continuous cargo order.
+- [x] 4.2 Implement shared integer duration/cumulative-completion helpers in `scheduler.py` and pass the formula tests without floating-point arithmetic.
+- [x] 4.3 Add failing scheduling tests for integer-minute earliest search, empty/non-empty berth preferences, compatible-berth fallback, same-minute berth-ID ties, touching half-open intervals, compiled berth closures, and event-scanned crane capacity.
+- [x] 4.4 Implement constructive vessel scheduling over the corrected `[0,closure_minutes+4320)` calendars, ignoring `desired_recovery_window` and `desired_crane_count`.
+- [x] 4.5 Add failing tests for binding start windows, accepted-delay limits, protected deadlines, planning-horizon exhaustion, fixed FCFS crane infeasibility, and deterministic closed reason ordering.
+- [x] 4.6 Implement legal-policy `Infeasible` construction with stable `(code,entity_type,entity_id)` sorting and no executable plan.
+- [x] 4.7 Add failing public `validate_plan` tests covering entity coverage, compatibility, ETA/reopening, duration, cargo completion, berth/calendar overlap, aggregate cranes, horizon, and all binding policy constraints.
+- [x] 4.8 Implement `validate_plan`, require every generated plan to validate empty, and sort feasible assignments/completions independently of construction order.
+- [x] 4.9 Add failing plan-hash tests for the explicit payload and literal ordering, then implement canonical plan hashing through Module 01's canonicalizer.
+- [x] 4.10 Commit the approved scheduler/validation/plan-hash task group with the change ID in the commit message.
 
 ## 5. Efficiency Simulation and Metrics Hash
 
