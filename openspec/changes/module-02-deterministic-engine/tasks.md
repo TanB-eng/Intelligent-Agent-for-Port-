@@ -55,13 +55,13 @@
 
 ## 7. Rule Fixtures, Regression Harness, and Smoke Coverage
 
-- [ ] 7.1 Add Module 02-owned fixtures for conflict-producing binding policies, no-conflict neutral policies, feasible scarcity, hard infeasibility, capacity/calendar boundaries, tie-breaks, and hash tampering.
-- [ ] 7.2 Add property/parameterized tests asserting repeated inputs are field-identical and every returned plan passes all hard constraints.
-- [ ] 7.3 Implement a test-only regression harness that accepts a manifest path or parsed manifest, validates the closed intent values/count metadata, and processes scenarios in `scenario_id` order without importing manifest I/O into production code.
-- [ ] 7.4 Test the harness with temporary/local Module 02 fixtures; assert that Module 02 neither requires nor creates `server/data/scenarios/regression-manifest.json` before enrichment.
-- [ ] 7.5 Add integration tests through the public Module 01 `ScenarioService` and Module 02 exports for FCFS, infeasible, replay, and snapshot/hash mismatch paths.
-- [ ] 7.6 Add cheap cumulative smoke coverage for default competition-main FCFS, one infeasible local fixture, and successful hash replay.
-- [ ] 7.7 Commit the approved regression/integration/smoke task group with the change ID in the commit message.
+- [x] 7.1 Add Module 02-owned fixtures for conflict-producing binding policies, no-conflict neutral policies, feasible scarcity, hard infeasibility, capacity/calendar boundaries, tie-breaks, and hash tampering.
+- [x] 7.2 Add property/parameterized tests asserting repeated inputs are field-identical and every returned plan passes all hard constraints.
+- [x] 7.3 Implement a test-only regression harness that accepts a manifest path or parsed manifest, validates the closed intent values/count metadata, and processes scenarios in `scenario_id` order without importing manifest I/O into production code.
+- [x] 7.4 Test the harness with temporary/local Module 02 fixtures; assert that Module 02 neither requires nor creates `server/data/scenarios/regression-manifest.json` before enrichment.
+- [x] 7.5 Add integration tests through the public Module 01 `ScenarioService` and Module 02 exports for FCFS, infeasible, replay, and snapshot/hash mismatch paths.
+- [x] 7.6 Add cheap cumulative smoke coverage for default competition-main FCFS, one infeasible local fixture, and successful hash replay.
+- [x] 7.7 Commit the approved regression/integration/smoke task group with the change ID in the commit message.
 
 ## 8. Verification, Reconciliation, and Handoff
 
