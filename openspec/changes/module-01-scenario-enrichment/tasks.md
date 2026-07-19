@@ -1,11 +1,11 @@
 ## 1. Establish Module 01-owned RED coverage
 
-- [ ] 1.1 Add a Module 01 unit/integration test requiring `server/data/scenarios/regression-manifest.json` to exist, parse as JSON, and declare `manifest_version="1.0"`.
-- [ ] 1.2 In the same Module 01-owned test group, assert `intent_counts` has exactly the four closed keys and exact values `conflict=10`, `no-conflict=8`, `scarcity=8`, and `infeasible=4`.
-- [ ] 1.3 Assert the manifest contains 30 unique `scenario_id` entries, each resolves to an existing regression scenario file/loadable catalog ID, and every scarcity threshold is a positive strict integer while non-scarcity entries omit it.
-- [ ] 1.4 Add a Module 01 integration test proving a directory containing the named sidecar still loads exactly 33 scenarios and never exposes the manifest as a `ScenarioSummary` or snapshot.
-- [ ] 1.5 Run the new tests before implementation and record their expected failures for the absent manifest/sidecar exclusion; run the official conditional harness node with `-v` and record its pre-enrichment `SKIPPED` state.
-- [ ] 1.6 Commit the RED manifest/catalog test group without scenario-data or Module 02 changes.
+- [x] 1.1 Add a Module 01 unit/integration test requiring `server/data/scenarios/regression-manifest.json` to exist, parse as JSON, and declare `manifest_version="1.0"`.
+- [x] 1.2 In the same Module 01-owned test group, assert `intent_counts` has exactly the four closed keys and exact values `conflict=10`, `no-conflict=8`, `scarcity=8`, and `infeasible=4`.
+- [x] 1.3 Assert the manifest contains 30 unique `scenario_id` entries, each resolves to an existing regression scenario file/loadable catalog ID, and every scarcity threshold is a positive strict integer while non-scarcity entries omit it.
+- [x] 1.4 Add a Module 01 integration test proving a directory containing the named sidecar still loads exactly 33 scenarios and never exposes the manifest as a `ScenarioSummary` or snapshot.
+- [x] 1.5 Run the new tests before implementation and record their expected failures for the absent manifest/sidecar exclusion; run the official conditional harness node with `-v` and record its pre-enrichment `SKIPPED` state.
+- [x] 1.6 Commit the RED manifest/catalog test group without scenario-data or Module 02 changes.
 
 ## 2. Make the loader sidecar-aware
 

@@ -1,3 +1,5 @@
+import json
+import shutil
 from pathlib import Path
 
 from app.modules.scenario_data import ScenarioOverrides, ScenarioService
@@ -6,6 +8,31 @@ from app.modules.scenario_data import ScenarioOverrides, ScenarioService
 SCENARIO_DIRECTORY = (
     Path(__file__).resolve().parents[3] / "server" / "data" / "scenarios"
 )
+
+
+def test_named_manifest_sidecar_is_not_loaded_as_a_scenario(tmp_path: Path) -> None:
+    shutil.copy2(SCENARIO_DIRECTORY / "basic-default.json", tmp_path)
+    (tmp_path / "regression-manifest.json").write_text(
+        json.dumps(
+            {
+                "manifest_version": "1.0",
+                "intent_counts": {
+                    "conflict": 0,
+                    "no-conflict": 0,
+                    "scarcity": 0,
+                    "infeasible": 0,
+                },
+                "scenarios": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    service = ScenarioService(tmp_path)
+
+    assert [item.scenario_id for item in service.list_scenarios()] == [
+        "basic-default"
+    ]
 
 
 def test_repository_catalog_list_get_and_freeze_are_consistent() -> None:

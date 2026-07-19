@@ -15,7 +15,8 @@ def test_catalog_contains_exact_versioned_scenario_set() -> None:
     service = ScenarioService(SCENARIO_DIRECTORY)
     summaries = service.list_scenarios()
 
-    assert len(files) == 33
+    assert len(files) == 34
+    assert files[-1].name == "regression-manifest.json"
     assert len(summaries) == 33
     assert len({summary.scenario_id for summary in summaries}) == 33
     assert [summary.scenario_id for summary in summaries] == sorted(
