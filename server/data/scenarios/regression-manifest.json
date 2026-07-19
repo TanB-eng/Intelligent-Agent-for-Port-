@@ -1,0 +1,41 @@
+{
+  "manifest_version": "1.0",
+  "intent_counts": {
+    "conflict": 10,
+    "no-conflict": 8,
+    "scarcity": 8,
+    "infeasible": 4
+  },
+  "scenarios": [
+    {"scenario_id": "regression-01", "intent": "conflict"},
+    {"scenario_id": "regression-02", "intent": "conflict"},
+    {"scenario_id": "regression-03", "intent": "conflict"},
+    {"scenario_id": "regression-04", "intent": "conflict"},
+    {"scenario_id": "regression-05", "intent": "conflict"},
+    {"scenario_id": "regression-06", "intent": "conflict"},
+    {"scenario_id": "regression-07", "intent": "conflict"},
+    {"scenario_id": "regression-08", "intent": "conflict"},
+    {"scenario_id": "regression-09", "intent": "conflict"},
+    {"scenario_id": "regression-10", "intent": "conflict"},
+    {"scenario_id": "regression-11", "intent": "no-conflict"},
+    {"scenario_id": "regression-12", "intent": "no-conflict"},
+    {"scenario_id": "regression-13", "intent": "no-conflict"},
+    {"scenario_id": "regression-14", "intent": "no-conflict"},
+    {"scenario_id": "regression-15", "intent": "no-conflict"},
+    {"scenario_id": "regression-16", "intent": "no-conflict"},
+    {"scenario_id": "regression-17", "intent": "no-conflict"},
+    {"scenario_id": "regression-18", "intent": "no-conflict"},
+    {"scenario_id": "regression-19", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 180},
+    {"scenario_id": "regression-20", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 195},
+    {"scenario_id": "regression-21", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 210},
+    {"scenario_id": "regression-22", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 225},
+    {"scenario_id": "regression-23", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 240},
+    {"scenario_id": "regression-24", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 255},
+    {"scenario_id": "regression-25", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 270},
+    {"scenario_id": "regression-26", "intent": "scarcity", "minimum_total_vessel_delay_minutes": 285},
+    {"scenario_id": "regression-27", "intent": "infeasible"},
+    {"scenario_id": "regression-28", "intent": "infeasible"},
+    {"scenario_id": "regression-29", "intent": "infeasible"},
+    {"scenario_id": "regression-30", "intent": "infeasible"}
+  ]
+}

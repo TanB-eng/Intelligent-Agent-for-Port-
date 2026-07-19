@@ -40,12 +40,12 @@
 
 ## 7. Publish the official v1.0 sidecar and close corpus validation
 
-- [ ] 7.1 Create `server/data/scenarios/regression-manifest.json` with the fixed contiguous mapping (01–10 conflict, 11–18 no-conflict, 19–26 scarcity, 27–30 infeasible), exact 10/8/8/4 counts, unique IDs, and scarcity-only positive integer thresholds.
-- [ ] 7.2 Update the scenario-data README to describe the enriched corpus, manifest ownership, exact intent distribution, test-only/runtime/hash exclusion, and D-036 harness authority without claiming Module 01 computed the outcomes.
-- [ ] 7.3 Run the Module 01 manifest/schema/catalog tests until green and confirm all 33 scenarios load and freeze with defaults.
-- [ ] 7.4 Run `uv run --project server pytest tests/integration/deterministic_engine/test_regression_harness.py::test_official_manifest_validates_all_real_scenario_intents -v`; retain the raw line showing the node was executed and `PASSED`, and fail acceptance if it is `SKIPPED`.
-- [ ] 7.5 Run the complete `tests/integration/deterministic_engine -v` suite and confirm the official conditional test is executed+passed within the cumulative output and the archived harness-test fix remains green.
-- [ ] 7.6 Commit the official manifest, README, and final corpus corrections without modifying any Module 02 file.
+- [x] 7.1 Create `server/data/scenarios/regression-manifest.json` with the fixed contiguous mapping (01–10 conflict, 11–18 no-conflict, 19–26 scarcity, 27–30 infeasible), exact 10/8/8/4 counts, unique IDs, and scarcity-only positive integer thresholds.
+- [x] 7.2 Update the scenario-data README to describe the enriched corpus, manifest ownership, exact intent distribution, test-only/runtime/hash exclusion, and D-036 harness authority without claiming Module 01 computed the outcomes.
+- [x] 7.3 Run the Module 01 manifest/schema/catalog tests until green and confirm all 33 scenarios load and freeze with defaults.
+- [x] 7.4 Run `uv run --project server pytest tests/integration/deterministic_engine/test_regression_harness.py::test_official_manifest_validates_all_real_scenario_intents -v`; retain the raw line showing the node was executed and `PASSED`, and fail acceptance if it is `SKIPPED`.
+- [x] 7.5 Run the complete `tests/integration/deterministic_engine -v` suite and confirm the official conditional test is executed+passed within the cumulative output and the archived harness-test fix remains green.
+- [x] 7.6 Commit the official manifest, README, and final corpus corrections without modifying any Module 02 file.
 
 ## 8. Run cumulative regression and boundary gates
 
