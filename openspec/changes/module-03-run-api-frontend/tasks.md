@@ -8,14 +8,14 @@
 
 ## 2. Controlled Dependencies and Closed Contracts
 
-- [ ] 2.1 Add only SQLAlchemy 2.x and aiosqlite to `server/pyproject.toml`, regenerate `server/uv.lock`, and verify the manifest diff contains no unrelated dependency/configuration change.
-- [ ] 2.2 Add only ECharts to `web/package.json`, regenerate `web/package-lock.json`, and verify the manifest diff contains no unrelated script/dependency change.
-- [ ] 2.3 Add failing tests in `tests/unit/run_api_frontend/test_models.py` for extra-forbid API models, `ScenarioTemplateView` ranges, `CreateRunRequest/Response`, closed statuses/strategies/selection modes, `RunSummary/Detail`, and `RunEvent` length/seq constraints; run the file and confirm failures are due to the missing Module 03 models.
-- [ ] 2.4 Implement the minimal closed models in `server/app/modules/run_api_frontend/models.py`, importing Module 00–02 public types rather than duplicating them; rerun `test_models.py` to green.
-- [ ] 2.5 Add failing tests in `tests/unit/run_api_frontend/test_read_models.py` for scenario-template derivation, committed row-to-contract mapping, FCFS defaults (`selection_mode=fcfs`, selected option null, degraded/replay false), and malformed stored JSON rejection.
-- [ ] 2.6 Implement `server/app/modules/run_api_frontend/read_models.py` with explicit mappings and no ORM leakage; rerun model/read-model tests to green.
-- [ ] 2.7 Add deliberate exports in `server/app/modules/run_api_frontend/__init__.py` and verify import tests expose only the public models, `RunService`, and `RunEventWriter`, not sessions/tables/queues.
-- [ ] 2.8 Commit the approved dependency/contract group with `module-03-run-api-frontend` in the commit message.
+- [x] 2.1 Add only SQLAlchemy 2.x and aiosqlite to `server/pyproject.toml`, regenerate `server/uv.lock`, and verify the manifest diff contains no unrelated dependency/configuration change.
+- [x] 2.2 Add only ECharts to `web/package.json`, regenerate `web/package-lock.json`, and verify the manifest diff contains no unrelated script/dependency change.
+- [x] 2.3 Add failing tests in `tests/unit/run_api_frontend/test_models.py` for extra-forbid API models, `ScenarioTemplateView` ranges, `CreateRunRequest/Response`, closed statuses/strategies/selection modes, `RunSummary/Detail`, and `RunEvent` length/seq constraints; run the file and confirm failures are due to the missing Module 03 models.
+- [x] 2.4 Implement the minimal closed models in `server/app/modules/run_api_frontend/models.py`, importing Module 00–02 public types rather than duplicating them; rerun `test_models.py` to green.
+- [x] 2.5 Add failing tests in `tests/unit/run_api_frontend/test_read_models.py` for scenario-template derivation, committed row-to-contract mapping, FCFS defaults (`selection_mode=fcfs`, selected option null, degraded/replay false), and malformed stored JSON rejection.
+- [x] 2.6 Implement `server/app/modules/run_api_frontend/read_models.py` with explicit mappings and no ORM leakage; rerun model/read-model tests to green.
+- [x] 2.7 Add deliberate exports in `server/app/modules/run_api_frontend/__init__.py` and verify import tests expose only the public models, `RunService`, and `RunEventWriter`, not sessions/tables/queues.
+- [x] 2.8 Commit the approved dependency/contract group with `module-03-run-api-frontend` in the commit message.
 
 ## 3. SQLite Schema, Active Slot, and Serialized Writer
 
