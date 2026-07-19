@@ -14,12 +14,12 @@
 
 ## 3. Module 04 Contracts and Persistence
 
-- [ ] 3.1 Add failing Pydantic contract tests for the seven discriminated `ProposalAction` variants, `AgentProposal`, `Conflict`, `CandidateEvaluation`, `ResolutionOption`, `CandidateSet`, `ReferencePreferenceSet`, `CandidateComparisonItem`, and `ProposalCandidateWorkspace` with `extra=forbid`.
-- [ ] 3.2 Implement Module 04 contract models and stable role/action/type enums exactly matching contract section 6.
-- [ ] 3.3 Add failing persistence tests for the five owned tables, primary/foreign/unique constraints, JSON round trips, stable query ordering, and absence of Module 03 table metadata.
-- [ ] 3.4 Implement Module 04 declarative metadata and rows for `agent_proposals`, `conflicts`, `candidate_sets`, `candidate_evaluations`, and `reference_preference_sets` only.
-- [ ] 3.5 Implement repository initialization using gateway `engine` and owned metadata only; prove it leaves existing Module 03 tables structurally unchanged.
-- [ ] 3.6 Implement repository writes through gateway `submit` and read models through the shared session provider, with atomic candidate-set publication and rollback on failure.
+- [x] 3.1 Add failing Pydantic contract tests for the seven discriminated `ProposalAction` variants, `AgentProposal`, `Conflict`, `CandidateEvaluation`, `ResolutionOption`, `CandidateSet`, `ReferencePreferenceSet`, `CandidateComparisonItem`, and `ProposalCandidateWorkspace` with `extra=forbid`.
+- [x] 3.2 Implement Module 04 contract models and stable role/action/type enums exactly matching contract section 6.
+- [x] 3.3 Add failing persistence tests for the five owned tables, internal primary/foreign/unique constraints, RunService-validated run references, JSON round trips, stable query ordering, and absence of Module 03 table metadata.
+- [x] 3.4 Implement Module 04 declarative metadata and rows for `agent_proposals`, `conflicts`, `candidate_sets`, `candidate_evaluations`, and `reference_preference_sets` only.
+- [x] 3.5 Implement repository initialization using gateway `engine` and owned metadata only; prove it leaves existing Module 03 tables structurally unchanged.
+- [x] 3.6 Implement repository writes through gateway `submit` and read models through the shared session provider, with atomic candidate-set publication and rollback on failure.
 - [ ] 3.7 Add public package exports for Module 04 types/services while keeping row models and repositories private.
 
 ## 4. Structured Proposal Collection and Validation

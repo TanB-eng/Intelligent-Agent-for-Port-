@@ -50,7 +50,7 @@ Boundary enforcement is both contractual and executable: scans reject imports of
 
 ### 3. Keep domain models strict and persistence JSON contract-shaped
 
-Pydantic v2 models use `extra="forbid"`. `ProposalAction` is a discriminated union of seven concrete parameter models. Persistence rows store IDs/role/round/status columns needed for uniqueness and stable queries, plus JSON payloads produced from the published Pydantic models. There is no second public schema derived from ORM rows.
+Pydantic v2 models use `extra="forbid"`. `ProposalAction` is a discriminated union of seven concrete parameter models. Persistence rows store IDs/role/round/status columns needed for uniqueness and stable queries, plus JSON payloads produced from the published Pydantic models. Run existence is validated through the published `RunService`; Module 04 keeps `run_id` as an indexed scalar rather than importing or mirroring Module 03 metadata solely to declare a cross-metadata foreign key. Internal Module 04 relations may use foreign keys within its own metadata. There is no second public schema derived from ORM rows.
 
 Planned unique constraints:
 
