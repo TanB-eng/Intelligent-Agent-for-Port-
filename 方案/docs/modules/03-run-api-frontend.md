@@ -85,6 +85,10 @@
 - `web/package.json`、`web/package-lock.json`：仅加入 ECharts 并机械更新锁；
 - `方案/docs/contracts/前后端对接文档.md`、本模块章程、必要的全局记忆文档和 `openspec/changes/module-03-run-api-frontend/`。
 
+最终验证另含一项用户于2026-07-19明确授权的跨所有权例外：`web/tests/smoke/project_setup/routes.spec.ts` 只将 `/scenarios`、`/overview` 的 `mounted` 置 true，并按 D-038 统一断言壳层 heading、平台主导航和 fallback 可见性；未修改任何其他 Module 00 文件，也未在该 smoke 重复 Module 03 业务断言。
+
+最终生产文件为后端 `models.py`、`errors.py`、`persistence.py`、`writer.py`、`read_models.py`、`runner.py`、`service.py`、`router.py` 与显式导出的 `__init__.py`；前端为 `types.ts`、`api.ts`、`ScenarioConsole.tsx`、`useRunPolling.ts`、`RunGantt.tsx`、`MetricCards.tsx`、`PortOverview.tsx`、`routes.tsx` 与 `module.css`。测试全部位于本节声明的四个 Module 03 测试目录或前述授权例外。
+
 禁止修改 Module 00 入口/注册器、Module 01/02 生产文件或其他模块测试。
 
 ## 10. 公共契约
@@ -150,20 +154,20 @@ Module 03 对 FCFS 运行固定 `selection_mode="fcfs"`、`selected_option=null`
 - `/scenarios` 与 `/overview` 由 Module 03 descriptor 提供，所有数字来自 API，刷新后可恢复；
 - 可行、不可行、失败、无紧急货 N/A 和重复启动均有可验证 UI；
 - Module 03 unit/integration/frontend/Playwright 测试与完整累计 smoke 套件通过；边界 diff 无未解释越界；
-- proposal/spec/design/tasks 经严格 OpenSpec 校验，实施仍等待用户明确批准。
+- proposal/spec/design/tasks 与实现一致，change 及全库严格 OpenSpec 校验均通过。
 
 ## 16. 实施阶段摘要
 
-OpenSpec change：`module-03-run-api-frontend`。阶段仅作摘要，tasks 为权威：审批与基线 → 契约/TDD → SQLite 单写入与服务 → API/后台 FCFS → 场景控制台 → 态势/甘特/指标 → integration/E2E/cumulative smoke → 边界、verify、文档与归档。
+OpenSpec change：`module-03-run-api-frontend`，已归档为 `openspec/changes/archive/2026-07-19-module-03-run-api-frontend/`。阶段仅作摘要，tasks 为权威：审批与基线 → 契约/TDD → SQLite 单写入与服务 → API/后台 FCFS → 场景控制台 → 态势/甘特/指标 → integration/E2E/cumulative smoke → 边界、verify、文档与归档。
 
 回滚：在下游模块采用前，可删除 Module 03 自有包/测试和新增依赖，并重建开发期 app.db；不修改 Module 01 场景或 Module 02 哈希。已有不可丢弃运行记录后不得用此回滚方式，必须另开迁移 change。
 
 ## 17. 当前状态
 
-规划完成，等待实施批准。Module 00、01、02 及 `module-01-scenario-enrichment` 已验证归档；Git 当前位于 `module/01-scenario-enrichment` 的归档提交，工作树存在与本模块无关的既有删除/未跟踪项。OpenSpec change `module-03-run-api-frontend` 的 proposal、三份 capability specs、design 和73项 tasks 已生成，change 与全库严格校验均通过。未运行 `/opsx:apply`，73项 tasks 全部未勾选，未创建生产代码、测试、依赖变更、数据库或迁移。
+已完成、验证、同步并归档。显式 change `module-03-run-api-frontend` 的73/73 tasks全部完成，三份delta specs已同步为稳定`scenario-run-api`、`run-lifecycle-persistence`、`fcfs-run-frontend`，归档路径为`openspec/changes/archive/2026-07-19-module-03-run-api-frontend/`。五个HTTP API、两表SQLite单写入边界、异步FCFS lifecycle、两个React挂载点及累计smoke已落地。最终fresh gates：Module 03/受影响后端19 passed，Module 00/01/02分别16/53/126 passed，累计backend smoke 5 passed，frontend 35 passed，production build通过，完整Playwright 7 passed；归档后全库严格OpenSpec 13/13通过且active changes为空。边界diff除六个owned目录、四个批准清单/锁、批准文档/OpenSpec归档/稳定spec外，仅有D-038授权的一个Module 00 smoke文件；无未解释越界。既有两项superpowers文档删除和`.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`仍未暂存、未修改。
 
 ## 18. 开放问题/后续事项
 
-当前无阻塞性开放问题。已固定的假设是：Module 03 只执行 FCFS；POST 采用真实异步 queued 语义；轮询代替 SSE；开发期数据库可重建；根依赖文件按第9节受控更新。
+当前无阻塞性开放问题。Module 08 仍负责 SSE、checkpoint、暂停恢复与历史回放；Module 03 不恢复进程中断前遗留的 queued/running 工作，只保证记录持久可见并继续占据 active slot。ECharts 使当前生产 bundle 超过 Vite 默认500 kB提示线，但类型检查和构建成功；代码拆分属于后续性能工作，不改变本模块验收或公共契约。
 
 模块规模门结论：通过。该模块只有一个业务目标和一条可独立验收的纵向旅程；拥有两个后端服务、两个表、两个前端挂载点和五个 API，直接依赖仅00/01/02，无循环，可用临时 SQLite 与真实前序公共 API 独立测试。SSE/恢复、智能体策略、候选/共识和评测已全部留给后续模块，因此规模适合一个连贯 OpenSpec change；若实施中必须引入第三种运行编排或修改前序模块内部接口，立即停止并拆分新 change。

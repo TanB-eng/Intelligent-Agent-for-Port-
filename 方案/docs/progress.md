@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 03 Planning Complete — Awaiting Apply Approval
-Version: 2.1
+Status: Module 03 Complete — Archived
+Version: 2.3
 ```
 
 ## 当前阶段
 
-模块00、模块01基础/规划范围修复、模块02确定性引擎和模块01场景扩充均已实施、验证并归档。30个正式回归场景及 v1.0 sidecar manifest 已按10 conflict / 8 no-conflict / 8 scarcity / 4 infeasible 通过 Module 02 原 harness；Module 03 的前置阻塞已解除，其章程、契约1.1和 OpenSpec 规划产物已完成并通过严格校验。当前停在人工实施批准门，未运行 apply、未修改生产代码/测试/依赖/数据库。既有无关删除与未跟踪项继续排除。
+Module 03 `module-03-run-api-frontend` 已完成实现、最终验证、三份稳定spec同步和归档：真实HTTP/SQLite异步FCFS纵向切片、场景控制台、港区态势、甘特图、指标、刷新恢复及累计smoke均通过。归档路径为`openspec/changes/archive/2026-07-19-module-03-run-api-frontend/`，当前无active OpenSpec change；本上下文不启动Module 04。既有无关删除与未跟踪项继续排除。
 
 ## 已完成
 
@@ -41,28 +41,34 @@ Version: 2.1
 - 2026-07-19：恢复 Module 03 上下文：Git 位于 `module/01-scenario-enrichment` 的 `ee2970e`，保留既有两项 superpowers 文档删除和 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 未跟踪项；CodeGraph 91 files/789 nodes/1758 edges，OpenSpec 1.3.1 起始无 active change。
 - 2026-07-19：Module 03 章程边界门通过：唯一目标为 FCFS HTTP/SQLite/React 纵向切片；只拥有 runs/run_events、五个 API、两个前端挂载点和六个实现/测试目录；直接依赖仅00/01/02；SSE/恢复、模型策略、候选/共识、事件解析和评测均明确排除。契约第5节递增至1.1，补齐 ScenarioTemplateView、阶段性 FCFS 策略门和 active slot 不变量；D-037 固化真实异步 queued 语义与四个受控依赖清单文件。
 - 2026-07-19：创建 OpenSpec change `module-03-run-api-frontend`，生成 proposal、`scenario-run-api`/`run-lifecycle-persistence`/`fcfs-run-frontend` 三份 capability specs、design 和73项未开始 tasks；change strict validation 1/1、全库 strict validation 11/11 通过，4/4 artifacts complete。未运行 `/opsx:apply`，未写生产代码或测试。
+- 2026-07-19：用户批准73项tasks与`/opsx:apply`。分组提交依赖/契约、持久化、生命周期、HTTP、场景控制台、态势页面与累计smoke；实现只使用Module 00–02公共边界，数据库只拥有`runs`/`run_events`，FCFS默认黄金policy/plan/metrics哈希保持不变。
+- 2026-07-19：完整Playwright首次暴露Module 00旧fallback smoke与已挂载页面冲突；用户明确授权仅修改`web/tests/smoke/project_setup/routes.spec.ts`。D-038规定平台smoke只验证壳层与显式mount-state一致；最终完整Playwright 7/7通过，未修改其他Module 00文件。
+- 2026-07-19：Module 03最终73/73 tasks完成；三份delta specs同步为稳定`scenario-run-api`、`run-lifecycle-persistence`、`fcfs-run-frontend`（共18项requirements），change归档为`2026-07-19-module-03-run-api-frontend`。归档后`openspec validate --all --strict`为13/13，active changes为空。
 
 ## 验证结果
 
-Module 03 规划门验证：
+Module 03 最终验证：
 
 ```text
-openspec status --change module-03-run-api-frontend --json
-proposal/specs/design/tasks = 4/4 done
-tasks = 73 unchecked, 0 checked
+Module 00 unit+integration: 16 passed in 1.13s
+Module 01 unit+integration: 53 passed in 1.20s
+Module 02 unit+integration: 126 passed in 1.65s
+Module 03 + affected platform integration: 19 passed in 2.06s
+Cumulative backend smoke: 5 passed in 1.56s
+Frontend Vitest: 10 files, 35 tests passed in 4.30s
+Production build: 628 modules transformed, passed in 587ms
+Complete Playwright: 7 passed in 7.1s
 
-openspec validate module-03-run-api-frontend --strict --json
-1 passed, 0 failed
+Golden policy: d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584
+Golden plan: 07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89
+Golden metrics: a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8
 
-openspec validate --all --strict --json
-11 passed, 0 failed
-
-placeholder_scan = 0
-git_diff_check_errors = 0
-production_code_changes = 0
-test_code_changes = 0
-dependency_or_lock_changes = 0
-database_or_migration_changes = 0
+openspec validate module-03-run-api-frontend --strict: 1 passed, 0 failed
+openspec validate --all --strict (pre-archive): 11 passed, 0 failed
+openspec validate --all --strict (post-archive): 13 passed, 0 failed
+CodeGraph: 128 files / 1170 nodes / 2519 edges, no pending-sync banner
+Boundary exceptions: 1 explicitly authorized (`web/tests/smoke/project_setup/routes.spec.ts`, D-038)
+Unexplained boundary violations: 0
 ```
 
 ```text
@@ -136,13 +142,13 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-当前无技术前置阻塞。Module 00–02 与 Module 01 场景扩充的累计 smoke 均已通过。唯一门禁是用户尚未明确批准 `module-03-run-api-frontend` 的73项 tasks 与 `/opsx:apply`。
+当前无技术、测试或归档阻塞。Module 04不得在本上下文开始。
 
 ## 下一步
 
-1. 用户审阅 `module-03-run-api-frontend` 的 proposal/spec/design/tasks 与本轮边界裁决；
-2. 只有收到“批准 tasks，开始实施”等明确指令后，才运行 `/opsx:apply module-03-run-api-frontend`；
-3. 实施前创建/切换 Module 03 隔离分支或 worktree，记录起点与既有脏项，先跑完整 Module 00–02 基线；不得提前进入 Module 04。
+1. 创建最终Module 03归档里程碑提交并保持当前分支供用户处置；
+2. Module 04必须在新上下文读取最新全局文档、其模块章程和仅声明的公共契约后单独开始；
+3. 本上下文到此结束，不创建Module 04 change、不修改Module 04文件。
 
 ---
 

@@ -89,11 +89,11 @@
 
 ## 9. Boundary, Verification, Reconciliation, and Handoff
 
-- [ ] 9.1 Run CodeGraph affected/impact checks for Module 03 public exports and route descriptors, sync the index, and inspect any staleness banner before final structural conclusions.
-- [ ] 9.2 Scan production files to require no model/SSE/checkpoint/coordination/evaluation implementation, no duplicate scenario/engine formulas or hashing, no direct prior-module table/internal imports, and no business-number literals in UI rendering.
-- [ ] 9.3 Diff from the recorded start commit and require implementation/tests to stay within the six owned directories; allow only the four exact dependency manifests/locks and approved contract/global/OpenSpec metadata, with every other path reverted or justified in the charter before proceeding.
-- [ ] 9.4 Verify app.db has only Module 03's `runs`/`run_events` business tables, active-slot and event-seq constraints hold, and no migration or non-discardable production data was created.
-- [ ] 9.5 Run `openspec validate module-03-run-api-frontend --strict` and `openspec validate --all --strict`; then reconcile every proposal/spec/design requirement against code, tests, and task checkboxes without hiding unresolved work.
-- [ ] 9.6 Run the full final backend/frontend/build/Playwright/cumulative smoke commands again after documentation reconciliation and record exact counts, durations, golden values, and any skips in `方案/docs/progress.md`.
-- [ ] 9.7 Update the Module 03 charter with final files/behavior/tests/status, update progress and durable decisions, and update architecture/tech-stack/contract only if project-wide truth changed; do not begin Module 04.
-- [ ] 9.8 Present verification and boundary evidence to the user; only after user acceptance sync the three delta specs and archive `module-03-run-api-frontend`, record the archived ID, and create the final module milestone commit.
+- [x] 9.1 Run CodeGraph affected/impact checks for Module 03 public exports and route descriptors, sync the index, and inspect any staleness banner before final structural conclusions.
+- [x] 9.2 Scan production files to require no model/SSE/checkpoint/coordination/evaluation implementation, no duplicate scenario/engine formulas or hashing, no direct prior-module table/internal imports, and no business-number literals in UI rendering.
+- [x] 9.3 Diff from the recorded start commit and require implementation/tests to stay within the six owned directories; allow only the four exact dependency manifests/locks and approved contract/global/OpenSpec metadata, with every other path reverted or justified in the charter before proceeding.
+- [x] 9.4 Verify app.db has only Module 03's `runs`/`run_events` business tables, active-slot and event-seq constraints hold, and no migration or non-discardable production data was created.
+- [x] 9.5 Run `openspec validate module-03-run-api-frontend --strict` and `openspec validate --all --strict`; then reconcile every proposal/spec/design requirement against code, tests, and task checkboxes without hiding unresolved work.
+- [x] 9.6 Run the full final backend/frontend/build/Playwright/cumulative smoke commands again after documentation reconciliation and record exact counts, durations, golden values, and any skips in `方案/docs/progress.md`.
+- [x] 9.7 Update the Module 03 charter with final files/behavior/tests/status, update progress and durable decisions, and update architecture/tech-stack/contract only if project-wide truth changed; do not begin Module 04.
+- [x] 9.8 Present verification and boundary evidence to the user; only after user acceptance sync the three delta specs and archive `module-03-run-api-frontend`, record the archived ID, and create the final module milestone commit.
