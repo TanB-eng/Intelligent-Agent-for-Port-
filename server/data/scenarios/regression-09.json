@@ -1,13 +1,13 @@
 {
   "scenario_id": "regression-09",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架09",
-  "description": "结构回归骨架09，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "医疗冷链争泊",
+  "description": "医疗与冷链船共享单泊位，默认计划可行但冷链船需等待。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 135,
   "default_closed_berth_ids": [],
-  "default_available_crane_count": 1,
+  "default_available_crane_count": 2,
   "scenario_start_at": "2026-07-15T00:00:00Z",
   "planning_horizon_minutes": 4320,
   "berths": [
@@ -47,6 +47,19 @@
         "end_minute": 375
       },
       "desired_crane_count": 1
+    },
+    {
+      "vessel_id": "vessel-r09b",
+      "name": "北陆冷链轮",
+      "eta_minute": 135,
+      "workload_teu": 11,
+      "max_crane_count": 2,
+      "original_berth_id": "berth-r09",
+      "original_start_minute": 135,
+      "original_end_minute": 195,
+      "original_crane_count": 2,
+      "desired_recovery_window": {"start_minute": 135, "end_minute": 375},
+      "desired_crane_count": 2
     }
   ],
   "cargo_batches": [
@@ -56,6 +69,14 @@
       "teu": 10,
       "criticality": "normal",
       "connection_deadline_minute": null,
+      "original_sequence": 0
+    },
+    {
+      "cargo_batch_id": "cargo-r09b",
+      "vessel_id": "vessel-r09b",
+      "teu": 11,
+      "criticality": "cold_chain",
+      "connection_deadline_minute": 600,
       "original_sequence": 0
     }
   ],

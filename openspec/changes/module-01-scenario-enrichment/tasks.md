@@ -21,9 +21,9 @@
 
 ## 4. Author ten conflict scenarios
 
-- [ ] 4.1 Replace `regression-01.json` through `regression-05.json` with distinct feasible multi-vessel cases where FCFS creates at least one resource wait later than `max(ETA, reopen)`.
-- [ ] 4.2 Replace `regression-06.json` through `regression-10.json` with further conflict cases varying berth compatibility, resource capacity/calendar boundaries, workload, ETA, cargo mix, and closure duration while preserving a valid plan and observable wait.
-- [ ] 4.3 Validate all ten cases through the unchanged D-036 harness using a group-specific v1.0 manifest payload, confirm no intent is inferred from `desired_recovery_window`/`desired_crane_count`, and commit the conflict data group.
+- [x] 4.1 Replace `regression-01.json` through `regression-05.json` with distinct feasible multi-vessel cases where FCFS creates at least one resource wait later than `max(ETA, reopen)`.
+- [x] 4.2 Replace `regression-06.json` through `regression-10.json` with further conflict cases varying berth compatibility, resource capacity/calendar boundaries, workload, ETA, cargo mix, and closure duration while preserving a valid plan and observable wait.
+- [x] 4.3 Validate all ten cases through the unchanged D-036 harness using a group-specific v1.0 manifest payload, confirm no intent is inferred from `desired_recovery_window`/`desired_crane_count`, and commit the conflict data group.
 
 ## 5. Author eight scarcity scenarios
 

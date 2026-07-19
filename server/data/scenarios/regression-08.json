@@ -1,13 +1,13 @@
 {
   "scenario_id": "regression-08",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架08",
-  "description": "结构回归骨架08，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "两小时封港争泊",
+  "description": "两小时封港重开后两艘货船同窗抵达，单泊位形成可行排队。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 120,
   "default_closed_berth_ids": [],
-  "default_available_crane_count": 4,
+  "default_available_crane_count": 2,
   "scenario_start_at": "2026-07-15T00:00:00Z",
   "planning_horizon_minutes": 4320,
   "berths": [
@@ -47,12 +47,33 @@
         "end_minute": 360
       },
       "desired_crane_count": 1
+    },
+    {
+      "vessel_id": "vessel-r08b",
+      "name": "长河接续轮",
+      "eta_minute": 120,
+      "workload_teu": 10,
+      "max_crane_count": 2,
+      "original_berth_id": "berth-r08",
+      "original_start_minute": 120,
+      "original_end_minute": 180,
+      "original_crane_count": 2,
+      "desired_recovery_window": {"start_minute": 120, "end_minute": 360},
+      "desired_crane_count": 1
     }
   ],
   "cargo_batches": [
     {
       "cargo_batch_id": "cargo-r08",
       "vessel_id": "vessel-r08",
+      "teu": 10,
+      "criticality": "normal",
+      "connection_deadline_minute": null,
+      "original_sequence": 0
+    },
+    {
+      "cargo_batch_id": "cargo-r08b",
+      "vessel_id": "vessel-r08b",
       "teu": 10,
       "criticality": "normal",
       "connection_deadline_minute": null,

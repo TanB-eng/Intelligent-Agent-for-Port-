@@ -1,8 +1,8 @@
 {
   "scenario_id": "regression-10",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架10",
-  "description": "结构回归骨架10，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "综合货运争泊",
+  "description": "两艘综合货运船在长封港后进入同一兼容泊位队列，形成稳定等待。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 150,
@@ -47,6 +47,19 @@
         "end_minute": 390
       },
       "desired_crane_count": 1
+    },
+    {
+      "vessel_id": "vessel-r10b",
+      "name": "综合接续轮",
+      "eta_minute": 150,
+      "workload_teu": 12,
+      "max_crane_count": 2,
+      "original_berth_id": "berth-r10",
+      "original_start_minute": 150,
+      "original_end_minute": 210,
+      "original_crane_count": 2,
+      "desired_recovery_window": {"start_minute": 150, "end_minute": 390},
+      "desired_crane_count": 1
     }
   ],
   "cargo_batches": [
@@ -54,6 +67,14 @@
       "cargo_batch_id": "cargo-r10",
       "vessel_id": "vessel-r10",
       "teu": 10,
+      "criticality": "normal",
+      "connection_deadline_minute": null,
+      "original_sequence": 0
+    },
+    {
+      "cargo_batch_id": "cargo-r10b",
+      "vessel_id": "vessel-r10b",
+      "teu": 12,
       "criticality": "normal",
       "connection_deadline_minute": null,
       "original_sequence": 0
