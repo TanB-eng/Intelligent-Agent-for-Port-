@@ -19,4 +19,4 @@
 ## 4. Separate Archive Approval Gate
 
 - [x] 4.1 Report implementation/test/boundary evidence and stop until the user explicitly approves spec sync and archive.
-- [ ] 4.2 After archive approval, strictly validate the change, sync the modified `deterministic-scheduling` capability spec, archive `module-02-harness-test-fix`, and commit only the resulting OpenSpec metadata.
+- [x] 4.2 After archive approval, strictly validate the change, sync the modified `deterministic-scheduling` capability spec, archive `module-02-harness-test-fix`, and commit only the resulting OpenSpec metadata.
