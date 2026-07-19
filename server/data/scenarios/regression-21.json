@@ -1,19 +1,19 @@
 {
   "scenario_id": "regression-21",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架21",
-  "description": "结构回归骨架21，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "医疗恢复延误",
+  "description": "医疗保障船在重开后可行作业，但长封港使结束时刻显著晚于原计划。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 315,
   "default_closed_berth_ids": [],
-  "default_available_crane_count": 1,
+  "default_available_crane_count": 2,
   "scenario_start_at": "2026-07-15T00:00:00Z",
   "planning_horizon_minutes": 4320,
   "berths": [
     {
       "berth_id": "berth-r21",
-      "name": "回归泊位21",
+      "name": "医疗恢复泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,7 +34,7 @@
   "vessels": [
     {
       "vessel_id": "vessel-r21",
-      "name": "回归船舶21",
+      "name": "医疗恢复轮",
       "eta_minute": 300,
       "workload_teu": 10,
       "max_crane_count": 4,

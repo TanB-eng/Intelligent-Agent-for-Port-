@@ -1,8 +1,8 @@
 {
   "scenario_id": "regression-19",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架19",
-  "description": "结构回归骨架19，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "长封港冷链积压",
+  "description": "冷链船在长封港后虽可立即作业，但相对原计划形成显著确定性延误。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 285,
@@ -13,7 +13,7 @@
   "berths": [
     {
       "berth_id": "berth-r19",
-      "name": "回归泊位19",
+      "name": "冷链恢复泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,7 +34,7 @@
   "vessels": [
     {
       "vessel_id": "vessel-r19",
-      "name": "回归船舶19",
+      "name": "长封港冷链轮",
       "eta_minute": 270,
       "workload_teu": 10,
       "max_crane_count": 4,

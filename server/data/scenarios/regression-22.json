@@ -1,8 +1,8 @@
 {
   "scenario_id": "regression-22",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架22",
-  "description": "结构回归骨架22，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "区域班轮积压",
+  "description": "区域班轮在长封港后获得可用资源，计划可行但累计延误超过阈值。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 330,
@@ -13,7 +13,7 @@
   "berths": [
     {
       "berth_id": "berth-r22",
-      "name": "回归泊位22",
+      "name": "区域班轮泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,9 +34,9 @@
   "vessels": [
     {
       "vessel_id": "vessel-r22",
-      "name": "回归船舶22",
+      "name": "区域恢复轮",
       "eta_minute": 315,
-      "workload_teu": 10,
+      "workload_teu": 12,
       "max_crane_count": 4,
       "original_berth_id": "berth-r22",
       "original_start_minute": 0,
@@ -53,7 +53,7 @@
     {
       "cargo_batch_id": "cargo-r22",
       "vessel_id": "vessel-r22",
-      "teu": 10,
+      "teu": 12,
       "criticality": "emergency",
       "connection_deadline_minute": 690,
       "original_sequence": 0

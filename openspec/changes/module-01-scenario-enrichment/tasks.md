@@ -27,10 +27,10 @@
 
 ## 5. Author eight scarcity scenarios
 
-- [ ] 5.1 Replace `regression-19.json` through `regression-22.json` with distinct feasible constrained-resource cases whose deterministic total vessel delay is positive and stable.
-- [ ] 5.2 Replace `regression-23.json` through `regression-26.json` with further scarcity cases varying original-plan ends, resource timing, workload, ETA, berth compatibility, and cargo mix while remaining feasible.
-- [ ] 5.3 Choose and record a positive literal `minimum_total_vessel_delay_minutes` for every scarcity case; thresholds may be below or equal to observed deterministic delay but MUST NOT be generated or rewritten dynamically by tests.
-- [ ] 5.4 Validate all eight cases and thresholds through the unchanged D-036 harness using a group-specific v1.0 manifest payload, then commit the scarcity data group.
+- [x] 5.1 Replace `regression-19.json` through `regression-22.json` with distinct feasible constrained-resource cases whose deterministic total vessel delay is positive and stable.
+- [x] 5.2 Replace `regression-23.json` through `regression-26.json` with further scarcity cases varying original-plan ends, resource timing, workload, ETA, berth compatibility, and cargo mix while remaining feasible.
+- [x] 5.3 Choose and record a positive literal `minimum_total_vessel_delay_minutes` for every scarcity case; thresholds may be below or equal to observed deterministic delay but MUST NOT be generated or rewritten dynamically by tests.
+- [x] 5.4 Validate all eight cases and thresholds through the unchanged D-036 harness using a group-specific v1.0 manifest payload, then commit the scarcity data group.
 
 ## 6. Author four infeasible scenarios
 
