@@ -19,6 +19,8 @@ class ScenarioService:
     def __init__(self, scenario_directory: Path) -> None:
         self._definitions: dict[str, ScenarioDefinition] = {}
         for path in sorted(scenario_directory.glob("*.json")):
+            if path.name == "regression-manifest.json":
+                continue
             try:
                 payload = json.loads(path.read_text(encoding="utf-8"))
                 definition = ScenarioDefinition.model_validate(payload)

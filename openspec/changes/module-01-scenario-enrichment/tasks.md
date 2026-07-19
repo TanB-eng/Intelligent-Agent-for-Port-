@@ -9,9 +9,9 @@
 
 ## 2. Make the loader sidecar-aware
 
-- [ ] 2.1 Update `ScenarioService` discovery to skip exactly `regression-manifest.json` while preserving sorted loading, duplicate detection, error semantics, and all other `*.json` validation.
-- [ ] 2.2 Add edge coverage proving an invalid ordinary scenario JSON still raises `VALIDATION_ERROR`; do not introduce a general ignore pattern or runtime manifest model.
-- [ ] 2.3 Run focused Module 01 service/catalog tests and commit the loader task group within Module 01 owned paths.
+- [x] 2.1 Update `ScenarioService` discovery to skip exactly `regression-manifest.json` while preserving sorted loading, duplicate detection, error semantics, and all other `*.json` validation.
+- [x] 2.2 Add edge coverage proving an invalid ordinary scenario JSON still raises `VALIDATION_ERROR`; do not introduce a general ignore pattern or runtime manifest model.
+- [x] 2.3 Run focused Module 01 service/catalog tests and commit the loader task group within Module 01 owned paths.
 
 ## 3. Author eight no-conflict scenarios
 

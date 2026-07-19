@@ -2,7 +2,13 @@ import json
 import shutil
 from pathlib import Path
 
-from app.modules.scenario_data import ScenarioOverrides, ScenarioService
+import pytest
+
+from app.modules.scenario_data import (
+    ScenarioDataError,
+    ScenarioOverrides,
+    ScenarioService,
+)
 
 
 SCENARIO_DIRECTORY = (
@@ -33,6 +39,19 @@ def test_named_manifest_sidecar_is_not_loaded_as_a_scenario(tmp_path: Path) -> N
     assert [item.scenario_id for item in service.list_scenarios()] == [
         "basic-default"
     ]
+
+
+def test_manifest_exclusion_does_not_hide_invalid_scenario_json(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "regression-manifest.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "scenario-invalid.json").write_text("{}", encoding="utf-8")
+
+    with pytest.raises(ScenarioDataError) as captured:
+        ScenarioService(tmp_path)
+
+    assert captured.value.code == "VALIDATION_ERROR"
+    assert captured.value.details["source"] == "scenario-invalid.json"
 
 
 def test_repository_catalog_list_get_and_freeze_are_consistent() -> None:
