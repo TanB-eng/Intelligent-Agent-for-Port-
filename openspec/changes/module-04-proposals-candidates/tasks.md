@@ -44,7 +44,7 @@
 
 ## 6. Engine Evaluation and Formal Candidate Sets
 
-- [ ] 6.1 Add failing integration tests that pass enumerated policies through the real Module 02 build/simulate/validate/replay APIs and assert no local scheduling, metric, feasibility, or hash reimplementation.
+- [x] 6.1 Add failing integration tests that pass enumerated policies through the real Module 02 build/simulate/validate/replay APIs and assert no local scheduling, metric, feasibility, or hash reimplementation.
 - [x] 6.2 Implement unique-policy evaluation and persist both feasible/infeasible audit results with stable candidate IDs and engine provenance.
 - [x] 6.3 Add failing tests that prohibit infeasible, null-plan, dominated, or replay-mismatched evaluations from becoming `ResolutionOption`.
 - [x] 6.4 Implement replay-verified `ResolutionOption` formation with non-null plan, `feasible=true`, three matching hashes, and candidate-set-local stable option IDs.
@@ -74,12 +74,12 @@
 
 ## 9. Integration, Ablation, and Regression Net
 
-- [ ] 9.1 Add a service-level integration fixture using the real competition snapshot, real Module 02 engine, temporary shared app.db gateway, RunEventWriter, and deterministic three-role fake models.
-- [ ] 9.2 Assert the main path persists three role proposals/reference set/conflicts/evaluations/current set, produces at least one conflict and two distinct formal options, and keeps all three replay hashes valid.
-- [ ] 9.3 Add and document the three registered ablations: remove cargo_owner proposal actions, change port berth preference, and remove carrier start window; assert an explainable policy/plan/metric/preference difference for each.
-- [ ] 9.4 Run all 30 registered regression scenarios and generate `tests/artifacts/candidate-pareto-sizes.json` with stable sorted scenario IDs and pre-truncation Pareto sizes.
-- [ ] 9.5 Add a cheap cumulative backend smoke under `tests/smoke/proposals_candidates/` covering the complete proposal→conflict→candidate service path.
-- [ ] 9.6 Run all Module 00–04 backend smoke tests and treat any earlier-module failure as a Module 04 blocker until disproven.
+- [x] 9.1 Add a service-level integration fixture using the real competition snapshot, real Module 02 engine, temporary shared app.db gateway, RunEventWriter, and deterministic three-role fake models.
+- [x] 9.2 Assert the main path persists three role proposals/reference set/conflicts/evaluations/current set, produces at least one conflict and two distinct formal options, and keeps all three replay hashes valid.
+- [x] 9.3 Add and document the three registered ablations: remove cargo_owner proposal actions, change port berth preference, and remove carrier start window; assert an explainable policy/plan/metric/preference difference for each.
+- [x] 9.4 Run all 30 registered regression scenarios and generate `tests/artifacts/candidate-pareto-sizes.json` with stable sorted scenario IDs and pre-truncation Pareto sizes.
+- [x] 9.5 Add a cheap cumulative backend smoke under `tests/smoke/proposals_candidates/` covering the complete proposal→conflict→candidate service path.
+- [x] 9.6 Run all Module 00–04 backend smoke tests and treat any earlier-module failure as a Module 04 blocker until disproven.
 
 ## 10. Final Verification and Documentation Reconciliation
 
