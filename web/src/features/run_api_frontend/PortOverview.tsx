@@ -21,5 +21,6 @@ export function PortOverview({ client = runApi, initialRunId }: { client?: RunAp
     {detail.status === 'completed' && !detail.feasible && <div className="failure-panel"><h2>当前场景无可行 FCFS 计划</h2>{detail.result?.infeasible_reasons.map((reason) => <p key={`${reason.code}-${reason.entity_id}`}>{reason.code} · {reason.entity_id}</p>)}</div>}
     {plan && <section className="panel"><div className="panel-title"><div><p className="section-kicker">RECOVERY TIMELINE</p><h2>FCFS 恢复甘特图</h2></div><code>{plan.plan_hash.slice(0, 12)}…</code></div><RunGantt snapshot={detail.snapshot} plan={plan} /></section>}
     {metrics && <MetricCards metrics={metrics} />}
+    {plan && detail.result && <section className="provenance-panel" aria-label="运行结果溯源"><span>SNAPSHOT<code>{detail.snapshot.snapshot_hash}</code></span><span>POLICY<code>{plan.policy_hash}</code></span><span>PLAN<code>{plan.plan_hash}</code></span><span>METRICS<code>{detail.result.metrics_hash}</code></span></section>}
   </section>
 }

@@ -78,12 +78,12 @@
 
 ## 8. Integration, E2E, and Cumulative Regression Net
 
-- [ ] 8.1 Add `tests/smoke/run_api_frontend/conftest.py` and `test_run_smoke.py` covering real HTTP competition-main create→poll→completed→detail, exact golden hashes/metrics, persisted events, and service recreation against the same temporary database.
-- [ ] 8.2 Add a cheap backend smoke for an infeasible FCFS scenario proving `completed + feasible=false`, null plan/metrics/hash, stable reasons, and no executable result fabrication.
-- [ ] 8.3 Add `web/tests/smoke/run_api_frontend/fcfs-run.spec.ts` for select competition-main→confirm overrides→start once→poll terminal→open overview→refresh→same persisted Gantt/metrics.
-- [ ] 8.4 Extend the Module 03 Playwright file with active-run 409 and infeasible-no-Gantt journeys while reusing API-created test data; do not modify Module 00's existing route smoke file.
-- [ ] 8.5 Run all Module 03 backend unit/integration tests with `uv run --project server pytest tests/unit/run_api_frontend tests/integration/run_api_frontend -q` and require zero failure/skip for Module 03 acceptance scenarios.
-- [ ] 8.6 Run the full prior backend suite with `uv run --project server pytest tests/unit tests/integration -q` and the complete cumulative smoke suite with `uv run --project server pytest tests/smoke -q`; a previous-module failure blocks completion.
+- [x] 8.1 Add `tests/smoke/run_api_frontend/conftest.py` and `test_run_smoke.py` covering real HTTP competition-main create→poll→completed→detail, exact golden hashes/metrics, persisted events, and service recreation against the same temporary database.
+- [x] 8.2 Add a cheap backend smoke for an infeasible FCFS scenario proving `completed + feasible=false`, null plan/metrics/hash, stable reasons, and no executable result fabrication.
+- [x] 8.3 Add `web/tests/smoke/run_api_frontend/fcfs-run.spec.ts` for select competition-main→confirm overrides→start once→poll terminal→open overview→refresh→same persisted Gantt/metrics.
+- [x] 8.4 Extend the Module 03 Playwright file with active-run 409 and infeasible-no-Gantt journeys while reusing API-created test data; do not modify Module 00's existing route smoke file.
+- [x] 8.5 Run all Module 03 backend unit/integration tests with `uv run --project server pytest tests/unit/run_api_frontend tests/integration/run_api_frontend -q` and require zero failure/skip for Module 03 acceptance scenarios.
+- [x] 8.6 Run the prior backend modules in separate module-scoped pytest processes (the combined collection is invalid because repeated top-level test names collide), then run `uv run --project server pytest tests/smoke -q`; a previous-module failure blocks completion.
 - [ ] 8.7 Run `npm --prefix web test`, `npm --prefix web run build`, and the complete `npm --prefix web run test:e2e`; require existing four mount smokes and all Module 03 E2E paths to pass.
 - [ ] 8.8 Commit the approved integration/E2E/smoke group with the change ID in the commit message.
 
