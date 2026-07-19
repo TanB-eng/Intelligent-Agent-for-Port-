@@ -115,6 +115,7 @@ describe('ScenarioConsole', () => {
     render(<ScenarioConsole client={client} />)
     await screen.findByRole('heading', { level: 2, name: '比赛主场景' })
     const start = screen.getByRole('button', { name: '确认并启动 FCFS' })
+    await waitFor(() => expect(start).toBeEnabled())
 
     fireEvent.click(start)
     fireEvent.click(start)

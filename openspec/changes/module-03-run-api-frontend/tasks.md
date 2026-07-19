@@ -66,15 +66,15 @@
 
 ## 7. Polling, Overview, Gantt, and Metrics
 
-- [ ] 7.1 Add failing `useRunPolling.test.tsx` cases for sequential non-overlapping polls, queued/running continuation, completed/failed/paused stop, AbortController cleanup, run-ID changes, and transient GET retry state without server-status mutation.
-- [ ] 7.2 Implement `web/src/features/run_api_frontend/useRunPolling.ts` with one timer/request at a time and URL-query restoration; rerun polling tests.
-- [ ] 7.3 Add failing pure-transform tests for berth lanes, assignment bars, cargo completion markers, relative integer minutes, deterministic ECharts data ordering, and empty plan handling.
-- [ ] 7.4 Implement `web/src/features/run_api_frontend/RunGantt.tsx` and its pure chart-data builder using ECharts layout constants only; rerun transform/component tests.
-- [ ] 7.5 Add failing `MetricCards.test.tsx` cases for returned integer metrics, positive-denominator percentages, zero-denominator N/A, synthetic-loss labeling, and absence of coordination claims.
-- [ ] 7.6 Implement `web/src/features/run_api_frontend/MetricCards.tsx` and rerun metric tests.
-- [ ] 7.7 Add failing `PortOverview.test.tsx` cases for `?run_id=` refresh recovery, queued/running state, feasible “约束校验通过”, infeasible reasons without Gantt/fake metrics, safe failed trace display, missing/unknown run, and transient transport errors.
-- [ ] 7.8 Implement `web/src/features/run_api_frontend/PortOverview.tsx`, snapshot/resource summaries, cargo state, and the `/overview` descriptor; rerun all feature tests.
-- [ ] 7.9 Run `npm --prefix web test` and `npm --prefix web run build`, inspect the bundle/type output for errors, and commit the approved overview group with the change ID in the commit message.
+- [x] 7.1 Add failing `useRunPolling.test.tsx` cases for sequential non-overlapping polls, queued/running continuation, completed/failed/paused stop, AbortController cleanup, run-ID changes, and transient GET retry state without server-status mutation.
+- [x] 7.2 Implement `web/src/features/run_api_frontend/useRunPolling.ts` with one timer/request at a time and URL-query restoration; rerun polling tests.
+- [x] 7.3 Add failing pure-transform tests for berth lanes, assignment bars, cargo completion markers, relative integer minutes, deterministic ECharts data ordering, and empty plan handling.
+- [x] 7.4 Implement `web/src/features/run_api_frontend/RunGantt.tsx` and its pure chart-data builder using ECharts layout constants only; rerun transform/component tests.
+- [x] 7.5 Add failing `MetricCards.test.tsx` cases for returned integer metrics, positive-denominator percentages, zero-denominator N/A, synthetic-loss labeling, and absence of coordination claims.
+- [x] 7.6 Implement `web/src/features/run_api_frontend/MetricCards.tsx` and rerun metric tests.
+- [x] 7.7 Add failing `PortOverview.test.tsx` cases for `?run_id=` refresh recovery, queued/running state, feasible “约束校验通过”, infeasible reasons without Gantt/fake metrics, safe failed trace display, missing/unknown run, and transient transport errors.
+- [x] 7.8 Implement `web/src/features/run_api_frontend/PortOverview.tsx`, snapshot/resource summaries, cargo state, and the `/overview` descriptor; rerun all feature tests.
+- [x] 7.9 Run `npm --prefix web test` and `npm --prefix web run build`, inspect the bundle/type output for errors, and commit the approved overview group with the change ID in the commit message.
 
 ## 8. Integration, E2E, and Cumulative Regression Net
 
