@@ -19,15 +19,15 @@
 
 ## 3. SQLite Schema, Active Slot, and Serialized Writer
 
-- [ ] 3.1 Add temporary-database fixtures in `tests/unit/run_api_frontend/conftest.py` and failing `test_persistence.py` cases for WAL, busy timeout, foreign keys, exactly two owned tables, run/event keys, immutable snapshot/result JSON columns, and the named unique active-slot constraint.
-- [ ] 3.2 Implement private SQLAlchemy tables, async engine/session factories, pragma setup, and rebuildable schema initialization in `server/app/modules/run_api_frontend/persistence.py`; rerun persistence tests to green.
-- [ ] 3.3 Add failing `test_writer.py` cases proving one async command queue commits before acknowledgement, rolls back atomically on failure, exposes only prior committed state to independent reads, and shuts down/drains without leaked tasks.
-- [ ] 3.4 Implement the minimal command/future writer loop in `server/app/modules/run_api_frontend/writer.py`; keep all schema/run/event/result mutations on that loop and rerun writer tests.
-- [ ] 3.5 Add failing event tests for unknown runs, summary length, seq values 1/2/3 per run, independent seq per different run, rollback without seq consumption, and committed-event return values.
-- [ ] 3.6 Implement `RunEventWriter.append(run_id, stage, event_type, summary, payload)` through the writer transaction and make all event tests pass.
-- [ ] 3.7 Add failing concurrent-create persistence tests proving queued/running/paused use `active_slot=1`, terminal states use null, one of two racing inserts wins, and only the named active-slot violation maps to the active-run conflict.
-- [ ] 3.8 Implement atomic active-slot acquisition/release helpers and stable transition guards; rerun persistence/writer concurrency tests repeatedly to prove the race is closed.
-- [ ] 3.9 Commit the approved persistence/writer group with the change ID in the commit message.
+- [x] 3.1 Add temporary-database fixtures in `tests/unit/run_api_frontend/conftest.py` and failing `test_persistence.py` cases for WAL, busy timeout, foreign keys, exactly two owned tables, run/event keys, immutable snapshot/result JSON columns, and the named unique active-slot constraint.
+- [x] 3.2 Implement private SQLAlchemy tables, async engine/session factories, pragma setup, and rebuildable schema initialization in `server/app/modules/run_api_frontend/persistence.py`; rerun persistence tests to green.
+- [x] 3.3 Add failing persistence tests proving one async command queue commits before acknowledgement, rolls back atomically on failure, exposes only committed state to independent reads, and shuts down/drains without leaked tasks.
+- [x] 3.4 Implement the minimal command/future writer loop in `server/app/modules/run_api_frontend/writer.py`; keep all schema/run/event/result mutations on that loop and rerun writer tests.
+- [x] 3.5 Add failing event tests for unknown runs, summary length, seq values 1/2/3 per run, independent seq per different run, rollback without seq consumption, and committed-event return values.
+- [x] 3.6 Implement `RunEventWriter.append(run_id, stage, event_type, summary, payload)` through the writer transaction and make all event tests pass.
+- [x] 3.7 Add failing concurrent-create persistence tests proving active statuses reserve the slot, terminal status releases it, one of two racing inserts wins, and only the named active-slot violation maps to the active-run conflict.
+- [x] 3.8 Implement atomic active-slot acquisition/release helpers and stable transition guards; rerun persistence/writer concurrency tests repeatedly to prove the race is closed.
+- [x] 3.9 Commit the approved persistence/writer group with the change ID in the commit message.
 
 ## 4. RunService and Asynchronous FCFS Runner
 
