@@ -19,6 +19,8 @@ from .models import (
     SetCargoOrder,
     SetVesselPriority,
 )
+from .service import OpenAIProposalModel, ProposalCollectionError, ProposalService
+from .validation import ProposalValidationError, ProposalValidator
 
 
 __all__ = [
@@ -30,6 +32,8 @@ __all__ = [
     "Conflict",
     "ProposalAction",
     "ProposalCandidateWorkspace",
+    "ProposalCollectionError",
+    "ProposalService",
     "ProtectCargoBatch",
     "RatioCount",
     "ReferencePreferenceSet",
@@ -39,4 +43,7 @@ __all__ = [
     "SetBerthPreference",
     "SetCargoOrder",
     "SetVesselPriority",
+    "OpenAIProposalModel",
+    "ProposalValidationError",
+    "ProposalValidator",
 ]

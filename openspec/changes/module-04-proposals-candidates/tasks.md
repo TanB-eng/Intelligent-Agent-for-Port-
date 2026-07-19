@@ -20,18 +20,18 @@
 - [x] 3.4 Implement Module 04 declarative metadata and rows for `agent_proposals`, `conflicts`, `candidate_sets`, `candidate_evaluations`, and `reference_preference_sets` only.
 - [x] 3.5 Implement repository initialization using gateway `engine` and owned metadata only; prove it leaves existing Module 03 tables structurally unchanged.
 - [x] 3.6 Implement repository writes through gateway `submit` and read models through the shared session provider, with atomic candidate-set publication and rollback on failure.
-- [ ] 3.7 Add public package exports for Module 04 types/services while keeping row models and repositories private.
+- [x] 3.7 Add public package exports for Module 04 types/services while keeping row models and repositories private.
 
 ## 4. Structured Proposal Collection and Validation
 
-- [ ] 4.1 Add deterministic fake-model scripts for valid three-role proposals, transport timeout, invalid JSON, extra field, unknown entity, unauthorized action, invalid ordering, stale hash, repair success, and repair failure.
-- [ ] 4.2 Add failing validator tests for role ownership, target existence, ordered-list completeness/uniqueness, time/crane bounds, rationale length, source refs, extra fields, and snapshot-hash equality.
-- [ ] 4.3 Implement `ProposalValidator` as a pure snapshot-bound validator with stable normalized output and typed bounded errors.
-- [ ] 4.4 Add failing collector tests for concurrent three-role calls, stable role order, one directed repair maximum, incomplete-set rejection, and upper-layer transport failure propagation without run mutation.
-- [ ] 4.5 Implement the structured proposal model protocol, Module 00 client adapter, and `ProposalService.collect_and_validate` with concurrent calls and one directed repair.
-- [ ] 4.6 Add failing canonicalization tests that distinguish ordered priority fields from unordered ID/source sets and exclude rationale/model timing from `preference_set_hash`.
-- [ ] 4.7 Implement canonical proposal normalization and `ReferencePreferenceSet` hashing through Module 01 `canonical_json_sha256`.
-- [ ] 4.8 Persist accepted proposals/reference sets atomically and append proposal-stage events only through `RunEventWriter`, excluding secrets, full prompts, raw reasoning, and chain of thought.
+- [x] 4.1 Add deterministic fake-model scripts for valid three-role proposals, transport timeout, invalid JSON, extra field, unknown entity, unauthorized action, invalid ordering, stale hash, repair success, and repair failure.
+- [x] 4.2 Add failing validator tests for role ownership, target existence, ordered-list completeness/uniqueness, time/crane bounds, rationale length, source refs, extra fields, and snapshot-hash equality.
+- [x] 4.3 Implement `ProposalValidator` as a pure snapshot-bound validator with stable normalized output and typed bounded errors.
+- [x] 4.4 Add failing collector tests for concurrent three-role calls, stable role order, one directed repair maximum, incomplete-set rejection, and upper-layer transport failure propagation without run mutation.
+- [x] 4.5 Implement the structured proposal model protocol, Module 00 client adapter, and `ProposalService.collect_and_validate` with concurrent calls and one directed repair.
+- [x] 4.6 Add failing canonicalization tests that distinguish ordered priority fields from unordered ID/source sets and exclude rationale/model timing from `preference_set_hash`.
+- [x] 4.7 Implement canonical proposal normalization and `ReferencePreferenceSet` hashing through Module 01 `canonical_json_sha256`.
+- [x] 4.8 Persist accepted proposals/reference sets atomically and append proposal-stage events only through `RunEventWriter`, excluding secrets, full prompts, raw reasoning, and chain of thought.
 
 ## 5. Deterministic Conflict Detection and Policy Enumeration
 
