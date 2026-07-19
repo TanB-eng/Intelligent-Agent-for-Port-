@@ -35,33 +35,33 @@
 
 ## 5. Deterministic Conflict Detection and Policy Enumeration
 
-- [ ] 5.1 Add pure conflict fixtures and failing tests for berth, crane, time-window, and preference conflict types, participant/action/resource references, bounded intervals, descriptions, stable IDs, and stable sorting.
-- [ ] 5.2 Implement `ConflictDetector` without model, database, clock, random, network, or Module 02 hard-feasibility ownership.
-- [ ] 5.3 Add failing tests for each registered vessel/berth/crane/cargo dimension source, dimension-level deduplication, and the 4×3×4×3 raw combination ceiling.
-- [ ] 5.4 Implement bounded dimension builders and fail explicitly if raw combinations exceed 144 rather than silently truncating.
-- [ ] 5.5 Add failing tests for `ResolvedPolicy` construction, action/default provenance, canonical semantic deduplication, and simulate-once behavior for duplicate policies.
-- [ ] 5.6 Implement `CandidatePolicyEnumerator` and canonical policy deduplication using only Module 01/02 public contracts.
+- [x] 5.1 Add pure conflict fixtures and failing tests for berth, crane, time-window, and preference conflict types, participant/action/resource references, bounded intervals, descriptions, stable IDs, and stable sorting.
+- [x] 5.2 Implement `ConflictDetector` without model, database, clock, random, network, or Module 02 hard-feasibility ownership.
+- [x] 5.3 Add failing tests for each registered vessel/berth/crane/cargo dimension source, dimension-level deduplication, and the 4×3×4×3 raw combination ceiling.
+- [x] 5.4 Implement bounded dimension builders and fail explicitly if raw combinations exceed 144 rather than silently truncating.
+- [x] 5.5 Add failing tests for `ResolvedPolicy` construction, action/default provenance, canonical semantic deduplication, and simulate-once behavior for duplicate policies.
+- [x] 5.6 Implement `CandidatePolicyEnumerator` and canonical policy deduplication using only Module 01/02 public contracts.
 
 ## 6. Engine Evaluation and Formal Candidate Sets
 
 - [ ] 6.1 Add failing integration tests that pass enumerated policies through the real Module 02 build/simulate/validate/replay APIs and assert no local scheduling, metric, feasibility, or hash reimplementation.
-- [ ] 6.2 Implement unique-policy evaluation and persist both feasible/infeasible audit results with stable candidate IDs and engine provenance.
-- [ ] 6.3 Add failing tests that prohibit infeasible, null-plan, dominated, or replay-mismatched evaluations from becoming `ResolutionOption`.
-- [ ] 6.4 Implement replay-verified `ResolutionOption` formation with non-null plan, `feasible=true`, three matching hashes, and candidate-set-local stable option IDs.
-- [ ] 6.5 Add failing transaction tests for conflicts/evaluations/set publication, current-set visibility, rollback, and idempotent retry behavior.
-- [ ] 6.6 Implement `CandidateService.generate`, `get_current_set`, and read-only proposal/candidate workspace services over the Module 04 repository.
-- [ ] 6.7 Add and implement explicit empty feasible-set behavior with `options=[]`, no fabricated plan, and no dependency on Module 05/06 response or concession types.
-- [ ] 6.8 Emit candidate-stage audit events through `RunEventWriter` using only published payload types.
+- [x] 6.2 Implement unique-policy evaluation and persist both feasible/infeasible audit results with stable candidate IDs and engine provenance.
+- [x] 6.3 Add failing tests that prohibit infeasible, null-plan, dominated, or replay-mismatched evaluations from becoming `ResolutionOption`.
+- [x] 6.4 Implement replay-verified `ResolutionOption` formation with non-null plan, `feasible=true`, three matching hashes, and candidate-set-local stable option IDs.
+- [x] 6.5 Add failing transaction tests for conflicts/evaluations/set publication, current-set visibility, rollback, and idempotent retry behavior.
+- [x] 6.6 Implement `CandidateService.generate`, `get_current_set`, and read-only proposal/candidate workspace services over the Module 04 repository.
+- [x] 6.7 Add and implement explicit empty feasible-set behavior with `options=[]`, no fabricated plan, and no dependency on Module 05/06 response or concession types.
+- [x] 6.8 Emit candidate-stage audit events through `RunEventWriter` using only published payload types.
 
 ## 7. Pareto, Preference Scoring, and Protected Truncation
 
-- [ ] 7.1 Add failing strict-preference tests for all seven action types using D-003/D-004, integer `RatioCount`, null/N/A roles, and exact cross-multiplication comparison.
-- [ ] 7.2 Implement `PreferenceScorer` without floating point and without counting relaxed or conceded values as original preference satisfaction.
-- [ ] 7.3 Add failing Pareto tests over exactly the five registered minimized efficiency metrics, including dominance, equality, and trade-off cases.
-- [ ] 7.4 Implement Pareto marking/filtering independently from role preference scoring.
-- [ ] 7.5 Add failing six-slot tests for port/carrier/cargo best, max-min balance, minimum loss, efficiency rank sum, multi-slot deduplication, fallback filling, policy-hash ties, and final option-id ordering.
-- [ ] 7.6 Implement the protected six-slot truncator with `max_candidates=6` from the registered engine version and no silent runtime override.
-- [ ] 7.7 Add the competition-main balanced-candidate golden fixture and assert it survives truncation while all formal option hashes replay.
+- [x] 7.1 Add failing strict-preference tests for all seven action types using D-003/D-004, integer `RatioCount`, null/N/A roles, and exact cross-multiplication comparison.
+- [x] 7.2 Implement `PreferenceScorer` without floating point and without counting relaxed or conceded values as original preference satisfaction.
+- [x] 7.3 Add failing Pareto tests over exactly the five registered minimized efficiency metrics, including dominance, equality, and trade-off cases.
+- [x] 7.4 Implement Pareto marking/filtering independently from role preference scoring.
+- [x] 7.5 Add failing six-slot tests for port/carrier/cargo best, max-min balance, minimum loss, efficiency rank sum, multi-slot deduplication, fallback filling, policy-hash ties, and final option-id ordering.
+- [x] 7.6 Implement the protected six-slot truncator with `max_candidates=6` from the registered engine version and no silent runtime override.
+- [x] 7.7 Add the competition-main balanced-candidate golden fixture and assert it survives truncation while all formal option hashes replay.
 
 ## 8. Presentational Candidate Components
 

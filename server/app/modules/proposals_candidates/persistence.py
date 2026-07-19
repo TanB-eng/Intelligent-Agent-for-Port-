@@ -142,6 +142,17 @@ class ProposalCandidateRepository:
         )
 
         async def command(session) -> None:
+            existing = await session.get(
+                CandidateSetRow, candidate_set.candidate_set_id
+            )
+            if existing is not None:
+                if (
+                    existing.run_id != run_id
+                    or existing.round_index != candidate_set.round_index
+                    or existing.payload_json != candidate_set.model_dump(mode="json")
+                ):
+                    raise ValueError("candidate_set_id already has different content")
+                return
             session.add_all(
                 ConflictRow(
                     conflict_id=conflict.conflict_id,

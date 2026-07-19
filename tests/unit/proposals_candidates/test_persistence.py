@@ -1,7 +1,9 @@
 import asyncio
 from pathlib import Path
 
+import pytest
 from sqlalchemy import inspect
+from sqlalchemy.exc import IntegrityError
 
 from app.modules.deterministic_engine import build_fcfs_policy, build_schedule, simulate
 from app.modules.proposals_candidates import (
@@ -117,6 +119,31 @@ def test_owned_schema_and_contract_round_trips(tmp_path: Path) -> None:
         assert await repository.get_candidate_set("run-1", 1) == candidate_set
         assert await repository.list_conflicts("run-1") == (conflict,)
         assert await repository.list_evaluations("set-1") == (evaluation,)
+
+        await repository.publish_candidate_set(
+            run_id="run-1",
+            conflicts=(conflict,),
+            evaluations=(evaluation,),
+            candidate_set=candidate_set,
+        )
+        assert await repository.get_candidate_set("run-1", 1) == candidate_set
+
+        failed_set = CandidateSet(
+            candidate_set_id="set-failed",
+            round_index=1,
+            options=(),
+            supersedes_candidate_set_id=None,
+            created_from_action_ids=(),
+            created_from_concession_ids=(),
+        )
+        with pytest.raises(IntegrityError):
+            await repository.publish_candidate_set(
+                run_id="run-2",
+                conflicts=(conflict,),
+                evaluations=(),
+                candidate_set=failed_set,
+            )
+        assert await repository.get_candidate_set("run-2", 1) is None
 
         await writer.stop()
         await database.dispose()

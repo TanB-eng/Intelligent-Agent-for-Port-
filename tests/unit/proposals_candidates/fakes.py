@@ -37,6 +37,25 @@ def proposal_payload(role: str, snapshot, *, invalid: str | None = None) -> dict
                 "rationale": "请求三台岸桥缩短作业",
                 "parameters": {"vessel_id": "vessel-c1", "crane_count": 3},
             },
+            {
+                "action_id": "action-port-berth-c2",
+                "action_type": "set_berth_preference",
+                "target_entity_ids": ["vessel-c2", "berth-c1", "berth-c2"],
+                "source_refs": ["snapshot.berths"],
+                "rationale": "冷链班轮也优先一号泊位",
+                "parameters": {
+                    "vessel_id": "vessel-c2",
+                    "ordered_berth_ids": ["berth-c1", "berth-c2"],
+                },
+            },
+            {
+                "action_id": "action-port-cranes-c2",
+                "action_type": "request_crane_count",
+                "target_entity_ids": ["vessel-c2"],
+                "source_refs": ["snapshot.crane_capacity_calendar"],
+                "rationale": "冷链班轮请求两台岸桥",
+                "parameters": {"vessel_id": "vessel-c2", "crane_count": 2},
+            },
         ],
         "carrier": [
             {
@@ -152,3 +171,29 @@ class RecordingReferenceRepository:
 
     async def save_reference_set(self, value):
         self.values.append(value)
+
+
+class RecordingCandidateRepository:
+    def __init__(self) -> None:
+        self.published = []
+
+    async def publish_candidate_set(self, **values):
+        self.published.append(values)
+
+    async def get_candidate_set(self, run_id, round_index):
+        for value in reversed(self.published):
+            if value["run_id"] == run_id and value["candidate_set"].round_index == round_index:
+                return value["candidate_set"]
+        return None
+
+    async def list_proposals(self, run_id):
+        if not self.published:
+            return ()
+        reference = self.published[-1].get("reference")
+        return () if reference is None else tuple(reference.proposals_by_role.values())
+
+    async def list_conflicts(self, run_id):
+        return () if not self.published else self.published[-1]["conflicts"]
+
+    async def list_evaluations(self, candidate_set_id):
+        return () if not self.published else self.published[-1]["evaluations"]
