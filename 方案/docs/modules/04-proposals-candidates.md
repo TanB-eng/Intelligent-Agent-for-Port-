@@ -145,6 +145,8 @@ Module 05 只依赖这些公开方法和第 6 节类型，不读取本模块表�
 - 回归：30 个回归场景记录截断前 Pareto 集大小到受控 artifact；黄金测试保证主场景平衡候选在截断后存活。
 - 累计 smoke：新增 `tests/smoke/proposals_candidates/` 的高价值服务路径，并运行 Module 00–04 全部后端 smoke、全量前端 Vitest、生产 build 和既有完整 Playwright；本模块不新增未挂载页面的 Playwright 用例。
 
+最终验证（2026-07-19）：Module 00/01/02/03/04 unit+integration 分别为 16/53/126/14/29 passed，累计 backend smoke 6 passed；前端 12 files / 40 tests passed，production build 628 modules，完整 Playwright 7 passed。Module 02 golden oracle 5 passed，policy/plan/metrics 哈希保持 `d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584`、`07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89`、`a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8`。
+
 ## 15. 验收标准
 
 - 三个角色只产生各自允许的动作；非法输出最多修复一次，仍非法时不产生候选。
@@ -170,12 +172,14 @@ OpenSpec change 固定为 `module-04-proposals-candidates`。OpenSpec tasks 为�
 
 模块大小门：本 change 只包含一个候选形成子流程、7 类动作、5 张表、6 个后端职责单元和 3 个前端展示单元；不含运行编排、共识、让步或实时传输。若实施中需要新增 HTTP endpoint、修改 Module 03 状态机、接管 `/negotiation`，或候选形成无法在一个 change 内完成验证，必须停止并重新切分，而不是扩大本 change。
 
+实际规模为 Module 04 后端 11 个文件/1783 新增行、前端 8 个文件/265 新增行、unit/integration/smoke 测试 1112/255/31 新增行；仍保持一个服务级候选子流程和三个纯展示组件，未触发拆分门。
+
 ## 17. 当前状态
 
-规划中。Module 03 已验证并归档；OpenSpec change 为 `module-04-proposals-candidates`。在 proposal/spec/design/tasks 生成并严格校验后等待用户明确批准，批准前不得运行 `/opsx:apply`、写生产代码、建表或勾选实施任务。
+已实施并通过最终验证，OpenSpec change 为 `module-04-proposals-candidates`。主路径、三项消融、30 场景 Pareto artifact、累计 smoke、完整前端门禁和边界 diff 均已核验；唯一跨所有权生产改动为 D-039 授权的 `server/app/modules/run_api_frontend/service.py` 窄网关适配，`router.py` 未修改，未解释边界违规为 0。等待 delta specs 同步、归档并记录最终里程碑提交。
 
 ## 18. 开放问题/后续事项
 
 - 真实 DeepSeek 录制回放只做后续受控契约冒烟，不是本模块关闭条件。
 - `multi_agent` 运行激活、完整单轮图和 `/negotiation` 挂载归 Module 05；SSE/恢复归 Module 08；正式重复评测归 Module 09。
-- 方案 A 已获用户确认；实施仍需在 OpenSpec tasks 总体批准后才能修改 Module 03 的窄口径网关适配文件。
+- 方案 A 已按 D-039 落地；后续模块只能消费窄网关和公开服务，不得把共享 session 解释为 `runs`/`run_events` 访问授权。

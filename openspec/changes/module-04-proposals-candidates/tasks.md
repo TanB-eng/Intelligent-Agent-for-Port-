@@ -83,10 +83,10 @@
 
 ## 10. Final Verification and Documentation Reconciliation
 
-- [ ] 10.1 Run Module 04 unit/integration/contract tests plus all affected Module 00–03 tests and record exact pass counts/timings.
-- [ ] 10.2 Run full frontend Vitest, production build, and complete existing Playwright; do not add an unmounted Module 04 Playwright route test.
-- [ ] 10.3 Re-run the Module 02 golden policy/plan/metrics tests and verify the three registered hashes remain unchanged.
-- [ ] 10.4 Run `openspec validate module-04-proposals-candidates --strict` and `openspec validate --all --strict`, then use `/opsx:verify module-04-proposals-candidates` without hiding unresolved tasks.
-- [ ] 10.5 Run `git diff --name-only` from the recorded start commit and reconcile every path against charter §9, including explicit justification for the minimal D-039 Module 03 adapter and zero unexplained violations.
-- [ ] 10.6 Update the Module 04 charter with final behavior/tests/status, `progress.md` with evidence/next module, and `decisions.md` only if durable truth changed beyond D-039.
+- [x] 10.1 Run Module 04 unit/integration/contract tests plus all affected Module 00–03 tests and record exact pass counts/timings.
+- [x] 10.2 Run full frontend Vitest, production build, and complete existing Playwright; do not add an unmounted Module 04 Playwright route test.
+- [x] 10.3 Re-run the Module 02 golden policy/plan/metrics tests and verify the three registered hashes remain unchanged.
+- [x] 10.4 Run `openspec validate module-04-proposals-candidates --strict` and `openspec validate --all --strict`, then use `/opsx:verify module-04-proposals-candidates` without hiding unresolved tasks.
+- [x] 10.5 Run `git diff --name-only` from the recorded start commit and reconcile every path against charter §9, including explicit justification for the minimal D-039 Module 03 adapter and zero unexplained violations.
+- [x] 10.6 Update the Module 04 charter with final behavior/tests/status, `progress.md` with evidence/next module, and `decisions.md` only if durable truth changed beyond D-039.
 - [ ] 10.7 Sync the five delta specs, archive only after all gates pass, record the archived change ID, and create the final verifiable module milestone commit.
