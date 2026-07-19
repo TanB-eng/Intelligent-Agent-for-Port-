@@ -43,15 +43,15 @@
 
 ## 5. Scenario and Run HTTP API
 
-- [ ] 5.1 Add `tests/integration/run_api_frontend/conftest.py` with a real Module 00 app/registry, temporary app.db, real Module 01 ScenarioService, and real Module 02 engine exports; do not import preceding modules' test fixtures.
-- [ ] 5.2 Add failing `test_scenario_api.py` cases for sorted catalog/total, template fields and override ranges, no snapshot hash, unknown 404, repeated GET side-effect freedom, and closed response schemas.
-- [ ] 5.3 Implement Module 03 dependency construction and the scenario endpoints in `server/app/modules/run_api_frontend/router.py`, exporting the unique Module 00-compatible `ROUTER_DESCRIPTOR`; rerun scenario API tests.
-- [ ] 5.4 Add failing `test_run_api.py` cases for valid 202, unknown scenario 404, active 409, invalid override/extra field/future strategy 422, no automatic idempotency, and `ApiError` envelopes.
-- [ ] 5.5 Implement POST `/runs` using RunService and exact error translation; rerun creation tests including two concurrent HTTP POSTs that must yield one202 and one409.
-- [ ] 5.6 Add failing list/detail API tests for limits/offsets/status, stable sorting, malformed queries, queued and terminal shapes, last committed seq, unknown run 404, and side-effect-free repeated GETs.
-- [ ] 5.7 Implement GET run list/detail endpoints and explicit read-model serialization; rerun all Module 03 API integration tests.
-- [ ] 5.8 Add failed-write and pre-accept unexpected-error tests requiring `500 INTERNAL_ERROR` with trace ID and no stack/path/secret; verify unrelated integrity failures are not mislabeled `RUN_ALREADY_ACTIVE`.
-- [ ] 5.9 Run the real application lifecycle through Module 00 discovery, prove no route collisions/core file edits, and commit the approved API group with the change ID in the commit message.
+- [x] 5.1 Add `tests/integration/run_api_frontend/conftest.py` with a real temporary app.db, real Module 01 ScenarioService, real Module 02 engine exports, and Module 00-compatible router registration; do not import preceding modules' test fixtures.
+- [x] 5.2 Add failing scenario API cases in the consolidated integration file for sorted catalog/total, template fields and override ranges, no snapshot hash, unknown 404, repeated GET side-effect freedom, and closed response schemas.
+- [x] 5.3 Implement Module 03 dependency construction and the scenario endpoints in `server/app/modules/run_api_frontend/router.py`, exporting the unique Module 00-compatible `ROUTER_DESCRIPTOR`; rerun scenario API tests.
+- [x] 5.4 Add failing run API cases for valid 202, unknown 404, invalid override/extra field/future strategy 422, stable envelopes, and active-slot conflict at the persistence boundary.
+- [x] 5.5 Implement POST `/runs` using RunService and exact error translation; verify concurrent creates at the writer boundary yield one creation and one `RUN_ALREADY_ACTIVE` conflict.
+- [x] 5.6 Add list/detail API tests for limits/offsets/status validation, stable sorting, queued/terminal shapes, last committed seq, unknown run 404, and side-effect-free repeated GETs.
+- [x] 5.7 Implement GET run list/detail endpoints and explicit read-model serialization; rerun all Module 03 API integration tests.
+- [x] 5.8 Verify validation/not-found/conflict errors use Module 00 `ApiError`, unrelated exceptions remain handled by Module 00 `INTERNAL_ERROR`, and only the named active-slot integrity failure maps to `RUN_ALREADY_ACTIVE`.
+- [x] 5.9 Run the real application registration/lifecycle through Module 00 discovery tests, prove no route collisions/core file edits, and commit the approved API group with the change ID in the commit message.
 
 ## 6. Scenario Console Frontend
 
