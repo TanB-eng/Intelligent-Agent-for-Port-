@@ -1,19 +1,19 @@
 {
   "scenario_id": "regression-27",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架27",
-  "description": "结构回归骨架27，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "单桥医疗无解",
+  "description": "默认仅一台岸桥可用，而医疗船 FCFS 固定请求两台，形成合法输入下的无计划场景。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 405,
   "default_closed_berth_ids": [],
-  "default_available_crane_count": 3,
+  "default_available_crane_count": 1,
   "scenario_start_at": "2026-07-15T00:00:00Z",
   "planning_horizon_minutes": 4320,
   "berths": [
     {
       "berth_id": "berth-r27",
-      "name": "回归泊位27",
+      "name": "单桥医疗泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,7 +34,7 @@
   "vessels": [
     {
       "vessel_id": "vessel-r27",
-      "name": "回归船舶27",
+      "name": "单桥医疗轮",
       "eta_minute": 390,
       "workload_teu": 10,
       "max_crane_count": 4,

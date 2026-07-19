@@ -1,8 +1,8 @@
 {
   "scenario_id": "regression-29",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架29",
-  "description": "结构回归骨架29，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "单桥普货无解",
+  "description": "普通货轮源数据完整，但默认一桥容量无法满足 FCFS 的两桥固定请求。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 435,
@@ -13,7 +13,7 @@
   "berths": [
     {
       "berth_id": "berth-r29",
-      "name": "回归泊位29",
+      "name": "单桥普货泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,7 +34,7 @@
   "vessels": [
     {
       "vessel_id": "vessel-r29",
-      "name": "回归船舶29",
+      "name": "单桥普货轮",
       "eta_minute": 420,
       "workload_teu": 10,
       "max_crane_count": 4,
@@ -54,8 +54,8 @@
       "cargo_batch_id": "cargo-r29",
       "vessel_id": "vessel-r29",
       "teu": 10,
-      "criticality": "emergency",
-      "connection_deadline_minute": 795,
+      "criticality": "normal",
+      "connection_deadline_minute": null,
       "original_sequence": 0
     }
   ],

@@ -34,9 +34,9 @@
 
 ## 6. Author four infeasible scenarios
 
-- [ ] 6.1 Replace `regression-27.json` through `regression-30.json` with distinct source-valid cases whose default frozen snapshots make the FCFS policy return `Infeasible` with no plan.
-- [ ] 6.2 Use only existing hard resource/compatibility semantics to create infeasibility; do not add intent fields, malformed source data, impossible override metadata, or Module 02 behavior changes.
-- [ ] 6.3 Validate all four cases through the unchanged D-036 harness using a group-specific v1.0 manifest payload, then commit the infeasible data group.
+- [x] 6.1 Replace `regression-27.json` through `regression-30.json` with distinct source-valid cases whose default frozen snapshots make the FCFS policy return `Infeasible` with no plan.
+- [x] 6.2 Use only existing hard resource/compatibility semantics to create infeasibility; do not add intent fields, malformed source data, impossible override metadata, or Module 02 behavior changes.
+- [x] 6.3 Validate all four cases through the unchanged D-036 harness using a group-specific v1.0 manifest payload, then commit the infeasible data group.
 
 ## 7. Publish the official v1.0 sidecar and close corpus validation
 
