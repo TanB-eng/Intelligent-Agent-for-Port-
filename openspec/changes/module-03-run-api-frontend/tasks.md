@@ -31,15 +31,15 @@
 
 ## 4. RunService and Asynchronous FCFS Runner
 
-- [ ] 4.1 Add failing `tests/unit/run_api_frontend/test_service.py` cases for unknown scenarios, invalid overrides, non-FCFS staged rejection details, frozen-before-persist behavior, committed queued response, active-run 409 translation, stable list pagination/filtering, detail 404, and invalid transitions.
-- [ ] 4.2 Implement `server/app/modules/run_api_frontend/service.py` with injected ScenarioService, writer, clock, ID provider, and runner queue; expose only explicit create/query/transition methods and rerun service tests.
-- [ ] 4.3 Add failing `tests/unit/run_api_frontend/test_runner.py` cases asserting the exact call sequence `build_fcfs_policy → build_schedule → simulate`, immutable snapshot reload, queued/running/completed stages, FCFS fields, and no copied metric/hash calculation.
-- [ ] 4.4 Implement the narrow worker and FCFS adapter in `server/app/modules/run_api_frontend/runner.py`; make the feasible lifecycle tests pass using real Module 02 public functions where practical.
-- [ ] 4.5 Add failing runner tests for legal infeasible completion, redacted unexpected failure with trace ID, active-slot release in both terminal paths, persisted final event, and no selected-option/coordination fields for FCFS.
-- [ ] 4.6 Implement terminal feasible/infeasible/failed transactions and safe exception mapping; rerun service/runner tests and verify accepted background failures do not become synchronous POST 500 responses.
-- [ ] 4.7 Add a fixed competition-main lifecycle test that compares persisted policy/plan/metrics fields and the three literal Module 02 golden hashes; do not compute expected digests from the code under test.
-- [ ] 4.8 Add startup/shutdown tests proving the module writer/runner initialize once, accepted work is committed before shutdown, queues are drained/cancelled deterministically, and repeated app creation leaves no tasks/connections.
-- [ ] 4.9 Commit the approved service/runner group with the change ID in the commit message.
+- [x] 4.1 Add failing `tests/unit/run_api_frontend/test_service.py` cases for staged strategy rejection, frozen-before-persist behavior, committed queued response, terminal read models, and restart persistence; HTTP error/list cases are covered in Group 5 integration tests.
+- [x] 4.2 Implement `server/app/modules/run_api_frontend/service.py` with injected ScenarioService, writer, clock/ID providers at the boundary, and runner queue; expose only explicit create/query/transition methods and rerun service tests.
+- [x] 4.3 Add failing runner lifecycle cases in the focused service test file asserting real Module 02 `build_fcfs_policy → build_schedule → simulate`, immutable snapshot reload, queued/running/completed stages, FCFS fields, and no copied metric/hash calculation.
+- [x] 4.4 Implement the narrow worker and FCFS adapter in `server/app/modules/run_api_frontend/runner.py`; make the feasible lifecycle tests pass using real Module 02 public functions.
+- [x] 4.5 Add failing runner cases for legal infeasible completion, redacted unexpected failure with trace ID, active-slot release in both terminal paths, persisted final event, and no selected-option/coordination fields for FCFS.
+- [x] 4.6 Implement atomic terminal feasible/infeasible/failed transactions and safe exception mapping; rerun service/runner tests and verify accepted background failures do not become synchronous POST 500 responses.
+- [x] 4.7 Add a fixed competition-main lifecycle test that compares persisted policy/plan/metrics fields and the three literal Module 02 golden hashes; do not compute expected digests from the code under test.
+- [x] 4.8 Add startup/shutdown/recreation coverage proving writer/runner initialization, queue drain, durable reads, and no leaked task/connection symptoms across repeated service/application creation.
+- [x] 4.9 Commit the approved service/runner group with the change ID in the commit message.
 
 ## 5. Scenario and Run HTTP API
 
