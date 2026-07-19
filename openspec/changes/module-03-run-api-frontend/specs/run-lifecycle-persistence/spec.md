@@ -1,0 +1,95 @@
+## ADDED Requirements
+
+### Requirement: Database-enforced single active run
+The system SHALL represent queued, running, or paused runs with `active_slot=1`, terminal runs with `active_slot=null`, and SHALL enforce uniqueness of non-null active slots in SQLite within the same transaction as each status change.
+
+#### Scenario: Concurrent creates yield one active run
+- **WHEN** two valid FCFS creates race while no run is active
+- **THEN** exactly one returns `202` and the other returns `409 RUN_ALREADY_ACTIVE`, with only one non-terminal run stored
+
+#### Scenario: Existing paused run blocks creation
+- **WHEN** a paused run owns the active slot
+- **THEN** a new create returns `409 RUN_ALREADY_ACTIVE`
+
+#### Scenario: Terminal transition releases the slot
+- **WHEN** an active run commits completed or failed
+- **THEN** its active slot becomes null atomically and a later valid run may be created
+
+### Requirement: Asynchronous persisted FCFS lifecycle
+After a run is accepted, the system SHALL execute it outside the POST response through a module-owned worker, using only Module 01 snapshot/service contracts and Module 02 `build_fcfs_policy`, `build_schedule`, and `simulate` public functions.
+
+#### Scenario: Feasible run completes
+- **WHEN** the worker processes a feasible frozen scenario
+- **THEN** the run transitions queued/freeze_snapshot to running/calculate_baseline to completed/finalize_run with `selection_mode=fcfs`, `feasible=true`, and the exact persisted Module 02 result
+
+#### Scenario: Legal FCFS policy is infeasible
+- **WHEN** Module 02 returns an `Infeasible` outcome
+- **THEN** the run becomes `completed` with `feasible=false`, a result whose plan/metrics/hash are null, and no fabricated Gantt plan
+
+#### Scenario: Background execution fails
+- **WHEN** the accepted worker encounters an unexpected engine or persistence exception
+- **THEN** it commits `failed/finalize_run`, releases the active slot, and stores a redacted `INTERNAL_ERROR` with a trace ID
+
+#### Scenario: Golden competition run is preserved
+- **WHEN** the default `competition-main@1.0.0` snapshot is executed through the lifecycle
+- **THEN** persisted policy/plan/metrics fields and hashes match the fixed Module 02 golden oracle
+
+### Requirement: Single serialized database writer
+All schema, run, event, status, and result mutations SHALL pass through one module-owned asynchronous write queue and acknowledge callers only after transaction commit; reads SHALL use independent sessions and observe only committed state.
+
+#### Scenario: Accepted response follows durable queue commit
+- **WHEN** POST returns `202`
+- **THEN** a subsequent independent read can find the queued run and its frozen snapshot even if execution has not started
+
+#### Scenario: Failed write is not acknowledged
+- **WHEN** a queued write transaction fails
+- **THEN** its caller receives an error and no partial run/event/status mutation is visible
+
+#### Scenario: Read does not join writer state
+- **WHEN** a read occurs while a write is uncommitted
+- **THEN** the read returns the previous committed representation rather than a partial object
+
+### Requirement: Owned minimal persistence schema
+Module 03 SHALL uniquely own only `runs` and `run_events` for this slice; final results SHALL be stored in `runs.result_json`, snapshots SHALL be immutable JSON copies, and no scenarios or third result table SHALL be introduced.
+
+#### Scenario: Database schema is initialized
+- **WHEN** Module 03 starts against an empty development database
+- **THEN** it creates the two owned tables, their keys/indexes/constraints, and no Module 01 scenario table
+
+#### Scenario: Frozen snapshot remains unchanged
+- **WHEN** source scenario files or later requests change after a run is queued
+- **THEN** the run detail continues to return the originally persisted snapshot and hash
+
+#### Scenario: Service is recreated
+- **WHEN** the service and application are recreated against the same database after a run has completed
+- **THEN** run summaries, detail, result, failure, and last event sequence remain queryable
+
+### Requirement: Append-only committed run events
+`RunEventWriter.append` SHALL be the only cross-module event write interface, SHALL assign seq from 1 strictly increasing per run, SHALL commit before returning, and SHALL reject unknown runs or summaries over 200 characters.
+
+#### Scenario: Events receive per-run sequence numbers
+- **WHEN** several events are appended to one run
+- **THEN** committed seq values are exactly 1,2,3 in append order
+
+#### Scenario: Different runs have independent sequences
+- **WHEN** events are appended to two terminal runs
+- **THEN** each run's first event has seq 1
+
+#### Scenario: Invalid event is rejected atomically
+- **WHEN** an event references an unknown run or has an overlong summary
+- **THEN** append fails and no seq is consumed or row inserted
+
+#### Scenario: Event is ready for future SSE
+- **WHEN** append returns a `RunEvent`
+- **THEN** that exact event is already readable from storage for Module 08 to publish later
+
+### Requirement: Narrow public run services
+Later modules SHALL update run state/results only through explicit `RunService` methods and write events only through `RunEventWriter`; ORM entities, sessions, queues, and arbitrary field patches SHALL remain private.
+
+#### Scenario: Consumer imports the public boundary
+- **WHEN** a later module integrates with Module 03
+- **THEN** it can use deliberate package exports without importing persistence internals
+
+#### Scenario: Invalid transition is attempted
+- **WHEN** a consumer requests a state transition not allowed from the current status
+- **THEN** `RunService` rejects it without changing the run or active slot

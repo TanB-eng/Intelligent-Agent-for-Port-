@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 02 Planning
-Version: 1.5
+Status: Module 03 Planning
+Version: 1.6
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -116,3 +116,6 @@ FCFS 使用 `policy_schema_version="1.0"`、`(eta_minute,vessel_id)` 船序、�
 
 **D-036 Module 02 回归 harness 固定 sidecar v1.0 语义（2026-07-15 实施对账）**
 Module 01 后续拥有的 manifest 使用 `manifest_version="1.0"`、四键 `intent_counts` 和唯一 `scenario_id` 条目；意图闭集为 conflict/no-conflict/scarcity/infeasible，scarcity 另带正整数总延误阈值。Module 02 测试 harness 按场景 ID 排序并以 FCFS 验证：conflict 是可行但存在晚于 `max(ETA,重开)` 的资源等待，no-conflict 是可行且无此等待，scarcity 是可行且总延误达到阈值，infeasible 是无计划结果。该 sidecar 只进入测试，不进入快照、生产引擎或任何哈希。
+
+**D-037 Module 03 采用异步 FCFS 纵向切片与受控依赖清单例外（2026-07-19 规划）**
+Module 03 的 `POST /api/v1/runs` 在冻结并持久化快照后返回 `202 queued`，由模块内单写入队列驱动后台 FCFS，状态依次进入 running 和 completed/failed；`queued|running|paused` 共用数据库唯一 `active_slot=1`，终态置 null，从存储层保证单活动运行。Module 03 只执行 `strategy=fcfs`，`single_agent|multi_agent` 在其后续所有者接入前返回 `422 VALIDATION_ERROR`，不得提前实现模型或协调流程。根依赖清单/锁文件所有权仍归 Module 00；本模块经 OpenSpec 人工批准后仅可加入 tech-stack 已选定但尚未落锁的 SQLAlchemy、aiosqlite、ECharts 并机械更新四个精确清单/锁文件，不得修改平台入口、构建策略或无关依赖。

@@ -327,4 +327,6 @@ server/data/scenarios/ 版本化场景与数据来源说明
 
 模块默认拥有 `server/app/modules/<module>/`、`web/src/features/<module>/`、`tests/unit/<module>/`、`tests/integration/<module>/`、`tests/smoke/<module>/`。Module 00 另拥有根配置、应用入口、锁文件、四个固定前端挂载点和稳定模块注册器；后续模块通过自己目录内的 router/route descriptor 注册，不直接修改其他模块文件。后端按模块导入路径字典序加载，前端按 `moduleId`、`routeId`、文件路径字典序加载；重复 ID、重复 method/path 或重复前端挂载点必须启动/构建失败，详细字段规则以平台公共契约为准。
 
+根依赖清单与锁文件仍由 Module 00 唯一拥有。后续模块只有在其章程和已获人工批准的 OpenSpec tasks 同时列明“技术栈已批准的依赖、精确清单/锁文件和最小变更范围”时，才可把这些文件作为受控共享文件更新；允许的改动仅限增加/移除该模块直接需要的已批准依赖并机械重生成锁文件，不转移文件所有权，也不得借机修改应用入口、构建策略或无关依赖。Module 03 的受控范围仅为 `server/pyproject.toml`、`server/uv.lock` 中的 SQLAlchemy/aiosqlite，以及 `web/package.json`、`web/package-lock.json` 中的 ECharts。
+
 引擎（纯函数、可确定性测试）与智能体层（模型调用）物理分离；任何模型输出进入引擎前必须经 Pydantic 闭集校验。公共组合规则需要变化时，先做契约影响分析；不能在当前模块中越界修改前序模块内部文件。

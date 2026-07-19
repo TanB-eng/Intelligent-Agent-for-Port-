@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: 模块01场景扩充与模块02完成，下一步模块03
-Version: 2.0
+Status: Module 03 Planning Complete — Awaiting Apply Approval
+Version: 2.1
 ```
 
 ## 当前阶段
 
-模块00、模块01基础/规划范围修复、模块02确定性引擎和模块01场景扩充均已实施、验证并归档。30个正式回归场景及 v1.0 sidecar manifest 已按10 conflict / 8 no-conflict / 8 scarcity / 4 infeasible 通过 Module 02 原 harness；Module 03 的场景数据前置阻塞已解除。既有无关删除与未跟踪项继续排除。
+模块00、模块01基础/规划范围修复、模块02确定性引擎和模块01场景扩充均已实施、验证并归档。30个正式回归场景及 v1.0 sidecar manifest 已按10 conflict / 8 no-conflict / 8 scarcity / 4 infeasible 通过 Module 02 原 harness；Module 03 的前置阻塞已解除，其章程、契约1.1和 OpenSpec 规划产物已完成并通过严格校验。当前停在人工实施批准门，未运行 apply、未修改生产代码/测试/依赖/数据库。既有无关删除与未跟踪项继续排除。
 
 ## 已完成
 
@@ -38,8 +38,32 @@ Version: 2.0
 - 2026-07-15：用户批准 Module 02 tasks 与 apply。实施起点固定为 `4a76f4b`；排除工作树既有两项 superpowers 文档删除、`.codegraph/daemon.pid` 与 `UI效果图/`。实施前基线：Module 00/01 unit+integration 66 passed、backend smoke 2 passed、frontend 8 passed、build 成功、Playwright 4 passed。
 - 2026-07-15：Module 02 `module-02-deterministic-engine` 完成 51/51。按组提交契约/版本 `7a26c8a`、FCFS/策略哈希 `16aede6`、调度/校验/计划哈希 `af3b1bd`、仿真/指标哈希 `df4a886`、replay/黄金 oracle `277c835`、规则夹具/回归 harness/集成 smoke `084b849`。最终验证：Module 02 unit+integration 125 passed，Module 00 unit+integration 16 passed，Module 01 unit+integration 50 passed，backend smoke 3 passed，frontend 8 passed，production build 成功，Playwright routes 4 passed；归档后稳定 OpenSpec 严格校验 9/9。最终边界审计、生产依赖扫描与 canonicalizer 复用结果随归档提交记录；生产包禁止 I/O/网络/数据库/模型/时钟/随机依赖为 0，D-030 两字段读取为 0。版本为 `engine-1` / `metrics-1` / policy schema `1.0`；黄金 policy/plan/metrics 哈希分别为 `d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584`、`07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89`、`a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8`。三份 capability specs 已同步并归档；Module 03 仍由 `module-01-scenario-enrichment`（30 场景、10/8/8/4 manifest）阻塞。
 - 2026-07-19：`module-01-scenario-enrichment` 完成33/33任务。30个骨架扩充为真实合成回归场景，新增 Module 01 所有的 `regression-manifest.json`，并由未修改的 D-036 harness 逐场景验证10/8/8/4意图；官方条件节点在完整 `-v` 套件中由 skipped 转为 executed+passed。最终验证：Module 01 unit+integration 53 passed、Module 02 unit+integration 126 passed、backend smoke 3 passed、frontend 8 passed、production build 成功、Playwright 4 passed；`regression-scenario-corpus` 已同步为稳定 spec 并归档。
+- 2026-07-19：恢复 Module 03 上下文：Git 位于 `module/01-scenario-enrichment` 的 `ee2970e`，保留既有两项 superpowers 文档删除和 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 未跟踪项；CodeGraph 91 files/789 nodes/1758 edges，OpenSpec 1.3.1 起始无 active change。
+- 2026-07-19：Module 03 章程边界门通过：唯一目标为 FCFS HTTP/SQLite/React 纵向切片；只拥有 runs/run_events、五个 API、两个前端挂载点和六个实现/测试目录；直接依赖仅00/01/02；SSE/恢复、模型策略、候选/共识、事件解析和评测均明确排除。契约第5节递增至1.1，补齐 ScenarioTemplateView、阶段性 FCFS 策略门和 active slot 不变量；D-037 固化真实异步 queued 语义与四个受控依赖清单文件。
+- 2026-07-19：创建 OpenSpec change `module-03-run-api-frontend`，生成 proposal、`scenario-run-api`/`run-lifecycle-persistence`/`fcfs-run-frontend` 三份 capability specs、design 和73项未开始 tasks；change strict validation 1/1、全库 strict validation 11/11 通过，4/4 artifacts complete。未运行 `/opsx:apply`，未写生产代码或测试。
 
 ## 验证结果
+
+Module 03 规划门验证：
+
+```text
+openspec status --change module-03-run-api-frontend --json
+proposal/specs/design/tasks = 4/4 done
+tasks = 73 unchecked, 0 checked
+
+openspec validate module-03-run-api-frontend --strict --json
+1 passed, 0 failed
+
+openspec validate --all --strict --json
+11 passed, 0 failed
+
+placeholder_scan = 0
+git_diff_check_errors = 0
+production_code_changes = 0
+test_code_changes = 0
+dependency_or_lock_changes = 0
+database_or_migration_changes = 0
+```
 
 ```text
 global_docs=5
@@ -112,13 +136,13 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-当前无 Module 03 前置阻塞。Module 00–02 与 Module 01 场景扩充的累计 smoke 均已通过。
+当前无技术前置阻塞。Module 00–02 与 Module 01 场景扩充的累计 smoke 均已通过。唯一门禁是用户尚未明确批准 `module-03-run-api-frontend` 的73项 tasks 与 `/opsx:apply`。
 
 ## 下一步
 
-1. 在新对话读取五份全局文档、`modules/03-run-api-frontend.md` 及依赖契约；
-2. 恢复 Git/OpenSpec 状态并审查 Module 03 章程；
-3. 创建并审批 Module 03 的显式 OpenSpec change 后再实施纵向切片。
+1. 用户审阅 `module-03-run-api-frontend` 的 proposal/spec/design/tasks 与本轮边界裁决；
+2. 只有收到“批准 tasks，开始实施”等明确指令后，才运行 `/opsx:apply module-03-run-api-frontend`；
+3. 实施前创建/切换 Module 03 隔离分支或 worktree，记录起点与既有脏项，先跑完整 Module 00–02 基线；不得提前进入 Module 04。
 
 ---
 
