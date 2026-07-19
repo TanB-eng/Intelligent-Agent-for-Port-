@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 04 Planning — Awaiting Implementation Approval
-Version: 2.4
+Status: Module 04 Implementation — OpenSpec Apply
+Version: 2.5
 ```
 
 ## 当前阶段
 
-Module 04 `module-04-proposals-candidates` 正在规划：章程已收窄为可复用的三方提案→冲突→候选子流程、五张自有表和纯展示组件；`multi_agent` 运行激活、完整单轮图与 `/negotiation` 挂载继续归 Module 05。用户已选择方案 A，由 Module 03 发布窄口径 `AppPersistenceGateway` 共享 engine/session/单写者能力，且不开放 `runs`/`run_events` 权限（D-039）。本阶段只生成 proposal/spec/design/tasks 并等待实施批准，不运行 apply。既有无关删除与未跟踪项继续排除。
+用户已明确批准 `/opsx:apply module-04-proposals-candidates`。实施分支为 `codex/module-04-proposals-candidates`，start commit 为 `d86ceb4`；按 63 项 OpenSpec tasks 以 TDD 和任务组提交推进。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。
 
 ## 已完成
 
@@ -66,6 +66,22 @@ Placeholder/self-review scan: no TBD/TODO/template placeholders
 git diff --check: passed (line-ending notices only)
 Production/test/database files changed: 0
 ```
+
+Module 04 实施前基线：
+
+```text
+Module 00 unit+integration: 16 passed in 3.31s
+Module 01 unit+integration: 53 passed in 4.45s
+Module 02 unit+integration: 126 passed in 2.95s
+Module 03 unit+integration: 14 passed in 5.63s
+Cumulative backend smoke: 5 passed in 1.75s
+Frontend Vitest: 10 files / 35 tests passed in 5.06s
+Production build: 628 modules transformed, passed in 5.52s
+Complete Playwright: 7 passed in 9.5s
+OpenSpec strict: change 1/1, all 14/14
+```
+
+pytest 必须按模块目录分别运行；将全部 unit/integration 合并为一个 invocation 会因既有同名测试模块和裸 `factories` 导入发生 collection 冲突，此限制在实施前即存在，不作为 Module 04 回归。
 
 Module 03 最终验证：
 

@@ -1,6 +1,10 @@
 import asyncio
+from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
+from typing import TypeVar
 from uuid import uuid4
+
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.contracts import ApiErrorBody
 from app.modules.deterministic_engine import build_fcfs_policy, build_schedule, simulate
@@ -24,6 +28,29 @@ from .runner import RunWorker
 from .writer import DatabaseWriter, RunEventWriter
 
 
+T = TypeVar("T")
+
+
+class AppPersistenceGateway:
+    def __init__(self, database: Database, writer: DatabaseWriter) -> None:
+        self._database = database
+        self._writer = writer
+
+    @property
+    def engine(self) -> AsyncEngine:
+        return self._database.engine
+
+    @property
+    def sessions(self) -> async_sessionmaker[AsyncSession]:
+        return self._database.sessions
+
+    async def submit(
+        self,
+        command: Callable[[AsyncSession], Awaitable[T]],
+    ) -> T:
+        return await self._writer.submit(command)
+
+
 class RunService:
     def __init__(
         self,
@@ -34,6 +61,7 @@ class RunService:
         self.scenarios = scenarios
         self.database = database
         self.writer = writer
+        self.persistence = AppPersistenceGateway(database, writer)
         self.events = RunEventWriter(writer)
         self.worker = RunWorker(self._execute)
 

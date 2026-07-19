@@ -1,16 +1,16 @@
 ## 1. Implementation Baseline and Boundary Locks
 
-- [ ] 1.1 Record the implementation start commit, current branch, approved Module 04 owned paths, the D-039 cross-owner adapter allowance, and the pre-existing unrelated dirty paths.
-- [ ] 1.2 Run and record the Module 00–03 unit/integration suites, cumulative backend smoke, frontend Vitest/build, complete Playwright, and current OpenSpec strict validation before implementation.
-- [ ] 1.3 Add a boundary test that rejects Module 04 imports of Module 03 row models/repositories and literal direct access to `runs` or `run_events`.
-- [ ] 1.4 Add a contract test that captures the required `AppPersistenceGateway` engine/session/single-writer identity and proves existing RunService/RunEventWriter authority remains unchanged.
+- [x] 1.1 Record the implementation start commit, current branch, approved Module 04 owned paths, the D-039 cross-owner adapter allowance, and the pre-existing unrelated dirty paths.
+- [x] 1.2 Run and record the Module 00–03 unit/integration suites, cumulative backend smoke, frontend Vitest/build, complete Playwright, and current OpenSpec strict validation before implementation.
+- [x] 1.3 Add a boundary test that rejects Module 04 imports of Module 03 row models/repositories and literal direct access to `runs` or `run_events`.
+- [x] 1.4 Add a contract test that captures the required `AppPersistenceGateway` engine/session/single-writer identity and proves existing RunService/RunEventWriter authority remains unchanged.
 
 ## 2. Narrow Module 03 Persistence Gateway
 
-- [ ] 2.1 Implement the smallest `AppPersistenceGateway` adapter over the existing Module 03 `Database` and `DatabaseWriter`; prefer changing only `service.py` or `router.py` and justify a second file if required.
-- [ ] 2.2 Expose the gateway for dependency injection without exporting `RunRow`, `RunEventRow`, repositories, state transitions, or raw run-table helpers.
-- [ ] 2.3 Make the new gateway contract tests pass, including same engine, same session provider, same writer queue, rollback, and continued processing after a failed command.
-- [ ] 2.4 Run the complete Module 03 unit/integration/smoke suite and prove HTTP schemas, FCFS status transitions, event seq, active slot, and final hashes are unchanged.
+- [x] 2.1 Implement the smallest `AppPersistenceGateway` adapter over the existing Module 03 `Database` and `DatabaseWriter`; prefer changing only `service.py` or `router.py` and justify a second file if required.
+- [x] 2.2 Expose the gateway for dependency injection without exporting `RunRow`, `RunEventRow`, repositories, state transitions, or raw run-table helpers.
+- [x] 2.3 Make the new gateway contract tests pass, including same engine, same session provider, same writer queue, rollback, and continued processing after a failed command.
+- [x] 2.4 Run the complete Module 03 unit/integration/smoke suite and prove HTTP schemas, FCFS status transitions, event seq, active slot, and final hashes are unchanged.
 
 ## 3. Module 04 Contracts and Persistence
 
