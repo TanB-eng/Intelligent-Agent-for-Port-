@@ -1,8 +1,8 @@
 {
   "scenario_id": "regression-18",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架18",
-  "description": "结构回归骨架18，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "深水冷链直靠",
+  "description": "深水冷链船在长时封港重开后直接作业，截止时间留有稳定余量。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 270,
@@ -13,7 +13,7 @@
   "berths": [
     {
       "berth_id": "berth-r18",
-      "name": "回归泊位18",
+      "name": "深水冷链泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,7 +34,7 @@
   "vessels": [
     {
       "vessel_id": "vessel-r18",
-      "name": "回归船舶18",
+      "name": "深水冷链轮",
       "eta_minute": 255,
       "workload_teu": 10,
       "max_crane_count": 4,

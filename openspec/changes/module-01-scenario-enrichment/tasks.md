@@ -15,9 +15,9 @@
 
 ## 3. Author eight no-conflict scenarios
 
-- [ ] 3.1 Replace `regression-11.json` through `regression-14.json` with distinct schema-valid synthetic cases whose FCFS assignments all start at `max(ETA, reopen)` and remain feasible.
-- [ ] 3.2 Replace `regression-15.json` through `regression-18.json` with further no-conflict cases varying controlled data dimensions such as ETA spacing, compatible berths, workloads, cargo criticality, and closure duration without introducing resource wait.
-- [ ] 3.3 Validate the eight cases with `ScenarioService` plus the unchanged D-036 harness using a group-specific v1.0 manifest payload, then commit the no-conflict data group.
+- [x] 3.1 Replace `regression-11.json` through `regression-14.json` with distinct schema-valid synthetic cases whose FCFS assignments all start at `max(ETA, reopen)` and remain feasible.
+- [x] 3.2 Replace `regression-15.json` through `regression-18.json` with further no-conflict cases varying controlled data dimensions such as ETA spacing, compatible berths, workloads, cargo criticality, and closure duration without introducing resource wait.
+- [x] 3.3 Validate the eight cases with `ScenarioService` plus the unchanged D-036 harness using a group-specific v1.0 manifest payload, then commit the no-conflict data group.
 
 ## 4. Author ten conflict scenarios
 

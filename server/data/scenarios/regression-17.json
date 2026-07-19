@@ -1,19 +1,19 @@
 {
   "scenario_id": "regression-17",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架17",
-  "description": "结构回归骨架17，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "沿海普货直靠",
+  "description": "沿海普通货轮在重开时刻使用两台可用岸桥，不发生资源排队。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 255,
   "default_closed_berth_ids": [],
-  "default_available_crane_count": 1,
+  "default_available_crane_count": 2,
   "scenario_start_at": "2026-07-15T00:00:00Z",
   "planning_horizon_minutes": 4320,
   "berths": [
     {
       "berth_id": "berth-r17",
-      "name": "回归泊位17",
+      "name": "沿海综合泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,7 +34,7 @@
   "vessels": [
     {
       "vessel_id": "vessel-r17",
-      "name": "回归船舶17",
+      "name": "沿海普货轮",
       "eta_minute": 240,
       "workload_teu": 10,
       "max_crane_count": 4,
@@ -54,8 +54,8 @@
       "cargo_batch_id": "cargo-r17",
       "vessel_id": "vessel-r17",
       "teu": 10,
-      "criticality": "cold_chain",
-      "connection_deadline_minute": 615,
+      "criticality": "normal",
+      "connection_deadline_minute": null,
       "original_sequence": 0
     }
   ],

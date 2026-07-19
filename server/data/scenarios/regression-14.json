@@ -1,8 +1,8 @@
 {
   "scenario_id": "regression-14",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架14",
-  "description": "结构回归骨架14，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "晚班冷链直靠",
+  "description": "延长封港后冷链班轮在重开瞬间获得泊位与两台岸桥的无等待场景。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 210,
@@ -13,7 +13,7 @@
   "berths": [
     {
       "berth_id": "berth-r14",
-      "name": "回归泊位14",
+      "name": "冷链专用泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,9 +34,9 @@
   "vessels": [
     {
       "vessel_id": "vessel-r14",
-      "name": "回归船舶14",
+      "name": "北辰冷链轮",
       "eta_minute": 195,
-      "workload_teu": 10,
+      "workload_teu": 12,
       "max_crane_count": 4,
       "original_berth_id": "berth-r14",
       "original_start_minute": 0,
@@ -53,7 +53,7 @@
     {
       "cargo_batch_id": "cargo-r14",
       "vessel_id": "vessel-r14",
-      "teu": 10,
+      "teu": 12,
       "criticality": "cold_chain",
       "connection_deadline_minute": 570,
       "original_sequence": 0

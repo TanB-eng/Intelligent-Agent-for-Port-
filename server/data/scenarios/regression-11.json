@@ -1,8 +1,8 @@
 {
   "scenario_id": "regression-11",
-  "scenario_version": "1.0.0",
-  "name": "回归骨架11",
-  "description": "结构回归骨架11，用于稳定 schema、引用、冻结与哈希输入。",
+  "scenario_version": "1.1.0",
+  "name": "晨潮单船直靠",
+  "description": "港口重开后单艘冷链班轮立即使用空闲泊位和充足岸桥的无等待场景。",
   "preset_kind": "regression",
   "synthetic_data": true,
   "default_closure_minutes": 165,
@@ -13,7 +13,7 @@
   "berths": [
     {
       "berth_id": "berth-r11",
-      "name": "回归泊位11",
+      "name": "晨潮泊位",
       "compatible_vessel_ids": [],
       "availability": [
         {
@@ -34,7 +34,7 @@
   "vessels": [
     {
       "vessel_id": "vessel-r11",
-      "name": "回归船舶11",
+      "name": "晨潮冷链轮",
       "eta_minute": 150,
       "workload_teu": 10,
       "max_crane_count": 4,
