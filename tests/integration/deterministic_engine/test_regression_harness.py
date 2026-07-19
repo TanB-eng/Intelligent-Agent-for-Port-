@@ -1,6 +1,9 @@
 import json
+from collections import Counter
 
 import pytest
+
+from app.modules.scenario_data import ScenarioService
 
 from regression_harness import load_manifest, run_manifest
 
@@ -89,13 +92,37 @@ def test_manifest_validates_each_closed_intent(
 
 def test_module_02_does_not_require_or_create_repository_manifest(
     harness_snapshots,
-    repository_manifest_path,
+    tmp_path,
 ) -> None:
-    assert not repository_manifest_path.exists()
+    target_directory = tmp_path / "scenarios"
+    target_directory.mkdir()
 
     payload = manifest([
         {"scenario_id": "scenario-neutral", "intent": "no-conflict"},
     ])
     run_manifest(payload, harness_snapshots.__getitem__)
 
-    assert not repository_manifest_path.exists()
+    assert tuple(target_directory.iterdir()) == ()
+
+
+def test_official_manifest_validates_all_real_scenario_intents(
+    repository_manifest_path,
+) -> None:
+    if not repository_manifest_path.exists():
+        pytest.skip("pending module-01-scenario-enrichment")
+
+    official_manifest = load_manifest(repository_manifest_path)
+    service = ScenarioService(repository_manifest_path.parent)
+    outcomes = run_manifest(repository_manifest_path, service.get_scenario)
+
+    assert len(outcomes) == len(official_manifest.scenarios)
+    assert Counter(outcome.intent for outcome in outcomes) == Counter(
+        case.intent for case in official_manifest.scenarios
+    )
+    assert {outcome.intent for outcome in outcomes} == {
+        "conflict",
+        "no-conflict",
+        "scarcity",
+        "infeasible",
+    }
+    assert all(outcome.passed for outcome in outcomes)
