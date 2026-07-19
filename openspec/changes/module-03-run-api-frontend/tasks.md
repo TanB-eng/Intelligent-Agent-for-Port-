@@ -55,14 +55,14 @@
 
 ## 6. Scenario Console Frontend
 
-- [ ] 6.1 Add `web/src/features/run_api_frontend/types.ts` and failing type/fixture tests for the exact contract 1.1 API shapes; reject test fixtures that rely on undeclared business fields.
-- [ ] 6.2 Add failing `api.test.ts` cases for catalog/template/create/list/detail requests, `ApiError.code` parsing, abort signals, and the rule that POST is never automatically retried.
-- [ ] 6.3 Implement the minimal fetch client in `web/src/features/run_api_frontend/api.ts`; rerun client tests.
-- [ ] 6.4 Add failing `ScenarioConsole.test.tsx` cases for catalog loading/empty/error states, selected template loading, API-provided override constraints, explicit confirmation, fixed FCFS display, one-click-one-POST, and 404/409/422 code branches.
-- [ ] 6.5 Implement focused scenario list/detail/override form components and `ScenarioConsole.tsx` with no hard-coded scenario, capacity, closure, vessel, cargo, plan, or metric values; rerun console tests.
-- [ ] 6.6 Add failing route-descriptor tests for unique Module 03 IDs and the exact `/scenarios` `scenario-console` mount without changes to `web/src/app/`.
-- [ ] 6.7 Create `web/src/features/run_api_frontend/routes.tsx` with the scenario descriptor and a temporary module-owned overview component reference; run frontend unit tests and production build.
-- [ ] 6.8 Commit the approved scenario-console group with the change ID in the commit message.
+- [x] 6.1 Add `web/src/features/run_api_frontend/types.ts` and failing type/fixture tests for the exact contract 1.1 API shapes; reject test fixtures that rely on undeclared business fields.
+- [x] 6.2 Add failing `api.test.ts` cases for catalog/template/create/list/detail requests, `ApiError.code` parsing, abort signals, and the rule that POST is never automatically retried.
+- [x] 6.3 Implement the minimal fetch client in `web/src/features/run_api_frontend/api.ts`; rerun client tests.
+- [x] 6.4 Add failing `ScenarioConsole.test.tsx` cases for catalog loading/empty/error states, selected template loading, API-provided override constraints, explicit confirmation, fixed FCFS display, one-click-one-POST, and 404/409/422 code branches.
+- [x] 6.5 Implement focused scenario list/detail/override form components and `ScenarioConsole.tsx` with no hard-coded scenario, capacity, closure, vessel, cargo, plan, or metric values; rerun console tests.
+- [x] 6.6 Add failing route-descriptor tests for unique Module 03 IDs and the exact `/scenarios` `scenario-console` mount without changes to `web/src/app/`.
+- [x] 6.7 Create `web/src/features/run_api_frontend/routes.tsx` with the scenario descriptor and a temporary module-owned overview component reference; run frontend unit tests and production build.
+- [x] 6.8 Commit the approved scenario-console group with the change ID in the commit message.
 
 ## 7. Polling, Overview, Gantt, and Metrics
 
