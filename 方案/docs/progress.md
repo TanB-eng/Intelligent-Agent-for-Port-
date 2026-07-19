@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: 模块02规划完成、待实施前置门
-Version: 1.9
+Status: 模块01场景扩充与模块02完成，下一步模块03
+Version: 2.0
 ```
 
 ## 当前阶段
 
-模块00、模块01基础 change 均已完成并归档。规划范围修复 `module-01-horizon-fix` 已完成15/15任务、同步稳定 `scenario-snapshot` spec，并以提交 `4a76f4b` 归档。用户已明确批准 `/opsx:apply module-02-deterministic-engine`，Module 02 以 `4a76f4b` 为实施起点进入 TDD；既有无关删除与未跟踪项继续排除。
+模块00、模块01基础/规划范围修复、模块02确定性引擎和模块01场景扩充均已实施、验证并归档。30个正式回归场景及 v1.0 sidecar manifest 已按10 conflict / 8 no-conflict / 8 scarcity / 4 infeasible 通过 Module 02 原 harness；Module 03 的场景数据前置阻塞已解除。既有无关删除与未跟踪项继续排除。
 
 ## 已完成
 
@@ -37,6 +37,7 @@ Version: 1.9
 - 2026-07-15：创建 OpenSpec change `module-02-deterministic-engine`，生成 `deterministic-policy`、`deterministic-scheduling`、`efficiency-simulation` 三份 capability specs、proposal、design 和51项未开始 tasks；未运行 apply，未创建 Module 02 生产或测试代码。
 - 2026-07-15：用户批准 Module 02 tasks 与 apply。实施起点固定为 `4a76f4b`；排除工作树既有两项 superpowers 文档删除、`.codegraph/daemon.pid` 与 `UI效果图/`。实施前基线：Module 00/01 unit+integration 66 passed、backend smoke 2 passed、frontend 8 passed、build 成功、Playwright 4 passed。
 - 2026-07-15：Module 02 `module-02-deterministic-engine` 完成 51/51。按组提交契约/版本 `7a26c8a`、FCFS/策略哈希 `16aede6`、调度/校验/计划哈希 `af3b1bd`、仿真/指标哈希 `df4a886`、replay/黄金 oracle `277c835`、规则夹具/回归 harness/集成 smoke `084b849`。最终验证：Module 02 unit+integration 125 passed，Module 00 unit+integration 16 passed，Module 01 unit+integration 50 passed，backend smoke 3 passed，frontend 8 passed，production build 成功，Playwright routes 4 passed；归档后稳定 OpenSpec 严格校验 9/9。最终边界审计、生产依赖扫描与 canonicalizer 复用结果随归档提交记录；生产包禁止 I/O/网络/数据库/模型/时钟/随机依赖为 0，D-030 两字段读取为 0。版本为 `engine-1` / `metrics-1` / policy schema `1.0`；黄金 policy/plan/metrics 哈希分别为 `d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584`、`07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89`、`a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8`。三份 capability specs 已同步并归档；Module 03 仍由 `module-01-scenario-enrichment`（30 场景、10/8/8/4 manifest）阻塞。
+- 2026-07-19：`module-01-scenario-enrichment` 完成33/33任务。30个骨架扩充为真实合成回归场景，新增 Module 01 所有的 `regression-manifest.json`，并由未修改的 D-036 harness 逐场景验证10/8/8/4意图；官方条件节点在完整 `-v` 套件中由 skipped 转为 executed+passed。最终验证：Module 01 unit+integration 53 passed、Module 02 unit+integration 126 passed、backend smoke 3 passed、frontend 8 passed、production build 成功、Playwright 4 passed；`regression-scenario-corpus` 已同步为稳定 spec 并归档。
 
 ## 验证结果
 
@@ -111,15 +112,13 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-Module 02 的 horizon fix 前置门已满足。当前唯一实施阻塞是人工审批门：用户必须明确批准 `module-02-deterministic-engine` 的51项 tasks 后才能运行 apply。
-
-`module-01-scenario-enrichment` 不是 Module 02 实施阻塞，但必须在 Module 02 完成后、Module 03 开始前补齐30个真实场景和10/8/8/4意图 manifest。
+当前无 Module 03 前置阻塞。Module 00–02 与 Module 01 场景扩充的累计 smoke 均已通过。
 
 ## 下一步
 
-1. 用户审查 `module-02-deterministic-engine` proposal/specs/design/tasks，并明确决定是否批准实施；
-2. 获批后才运行 `/opsx:apply module-02-deterministic-engine`；完成并归档后，新对话执行 `module-01-scenario-enrichment`；
-3. enrichment 完成前不进入 Module 03。
+1. 在新对话读取五份全局文档、`modules/03-run-api-frontend.md` 及依赖契约；
+2. 恢复 Git/OpenSpec 状态并审查 Module 03 章程；
+3. 创建并审批 Module 03 的显式 OpenSpec change 后再实施纵向切片。
 
 ---
 

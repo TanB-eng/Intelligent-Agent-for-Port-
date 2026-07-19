@@ -56,23 +56,24 @@ Module 02、03、04、07、09 直接消费场景/快照契约。
 
 schema/引用/冻结/排序测试；资源日历完整覆盖与三个 override 编译测试；货物枚举/截止时间规则测试；主场景只断言结构性容量冲突前置条件；黄金 JSON/SHA-256；全部33个场景可加载；运行累计 `tests/smoke/`。
 
-规划范围修正后的实施验证覆盖50项 unit/integration、2项后端累计 smoke、8项前端 Vitest 和4项 Playwright smoke。正闭港黄金 `snapshot_hash` 固定为 `518f8b52ba84517c00044e4c771999d3040a7d0b6778bff6579a8be0f7325afb`；最终命令与输出由 fix change 验收记录保留。
+场景扩充后的实施验证覆盖53项 Module 01 unit/integration、126项 Module 02 unit/integration、3项后端累计 smoke、8项前端 Vitest 和4项 Playwright smoke。官方 manifest 条件节点在完整 `-v` 套件中 executed+passed。正闭港黄金 `snapshot_hash` 固定为 `518f8b52ba84517c00044e4c771999d3040a7d0b6778bff6579a8be0f7325afb`。
 
 ## 15. 验收标准
 
 - 3个预设与30个回归 JSON 通过 schema；
+- v1.0 manifest 精确声明10 conflict / 8 no-conflict / 8 scarcity / 4 infeasible，全部场景 ID 可解析，scarcity 阈值为正整数，并由 D-036 harness 逐场景通过；
 - 主场景至少两艘船的 `desired_recovery_window` 重叠，且重叠的重开后区段中 `desired_crane_count` 整数和大于该段有效容量；断言不得输出求解结论；
 - 相同业务输入的所有哈希参与字段与 `snapshot_hash` 完全一致，修改冻结对象失败；`scenario_start_at` 仅展示且明确排除在哈希输入外；
 - 不使用 Module 02 占位函数，不在本模块自证可行/不可行。
 
 ## 16. 实施阶段摘要
 
-OpenSpec change：`module-01-scenario-data`。阶段：契约模型 → 加载/校验 → 预设 → 回归集 → 哈希/冻结 → smoke。
+OpenSpec changes：`module-01-scenario-data`、`module-01-horizon-fix`、`module-01-scenario-enrichment`。阶段：契约模型 → 加载/校验 → 预设 → 日历修正 → 回归语料与 manifest → 哈希/冻结 → 累计 smoke。
 
 ## 17. 当前状态
 
-模块01规划范围修正已实施、验证并归档。OpenSpec fix change `module-01-horizon-fix` 已同步稳定 `scenario-snapshot` spec，并归档到 `openspec/changes/archive/2026-07-15-module-01-horizon-fix/`。冻结日历终点为 `closure_minutes+4320`，`snapshot_schema_version` 为1.2；边界仍限于数据、加载、校验、冻结和哈希，不新增 HTTP endpoint、数据库或 Module 02 求解语义。下一步仍为模块02。
+模块01全部既定交付已实施、验证并归档。`module-01-scenario-enrichment` 已同步稳定 `regression-scenario-corpus` spec，并归档到 `openspec/changes/archive/2026-07-19-module-01-scenario-enrichment/`。30个回归场景和 v1.0 manifest 已按10/8/8/4通过未修改的 Module 02 harness；sidecar 不进入运行时、快照或哈希。下一步为模块03。
 
 ## 18. 开放问题/后续事项
 
-已批准的契约取值：原始结束时间直接保存为 `original_end_minute`，不调用 Module 02 推导；无序 ID 集合仅为 `closed_berth_ids` 与 `compatible_vessel_ids`，其余公共数组按契约指定顺序保留。30个回归场景已按“结构骨架 + 主场景精修”交付并通过结构校验；求解语义在 Module 02 关闭。OpenSpec core profile 未安装独立 `/opsx:verify` workflow，本模块以逐 spec/manual verification 加 `openspec validate --strict` 完成等价核验，该例外已随归档记录保留。
+已批准的契约取值继续有效：原始结束时间直接保存为 `original_end_minute`；无序 ID 集合仅为 `closed_berth_ids` 与 `compatible_vessel_ids`；`desired_recovery_window`/`desired_crane_count` 仍不参与求解。回归意图仅存在于测试 sidecar，求解语义由 Module 02 harness 唯一解释。当前无 Module 01 遗留开放项。
