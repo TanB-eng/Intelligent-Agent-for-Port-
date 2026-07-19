@@ -49,8 +49,8 @@
 
 ## 8. Run cumulative regression and boundary gates
 
-- [ ] 8.1 Run `uv run --project server pytest tests/unit/scenario_data tests/integration/scenario_data -q` and the complete Module 02 unit/integration regression suites required by the affected harness consumer.
-- [ ] 8.2 Run the complete backend `uv run --project server pytest tests/smoke -q`, frontend `npm --prefix web test`, production `npm --prefix web run build`, and `npm --prefix web run test:e2e` commands; retain raw outputs.
-- [ ] 8.3 Scan every regression JSON and snapshot payload for manifest-only intent/threshold fields, and scan Module 01 production code for Module 02 imports or duplicated feasibility/wait/delay/scarcity logic.
-- [ ] 8.4 Compare `git diff --name-only` from the enrichment baseline against Module 01 owned directories plus this OpenSpec change; report every outside path and confirm all Module 02 implementation, harness, and test paths are unchanged.
-- [ ] 8.5 Run `openspec validate module-01-scenario-enrichment --strict`, reconcile task/spec evidence, commit the verified implementation handoff, and stop for explicit user confirmation before any sync/archive operation.
+- [x] 8.1 Run `uv run --project server pytest tests/unit/scenario_data tests/integration/scenario_data -q` and the complete Module 02 unit/integration regression suites required by the affected harness consumer.
+- [x] 8.2 Run the complete backend `uv run --project server pytest tests/smoke -q`, frontend `npm --prefix web test`, production `npm --prefix web run build`, and `npm --prefix web run test:e2e` commands; retain raw outputs.
+- [x] 8.3 Scan every regression JSON and snapshot payload for manifest-only intent/threshold fields, and scan Module 01 production code for Module 02 imports or duplicated feasibility/wait/delay/scarcity logic.
+- [x] 8.4 Compare `git diff --name-only` from the enrichment baseline against Module 01 owned directories plus this OpenSpec change; report every outside path and confirm all Module 02 implementation, harness, and test paths are unchanged.
+- [x] 8.5 Run `openspec validate module-01-scenario-enrichment --strict`, reconcile task/spec evidence, commit the verified implementation handoff, and stop for explicit user confirmation before any sync/archive operation.
