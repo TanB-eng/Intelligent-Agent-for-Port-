@@ -119,3 +119,6 @@ Module 01 后续拥有的 manifest 使用 `manifest_version="1.0"`、四键 `int
 
 **D-037 Module 03 采用异步 FCFS 纵向切片与受控依赖清单例外（2026-07-19 规划）**
 Module 03 的 `POST /api/v1/runs` 在冻结并持久化快照后返回 `202 queued`，由模块内单写入队列驱动后台 FCFS，状态依次进入 running 和 completed/failed；`queued|running|paused` 共用数据库唯一 `active_slot=1`，终态置 null，从存储层保证单活动运行。Module 03 只执行 `strategy=fcfs`，`single_agent|multi_agent` 在其后续所有者接入前返回 `422 VALIDATION_ERROR`，不得提前实现模型或协调流程。根依赖清单/锁文件所有权仍归 Module 00；本模块经 OpenSpec 人工批准后仅可加入 tech-stack 已选定但尚未落锁的 SQLAlchemy、aiosqlite、ECharts 并机械更新四个精确清单/锁文件，不得修改平台入口、构建策略或无关依赖。
+
+**D-038 平台挂载 smoke 断言壳层与挂载状态一致（2026-07-19 用户授权）**
+Module 00 的平台挂载 smoke 对每个稳定 URL 统一断言页面 heading 与“平台主导航”可见，并以显式 `mounted` 布尔值断言回退文案“模块尚未挂载”的可见性：已挂载时不可见，未挂载时可见。测试不重复断言挂载模块的业务内容，业务旅程由对应模块自有 Playwright smoke 覆盖。每个后续模块首次接管平台挂载点时，须取得同类显式跨所有权授权，仅翻转对应条目的 `mounted` 值并保持其余 Module 00 文件不变。
