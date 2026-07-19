@@ -289,7 +289,7 @@ queued | running | paused | completed | failed
 | 00 | `ApiError`、`HealthResponse`；无业务表 | platform contract |
 | 01 | 场景 JSON、回归意图 sidecar manifest、资源日历、原始计划、`ScenarioSnapshot`、`snapshot_hash` | `ScenarioService`；manifest 仅供测试 harness 读取，不进快照 |
 | 02 | `ResolvedPolicy`、`RecoveryPlan`、`SimulationResult`、效率指标、引擎 provenance | 纯函数 Engine API |
-| 03 | `runs`、`run_events`、运行最终结果 | `RunService`、`RunEventWriter`、只读 Run API |
+| 03 | `runs`、`run_events`、运行最终结果 | `RunService`、`RunEventWriter`、只读 Run API；`AppPersistenceGateway` 仅共享 engine/session/单写者能力，不开放 Module 03 表权限 |
 | 04 | `agent_proposals`、`conflicts`、`candidate_sets`、`candidate_evaluations`、`reference_preference_sets` | `ProposalService`、`CandidateService` |
 | 05 | `negotiation_responses`、`selected_options`、`decision_traces`、`CoordinationOutcome` | `ConsensusService` |
 | 06 | `concessions` | `ConcessionService` |

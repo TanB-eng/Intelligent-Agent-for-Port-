@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 03 Complete — Archived
-Version: 2.3
+Status: Module 04 Planning — Awaiting Implementation Approval
+Version: 2.4
 ```
 
 ## 当前阶段
 
-Module 03 `module-03-run-api-frontend` 已完成实现、最终验证、三份稳定spec同步和归档：真实HTTP/SQLite异步FCFS纵向切片、场景控制台、港区态势、甘特图、指标、刷新恢复及累计smoke均通过。归档路径为`openspec/changes/archive/2026-07-19-module-03-run-api-frontend/`，当前无active OpenSpec change；本上下文不启动Module 04。既有无关删除与未跟踪项继续排除。
+Module 04 `module-04-proposals-candidates` 正在规划：章程已收窄为可复用的三方提案→冲突→候选子流程、五张自有表和纯展示组件；`multi_agent` 运行激活、完整单轮图与 `/negotiation` 挂载继续归 Module 05。用户已选择方案 A，由 Module 03 发布窄口径 `AppPersistenceGateway` 共享 engine/session/单写者能力，且不开放 `runs`/`run_events` 权限（D-039）。本阶段只生成 proposal/spec/design/tasks 并等待实施批准，不运行 apply。既有无关删除与未跟踪项继续排除。
 
 ## 已完成
 
@@ -44,8 +44,28 @@ Module 03 `module-03-run-api-frontend` 已完成实现、最终验证、三份�
 - 2026-07-19：用户批准73项tasks与`/opsx:apply`。分组提交依赖/契约、持久化、生命周期、HTTP、场景控制台、态势页面与累计smoke；实现只使用Module 00–02公共边界，数据库只拥有`runs`/`run_events`，FCFS默认黄金policy/plan/metrics哈希保持不变。
 - 2026-07-19：完整Playwright首次暴露Module 00旧fallback smoke与已挂载页面冲突；用户明确授权仅修改`web/tests/smoke/project_setup/routes.spec.ts`。D-038规定平台smoke只验证壳层与显式mount-state一致；最终完整Playwright 7/7通过，未修改其他Module 00文件。
 - 2026-07-19：Module 03最终73/73 tasks完成；三份delta specs同步为稳定`scenario-run-api`、`run-lifecycle-persistence`、`fcfs-run-frontend`（共18项requirements），change归档为`2026-07-19-module-03-run-api-frontend`。归档后`openspec validate --all --strict`为13/13，active changes为空。
+- 2026-07-19：恢复 Module 04 上下文并通过范围复核：直接依赖仅 00/01/02/03，拥有五张候选域表、第6节 Module 04 类型、五个 owned path 和一个累计 backend smoke；明确排除共识、让步、运行激活、实时传输及正式评测。用户选择方案 A，批准以 D-039 发布 Module 03 窄口径 `AppPersistenceGateway`；契约第5节递增至1.2，网关只共享 engine/session/单写者能力，`runs` 与 `run_events` 写权限不变；第6节递增至1.2，补充无需猜测关联的 `CandidateComparisonItem`/`ProposalCandidateWorkspace`。
+- 2026-07-19：创建 OpenSpec change `module-04-proposals-candidates`，生成 proposal、`structured-agent-proposals`/`deterministic-candidate-pipeline`/`protected-candidate-selection`/`candidate-comparison-components` 四份新 capability specs、`run-lifecycle-persistence` delta spec、design 和 63 项未开始 tasks。change strict validation 1/1、全库 strict validation 14/14 通过，4/4 artifacts complete；未运行 apply，未修改生产代码、测试或数据库。
 
 ## 验证结果
+
+Module 04 规划门：
+
+```text
+openspec status --change module-04-proposals-candidates --json
+proposal/specs/design/tasks = 4/4 done
+tasks = 63 unchecked, 0 checked
+
+openspec validate module-04-proposals-candidates --strict --json
+1 passed, 0 failed
+
+openspec validate --all --strict --json
+14 passed, 0 failed
+
+Placeholder/self-review scan: no TBD/TODO/template placeholders
+git diff --check: passed (line-ending notices only)
+Production/test/database files changed: 0
+```
 
 Module 03 最终验证：
 
@@ -142,13 +162,13 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-当前无技术、测试或归档阻塞。Module 04不得在本上下文开始。
+当前无规划阻塞。生产实施被人工审批门阻塞：在用户明确批准 OpenSpec tasks 前不得运行 `/opsx:apply`、建表或写生产代码。
 
 ## 下一步
 
-1. 创建最终Module 03归档里程碑提交并保持当前分支供用户处置；
-2. Module 04必须在新上下文读取最新全局文档、其模块章程和仅声明的公共契约后单独开始；
-3. 本上下文到此结束，不创建Module 04 change、不修改Module 04文件。
+1. 创建并严格校验 OpenSpec change `module-04-proposals-candidates` 的 proposal/spec/design/tasks；
+2. 向用户呈现最终任务、owned files、共享契约变化、测试/累计 smoke 和兼容风险；
+3. 停止并等待用户明确批准，批准前不进入 apply 或生产代码。
 
 ---
 

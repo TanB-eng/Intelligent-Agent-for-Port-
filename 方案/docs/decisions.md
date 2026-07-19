@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 03 Planning
-Version: 1.6
+Status: Module 04 Planning
+Version: 1.7
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -122,3 +122,6 @@ Module 03 的 `POST /api/v1/runs` 在冻结并持久化快照后返回 `202 queu
 
 **D-038 平台挂载 smoke 断言壳层与挂载状态一致（2026-07-19 用户授权）**
 Module 00 的平台挂载 smoke 对每个稳定 URL 统一断言页面 heading 与“平台主导航”可见，并以显式 `mounted` 布尔值断言回退文案“模块尚未挂载”的可见性：已挂载时不可见，未挂载时可见。测试不重复断言挂载模块的业务内容，业务旅程由对应模块自有 Playwright smoke 覆盖。每个后续模块首次接管平台挂载点时，须取得同类显式跨所有权授权，仅翻转对应条目的 `mounted` 值并保持其余 Module 00 文件不变。
+
+**D-039 Module 03 发布窄口径 app.db 持久化网关（2026-07-19 用户确认）**
+采用方案 A：Module 03 在既有 `RunService`/`RunEventWriter` 公共格局内发布 `AppPersistenceGateway`，只向拥有 app.db 自有表的后续模块提供共享 engine、session provider 和参与单写者队列的 `submit` 能力。gateway 不发布 `RunRow`、`RunEventRow`、Module 03 repository 或状态迁移方法，也不授权直接访问 `runs`/`run_events`；运行写入仍只经过 `RunService`，事件写入仍只经过 `RunEventWriter`。Module 04 首个消费该端口，只能初始化和写入 `agent_proposals`、`conflicts`、`candidate_sets`、`candidate_evaluations`、`reference_preference_sets`，并以静态边界扫描和集成测试锁定。实施时允许对 Module 03 `service.py`/`router.py` 做发布该端口所需的最小跨所有权适配，但不得改变 HTTP、FCFS、表结构或状态机。理由：保持共享 SQLite 单写者不变量且改动半径最小；不采用把 DB 基础设施上提 Module 00 的方案 B，避免同时重开两个已归档模块。
