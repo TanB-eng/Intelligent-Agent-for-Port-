@@ -89,4 +89,4 @@
 - [x] 10.4 Run `openspec validate module-04-proposals-candidates --strict` and `openspec validate --all --strict`, then use `/opsx:verify module-04-proposals-candidates` without hiding unresolved tasks.
 - [x] 10.5 Run `git diff --name-only` from the recorded start commit and reconcile every path against charter §9, including explicit justification for the minimal D-039 Module 03 adapter and zero unexplained violations.
 - [x] 10.6 Update the Module 04 charter with final behavior/tests/status, `progress.md` with evidence/next module, and `decisions.md` only if durable truth changed beyond D-039.
-- [ ] 10.7 Sync the five delta specs, archive only after all gates pass, record the archived change ID, and create the final verifiable module milestone commit.
+- [x] 10.7 Sync the five delta specs, archive only after all gates pass, record the archived change ID, and create the final verifiable module milestone commit.

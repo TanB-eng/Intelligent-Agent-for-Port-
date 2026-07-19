@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 04 Verified — Awaiting OpenSpec Archive
-Version: 2.6
+Status: Module 04 Complete — Ready for Module 05 Context
+Version: 2.7
 ```
 
 ## 当前阶段
 
-`module-04-proposals-candidates` 已实施并通过最终验证，分支为 `codex/module-04-proposals-candidates`，start commit 为 `d86ceb4`。当前只剩 delta specs 同步、OpenSpec 归档和最终里程碑提交；既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。
+Module 04 已完成验证、spec 同步和 OpenSpec 归档；归档 ID 为 `2026-07-19-module-04-proposals-candidates`。分支为 `codex/module-04-proposals-candidates`，start commit 为 `d86ceb4`。下一上下文只处理 Module 05；既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。
 
 ## 已完成
 
@@ -48,6 +48,7 @@ Version: 2.6
 - 2026-07-19：创建 OpenSpec change `module-04-proposals-candidates`，生成 proposal、`structured-agent-proposals`/`deterministic-candidate-pipeline`/`protected-candidate-selection`/`candidate-comparison-components` 四份新 capability specs、`run-lifecycle-persistence` delta spec、design 和 63 项未开始 tasks。change strict validation 1/1、全库 strict validation 14/14 通过，4/4 artifacts complete；未运行 apply，未修改生产代码、测试或数据库。
 - 2026-07-19：Module 04 按任务组提交 `dba0dde`、`30eaf75`、`a3d6dce`、`ed1d4d2`、`69dc81c`、`89e344d`，交付 D-039 窄持久化网关、七类严格提案、五表持久化、确定性冲突/枚举/真引擎评估、五指标 Pareto/六槽位截断、三个纯展示组件、三项消融、30 场景 artifact 和累计 smoke。
 - 2026-07-19：最终验证：Module 00/01/02/03/04 unit+integration 分别 16/53/126/14/29 passed，累计 backend smoke 6 passed；前端 12 files / 40 tests passed，production build 628 modules，完整 Playwright 7 passed；Module 02 golden oracle 5 passed 且三哈希未变。OpenSpec change strict validation 通过，全库 14 passed / 0 failed。本地 OpenSpec 1.3.1 profile 未生成 `verify` adapter，因此按等价 `/opsx:verify` 门禁对 27/27 delta requirements 逐项对账任务、测试、契约、依赖与边界。边界 diff 仅含章程 §9 owned paths、允许的治理/OpenSpec 文件与 D-039 的 `run_api_frontend/service.py` 最小例外，`router.py` 未改，未解释违规为 0。
+- 2026-07-19：五份 delta specs 同步为稳定 `candidate-comparison-components`、`deterministic-candidate-pipeline`、`protected-candidate-selection`、`structured-agent-proposals` 和更新后的 `run-lifecycle-persistence`，共新增 27 条 requirements。change 归档为 `2026-07-19-module-04-proposals-candidates`，归档内 tasks 为 63/63。
 
 ## 验证结果
 
@@ -184,9 +185,9 @@ Change 'module-00-project-setup' is valid
 
 ## 下一步
 
-1. 同步 `module-04-proposals-candidates` 的五份 delta specs 并归档 change；
-2. 记录归档 ID 和最终里程碑提交；
-3. 在新会话中仅加载 Module 05 章程及其公开依赖，开始 `05-single-round-negotiation`。
+1. 在新会话中仅加载 Module 05 章程及其公开依赖；
+2. 恢复 Git/OpenSpec 状态并精炼 `05-single-round-negotiation` 章程；
+3. 在 Module 05 proposal/spec/design/tasks 生成后再等待人工实施批准。
 
 ---
 

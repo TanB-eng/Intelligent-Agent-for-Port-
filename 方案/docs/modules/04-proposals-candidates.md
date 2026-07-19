@@ -176,7 +176,7 @@ OpenSpec change 固定为 `module-04-proposals-candidates`。OpenSpec tasks 为�
 
 ## 17. 当前状态
 
-已实施并通过最终验证，OpenSpec change 为 `module-04-proposals-candidates`。主路径、三项消融、30 场景 Pareto artifact、累计 smoke、完整前端门禁和边界 diff 均已核验；唯一跨所有权生产改动为 D-039 授权的 `server/app/modules/run_api_frontend/service.py` 窄网关适配，`router.py` 未修改，未解释边界违规为 0。等待 delta specs 同步、归档并记录最终里程碑提交。
+已完成。OpenSpec change `module-04-proposals-candidates` 已同步五份 delta specs，归档为 `2026-07-19-module-04-proposals-candidates`。主路径、三项消融、30 场景 Pareto artifact、累计 smoke、完整前端门禁和边界 diff 均已核验；唯一跨所有权生产改动为 D-039 授权的 `server/app/modules/run_api_frontend/service.py` 窄网关适配，`router.py` 未修改，未解释边界违规为 0。
 
 ## 18. 开放问题/后续事项
 
