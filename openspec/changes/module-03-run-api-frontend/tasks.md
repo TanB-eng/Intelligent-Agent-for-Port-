@@ -3,8 +3,8 @@
 - [x] 1.1 Confirm the user has explicitly approved this exact checklist and `/opsx:apply module-03-run-api-frontend`; before that confirmation do not modify manifests, locks, production code, tests, databases, or task checkboxes.
 - [x] 1.2 Create or switch to a Module 03 implementation branch/worktree without disturbing the existing dirty items; record the start commit and exclude the two deleted `方案/docs/superpowers/*` files, `.codegraph/daemon.pid`, `HANDOFF.md`, and `UI效果图/` from every diff/stage.
 - [x] 1.3 Reconfirm `openspec status --change module-03-run-api-frontend`, strict change validation, archived Module 00–02/enrichment changes, healthy CodeGraph, and the contract/charter versions before touching implementation files.
-- [ ] 1.4 Run and record the backend baseline with `uv run --project server pytest tests/unit tests/integration -q` and `uv run --project server pytest tests/smoke -q`; require all existing Module 00–02 tests to pass.
-- [ ] 1.5 Run and record `npm --prefix web test`, `npm --prefix web run build`, and `npm --prefix web run test:e2e`; require all existing frontend tests and four stable route smokes to pass.
+- [x] 1.4 Run and record the backend baseline with Module 00/01/02 unit+integration directories in separate pytest processes plus `uv run --project server pytest tests/smoke -q`; require all existing tests to pass. (The single combined collection command is not valid in this repository because repeated top-level test module names collide.)
+- [x] 1.5 Run and record `npm --prefix web test`, `npm --prefix web run build`, and `npm --prefix web run test:e2e`; require all existing frontend tests and four stable route smokes to pass.
 
 ## 2. Controlled Dependencies and Closed Contracts
 
