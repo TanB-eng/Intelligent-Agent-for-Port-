@@ -65,12 +65,12 @@
 
 ## 8. Presentational Candidate Components
 
-- [ ] 8.1 Add TypeScript contract fixtures/types and failing Vitest coverage for complete, loading, empty-candidate, typed-error, and null/N/A states.
-- [ ] 8.2 Implement `ProposalCards` with stable role/action/source/rationale rendering and explicit model-output attribution.
-- [ ] 8.3 Implement `ConflictMatrix` with participant/resource/interval rendering and explicit deterministic-engine attribution.
-- [ ] 8.4 Implement `CandidateComparison` with returned efficiency values, integer preference formatting, retained-slot explanations, verified-constraint badges, hashes, and no business recomputation.
-- [ ] 8.5 Add styling and accessibility assertions consistent with the existing application shell without changing global styles or unrelated components.
-- [ ] 8.6 Add a frontend boundary test proving Module 04 exports no route descriptor, fetch/polling/SSE client, `/negotiation` mount, orchestration behavior, or Module 05/06-owned types.
+- [x] 8.1 Add TypeScript contract fixtures/types and failing Vitest coverage for complete, loading, empty-candidate, typed-error, and null/N/A states.
+- [x] 8.2 Implement `ProposalCards` with stable role/action/source/rationale rendering and explicit model-output attribution.
+- [x] 8.3 Implement `ConflictMatrix` with participant/resource/interval rendering and explicit deterministic-engine attribution.
+- [x] 8.4 Implement `CandidateComparison` with returned efficiency values, integer preference formatting, retained-slot explanations, verified-constraint badges, hashes, and no business recomputation.
+- [x] 8.5 Add styling and accessibility assertions consistent with the existing application shell without changing global styles or unrelated components.
+- [x] 8.6 Add a frontend boundary test proving Module 04 exports no route descriptor, fetch/polling/SSE client, `/negotiation` mount, orchestration behavior, or Module 05/06-owned types.
 
 ## 9. Integration, Ablation, and Regression Net
 

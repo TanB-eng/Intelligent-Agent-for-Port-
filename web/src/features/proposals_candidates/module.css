@@ -1,0 +1,8 @@
+.proposal-card { height: 100%; }
+.proposal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.proposal-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.proposal-stack { display: grid; gap: 12px; }
+.proposal-action { padding: 10px 0; border-bottom: 1px solid #e8e1d5; }
+.proposal-action:last-child { border-bottom: 0; }
+.proposal-sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.proposal-section { margin-top: 16px; }
