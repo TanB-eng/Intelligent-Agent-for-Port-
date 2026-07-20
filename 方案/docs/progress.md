@@ -215,7 +215,7 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-生产实施被 D-026 人工批准门阻塞；在用户明确批准 Module 05 tasks、Module 03 最小适配和 D-038 两个挂载断言翻转前，不得运行 `/opsx:apply` 或修改生产/测试/数据库代码。
+Module 05 已完成任务1–5及6.1（35/59）。Apply-time CodeGraph 将 Module 03 适配缩减为 `__init__.py`、`models.py`、`read_models.py`、`router.py`、`service.py`，`runner.py` 不需修改；但发现 Module 04 只发布服务类，未发布能在不导入私有 `ProposalCandidateRepository` 的前提下构造提案/候选运行时的公共 factory/instance。按 D-025 与 Module 05 边界不得绕过；继续前需要用户显式授权对 `server/app/modules/proposals_candidates/__init__.py` 做最小跨所有权 factory 发布，并同步契约第6节。授权前不编辑 Module 03 或生产运行集成。
 
 ## 下一步
 

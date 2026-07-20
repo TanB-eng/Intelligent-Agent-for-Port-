@@ -83,6 +83,8 @@ The exact touched Module 03 files must be named in tasks after source inspection
 
 Alternative considered: add `/api/v1/consensus/*`. Rejected because the module charter and system API intentionally use the run aggregate as the read boundary.
 
+Apply-time CodeGraph impact analysis reduced the Module 03 maximum set to five files: `__init__.py` for public exports, `models.py` for `RunDetail`, `read_models.py` for optional Module 05 projection, `service.py` for strategy dispatch/lifecycle methods, and `router.py` for registering the discovered Module 05 executor with the default service. `runner.py` remains unchanged. The same analysis exposed that Module 04 publishes service classes but no public runtime factory or service instance; Module 05 cannot compose proposal/candidate generation without importing the private `ProposalCandidateRepository`. Implementation is paused before this boundary until the owner publishes a narrow factory or the user authorizes an equivalent cross-owner adapter.
+
 ### 8. Frontend pages are typed run-detail projections
 
 Two descriptors mount Module 05 at `/negotiation` and `/reports`. A feature-local API adapter reads the existing run endpoints. The negotiation page composes Module 04 presentational candidates with response/selection data. The report uses selected plan/result plus outcome/trace; ratios use integer counts and render null as N/A. No business metrics are recomputed and integrity failure suppresses final output.
@@ -116,4 +118,4 @@ Rollback before release is code rollback plus recreation of the development `app
 
 ## Open Questions
 
-No unresolved design question remains inside the proposed scope. Implementation is intentionally blocked until the user explicitly approves the tasks and, with them, the narrow Module 03 adapter and the two D-038 mount-state changes.
+The approved tasks and Module 03/D-038 exceptions are resolved. One apply-time ownership question remains: authorize a minimal Module 04 public composition factory (recommended: `create_candidate_runtime(gateway, events, proposal_model)` in `server/app/modules/proposals_candidates/__init__.py`) so Module 05 can receive public `ProposalService`/`CandidateService` instances without importing Module 04 persistence internals. This file was not in the original Module 05 boundary and requires explicit cross-owner approval plus a section-6 contract note before implementation continues.

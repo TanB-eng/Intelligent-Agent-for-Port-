@@ -49,7 +49,7 @@
 
 ## 6. Existing Run API and Lifecycle Adapter
 
-- [ ] 6.1 Use CodeGraph impact analysis at apply time to reduce the approved six-file Module 03 maximum to the exact minimum and record why each retained file is necessary before editing it.
+- [x] 6.1 Use CodeGraph impact analysis at apply time to reduce the approved six-file Module 03 maximum to the exact minimum and record why each retained file is necessary before editing it.
 - [ ] 6.2 Write failing API tests that valid `multi_agent` requests return durable `202`, `single_agent` returns 422 with `[fcfs,multi_agent]`, and FCFS request/response behavior is unchanged.
 - [ ] 6.3 Implement strategy dispatch to the injected Module 05 single-round executor without changing HTTP paths, status enums, active-slot rules, persistence schema, or FCFS execution.
 - [ ] 6.4 Write failing lifecycle tests for multi-agent queued/running/completed, deterministic-fallback completion, replay-failed terminal state, active-slot release, and redacted integrity failure.
