@@ -31,7 +31,7 @@ Module 04 已能产生经过确定性引擎验证的候选，但系统还不能�
 
 - 主要新增目录：`server/app/modules/consensus_selection/`、`web/src/features/consensus_selection/`、三层 Module 05 测试目录。
 - 公共契约：第5节由 1.2 递增至 1.3，第6节由 1.2 递增至 1.3；无 Module 02/04 字段或哈希变化。
-- 受控跨所有权适配：Module 03 中仅限启用策略执行和组装 `RunDetail` 所需的精确契约/服务/路由文件；Module 00 平台 smoke 仅翻转 `/negotiation`、`/reports` 的 mounted 断言。
+- 受控跨所有权适配：Module 04 包根发布唯一 `create_candidate_runtime` factory；Module 03 中仅限启用策略执行和组装 `RunDetail` 所需的精确契约/服务/路由文件；Module 00 平台 smoke 仅翻转 `/negotiation`、`/reports` 的 mounted 断言。
 - 数据：新增 `negotiation_responses`、`selected_options`、`decision_traces`；开发期可重建，无迁移/回填；不访问其他模块表。
 - 依赖：复用既有 Pydantic、SQLAlchemy、LangGraph、React、Ant Design、ECharts、Vitest、pytest、Playwright，不新增或升级依赖。
 - 兼容性：FCFS API、状态机、活动槽、Module 02 三哈希和 Module 04 CandidateService 保持不变；`single_agent` 继续返回 422。

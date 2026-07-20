@@ -27,6 +27,9 @@ def test_approved_boundary_manifest_is_explicit() -> None:
     assert data["platform_smoke_exception"] == [
         "web/tests/smoke/project_setup/routes.spec.ts"
     ]
+    assert data["module_04_contract_gap_exception"] == [
+        "server/app/modules/proposals_candidates/__init__.py"
+    ]
 
 
 def test_module_does_not_reach_foreign_rows_repositories_or_tables() -> None:

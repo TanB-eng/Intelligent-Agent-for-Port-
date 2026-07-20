@@ -215,7 +215,7 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-Module 05 已完成任务1–5及6.1（35/59）。Apply-time CodeGraph 将 Module 03 适配缩减为 `__init__.py`、`models.py`、`read_models.py`、`router.py`、`service.py`，`runner.py` 不需修改；但发现 Module 04 只发布服务类，未发布能在不导入私有 `ProposalCandidateRepository` 的前提下构造提案/候选运行时的公共 factory/instance。按 D-025 与 Module 05 边界不得绕过；继续前需要用户显式授权对 `server/app/modules/proposals_candidates/__init__.py` 做最小跨所有权 factory 发布，并同步契约第6节。授权前不编辑 Module 03 或生产运行集成。
+Module 05 已完成任务1–5、6.1及授权追加任务6.1a（36/60）。Apply-time CodeGraph 将 Module 03 适配缩减为 `__init__.py`、`models.py`、`read_models.py`、`router.py`、`service.py`，`runner.py` 不需修改。用户已授权并完成 D-041 Module 04 合同缺口修复：仅在包根发布异步 `create_candidate_runtime`，repository/行模型继续私有；当前无实现阻塞，继续任务6.2–8.10。归档仍需用户在全部门禁通过后另行明确确认。
 
 ## 下一步
 

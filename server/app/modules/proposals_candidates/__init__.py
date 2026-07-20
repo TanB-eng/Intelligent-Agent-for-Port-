@@ -26,6 +26,18 @@ from .conflicts import ConflictDetector
 from .validation import ProposalValidationError, ProposalValidator
 
 
+async def create_candidate_runtime(gateway, events, proposal_model):
+    """Build public Module 04 services while keeping persistence private."""
+    from .persistence import ProposalCandidateRepository
+
+    repository = ProposalCandidateRepository(gateway)
+    await repository.initialize()
+    return (
+        ProposalService(proposal_model, repository, events),
+        CandidateService(repository, events),
+    )
+
+
 __all__ = [
     "AcceptDelay",
     "AgentProposal",
@@ -54,4 +66,5 @@ __all__ = [
     "OpenAIProposalModel",
     "ProposalValidationError",
     "ProposalValidator",
+    "create_candidate_runtime",
 ]

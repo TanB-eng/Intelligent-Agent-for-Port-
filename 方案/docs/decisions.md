@@ -128,3 +128,6 @@ Module 00 的平台挂载 smoke 对每个稳定 URL 统一断言页面 heading �
 
 **D-040 Module 05 拥有兜底算法，Module 06 拥有让步后的调用编排（2026-07-20 规划，待实施批准）**
 Module 05 发布单轮评价、共识选择、确定性最小遗憾算法和可截获的 `no_consensus` 分支；其当前可运行纵向切片在无共识时直接调用该兜底。Module 06 不复制或改写兜底排序，而是在 `no_consensus` 后拥有“先让步、重生成、第二轮，再调用兜底”的组合决策。为使 Module 05 的单轮切片可经现有产品入口运行，契约第5节最小启用 `multi_agent`，并由既有 `RunDetail` 组合 Module 05 所有的响应、协调结果和追踪 read model；Module 05 仍不得直接访问 `runs`/`run_events`，不得新增 HTTP 路由。实施批准同时授权精确 tasks 中列出的 Module 03 最小适配和 D-038 两个挂载点断言翻转；若未获批准，本裁决保持规划状态且不得实施。
+
+**D-041 Module 04 发布唯一公共运行时构造 factory（2026-07-20 用户授权）**
+Module 04 在包根唯一发布异步 `create_candidate_runtime(gateway, events, proposal_model)`，由其内部私有 `ProposalCandidateRepository` 初始化自有 metadata，并只返回公开 `ProposalService`、`CandidateService` 实例。该 factory 是后续模块构造 Module 04 运行时的唯一公共路径；`ProposalCandidateRepository`、行模型和持久化子模块继续私有，消费方不得直接导入或绕过 factory。此为 Module 04 合同缺口修复，模式与 D-039 相同；跨所有权实现仅允许修改 `server/app/modules/proposals_candidates/__init__.py`，不改变既有 Module 04 类、函数、语义或测试。

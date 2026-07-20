@@ -17,6 +17,9 @@
   "platform_smoke_exception": [
     "web/tests/smoke/project_setup/routes.spec.ts"
   ],
+  "module_04_contract_gap_exception": [
+    "server/app/modules/proposals_candidates/__init__.py"
+  ],
   "governance": [
     "openspec/changes/module-05-consensus-selection/",
     "方案/docs/"
