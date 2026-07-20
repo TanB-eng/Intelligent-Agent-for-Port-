@@ -131,7 +131,10 @@ class CoordinationOutcome(FrozenModel):
         if self.unanimous_consensus != (self.stakeholder_acceptance_count == 3):
             raise ValueError("unanimous flag does not match acceptance count")
         values = [item for item in self.role_preference_satisfaction.values() if item is not None]
-        expected = min(values, key=lambda item: item.numerator / item.denominator) if values else None
+        expected = values[0] if values else None
+        for value in values[1:]:
+            if value.numerator * expected.denominator < expected.numerator * value.denominator:
+                expected = value
         if self.min_role_preference_satisfaction != expected:
             raise ValueError("minimum role satisfaction does not match role counts")
         return self

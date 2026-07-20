@@ -18,14 +18,23 @@ from .service import (
     consensus_option_ids,
     validate_response_batch,
 )
+from .selection import (
+    CoordinatorSelector,
+    DeterministicFallback,
+    OpenAICoordinatorModel,
+    build_coordination_outcome,
+)
 
 
 __all__ = [
     "ConsensusRepository",
     "ConsensusService",
+    "CoordinatorSelector",
     "CoordinationOutcome",
     "DecisionTrace",
+    "DeterministicFallback",
     "NegotiationResponse",
+    "OpenAICoordinatorModel",
     "OverriddenObjection",
     "Rejection",
     "ResponseBatchError",
@@ -33,6 +42,7 @@ __all__ = [
     "SingleRoundResult",
     "StaleCandidateSetError",
     "UnknownOptionError",
+    "build_coordination_outcome",
     "consensus_option_ids",
     "validate_response_batch",
 ]

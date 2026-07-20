@@ -28,14 +28,14 @@
 
 ## 4. Selection, Fallback, and Coordination Outcome
 
-- [ ] 4.1 Write failing tests proving exactly one consensus option is selected with zero coordinator calls and correct `single_consensus` metadata.
-- [ ] 4.2 Write failing tests for multiple-consensus coordinator selection, intersection-only validation, one directed repair, bounded rationale, and invalid repaired output.
-- [ ] 4.3 Implement `CoordinatorSelector` using the existing Module 00 structured-model client with a closed option-ID/rationale schema.
-- [ ] 4.4 Write a table-driven failing oracle for every fallback comparison level: objection count, urgent missed TEU, loss cents, total delay, recovery, and option ID.
-- [ ] 4.5 Implement pure `DeterministicFallback.select` with the exact six-level total order and stable objection/override materialization.
-- [ ] 4.6 Write failing tests for no-consensus and invalid-coordinator triggers, forced-selection labeling, objecting-agent order, and overridden rejection details.
-- [ ] 4.7 Write failing tests for `CoordinationOutcome` integer counts, unanimous/forced flags, zero concessions in this slice, nullable role ratios, and minimum-ratio comparison by integer cross multiplication.
-- [ ] 4.8 Implement selection persistence and deterministic `CoordinationOutcome` calculation without modifying `SimulationResult` or any metrics hash payload.
+- [x] 4.1 Write failing tests proving exactly one consensus option is selected with zero coordinator calls and correct `single_consensus` metadata.
+- [x] 4.2 Write failing tests for multiple-consensus coordinator selection, intersection-only validation, one directed repair, bounded rationale, and invalid repaired output.
+- [x] 4.3 Implement `CoordinatorSelector` using the existing Module 00 structured-model client with a closed option-ID/rationale schema.
+- [x] 4.4 Write a table-driven failing oracle for every fallback comparison level: objection count, urgent missed TEU, loss cents, total delay, recovery, and option ID.
+- [x] 4.5 Implement pure `DeterministicFallback.select` with the exact six-level total order and stable objection/override materialization.
+- [x] 4.6 Write failing tests for no-consensus and invalid-coordinator triggers, forced-selection labeling, objecting-agent order, and overridden rejection details.
+- [x] 4.7 Write failing tests for `CoordinationOutcome` integer counts, unanimous/forced flags, zero concessions in this slice, nullable role ratios, and minimum-ratio comparison by integer cross multiplication.
+- [x] 4.8 Implement selection persistence and deterministic `CoordinationOutcome` calculation without modifying `SimulationResult` or any metrics hash payload.
 
 ## 5. Single-Round Composition, Replay, and Trace
 
