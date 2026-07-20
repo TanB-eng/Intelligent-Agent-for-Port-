@@ -38,6 +38,7 @@
   ],
   "governance": [
     "openspec/changes/module-05-consensus-selection/",
+    "openspec/changes/archive/2026-07-20-module-05-consensus-selection/",
     "方案/docs/"
   ]
 }

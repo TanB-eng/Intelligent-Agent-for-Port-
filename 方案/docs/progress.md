@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 05 Verified — Awaiting Archive Approval
-Version: 3.0
+Status: Module 05 Archived — Context Closed
+Version: 3.1
 ```
 
 ## 当前阶段
 
-Module 05 已完成 `/opsx:apply module-05-consensus-selection` 的实现、累计回归、严格校验和边界审计，当前分支为 `codex/module-05-consensus-selection`，实施起点为 `23d3c78`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除。change 保持 active，仅等待用户明确归档确认；本上下文不启动 Module 06。
+Module 05 已完成实施、累计回归、严格校验、边界审计、稳定 spec 同步和归档；OpenSpec 归档 ID 为 `2026-07-20-module-05-consensus-selection`。当前分支为 `codex/module-05-consensus-selection`，实施起点为 `23d3c78`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除。本上下文到此关闭，不启动 Module 06。
 
 ## 已完成
 
@@ -52,6 +52,8 @@ Module 05 已完成 `/opsx:apply module-05-consensus-selection` 的实现、累�
 - 2026-07-20：Module 05 章程通过边界门；新增 D-040，明确 Module 05 拥有单轮子图/兜底算法、Module 06 拥有让步后的调用编排。契约第5/6节规划版本递增至1.3，拟最小启用 `multi_agent` 和 Module 05 RunDetail read model；创建 OpenSpec change `module-05-consensus-selection`，生成 proposal、4份新 capability specs、2份既有 capability delta specs、design 和59项未开始 tasks。change strict 1/1、全库 strict 18/18，4/4 artifacts complete；未运行 apply，未修改生产代码、测试或数据库 schema。
 - 2026-07-20：用户批准 Module 05 apply、Module 03 最大六文件边界、D-038 两项 mounted 翻转，并追加授权 D-041 Module 04 唯一公共 `create_candidate_runtime` factory。实施按任务组提交边界、契约/三表、响应/交集、协调/兜底、单轮重放、D-041 factory、运行生命周期、前端页面和累计 smoke；Module 03 实际缩减为五文件，`runner.py` 未改，Module 04 仅改包根。
 - 2026-07-20：Module 05 最终回归通过：Module 00–05 unit+integration 分别 16/53/126/14/29/22，累计 backend smoke 9，frontend Vitest 15 files/48 tests，production build 2078 modules，完整 Playwright 9；Module 02 golden oracle 5/5 且三哈希不变。同步后 OpenSpec 全库 strict 22/22；61个边界 diff 路径中2个为起点前已存在且明确保留的 superpowers 删除，未授权路径0。
+- 2026-07-20：用户明确确认归档并追认 D-038 `/negotiation`、`/reports` mounted 翻转；`openspec archive module-05-consensus-selection -y --skip-specs` 将已同步 change 归档为 `2026-07-20-module-05-consensus-selection`，未重复应用稳定 specs，未触碰保留的无关工作树项目。
+- 2026-07-20：归档后 active changes 为空，OpenSpec stable specs strict 21/21，归档 tasks 60/60，23条 delta requirements 与稳定 specs 零差异；archive-aware 边界审计为68个路径、2个保留的既有无关删除、0个未授权路径。
 
 ## 验证结果
 
@@ -75,6 +77,8 @@ openspec validate --all --strict after sync: 22 passed, 0 failed
 Placeholder scan: no unresolved placeholders
 git diff --check: passed (line-ending notices only)
 Boundary diff from 23d3c78: 61 paths, 2 preserved unrelated deletions, 0 unauthorized
+Post-archive boundary diff: 68 paths, 2 preserved unrelated deletions, 0 unauthorized
+Post-archive OpenSpec strict: 21 passed, 0 failed; active changes: 0
 ```
 
 Module 05 实施前基线：
@@ -221,12 +225,11 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-无实现或验证阻塞。唯一待办是用户对已通过全部门禁的 active change 给出明确归档确认；确认前不得归档。
+无阻塞；Module 05 已归档且本上下文关闭。
 
 ## 下一步
 
-1. 向用户报告门禁证据并等待明确归档确认；
-2. 仅在确认后执行 `/opsx:archive module-05-consensus-selection`，且不在本上下文启动 Module 06。
+停止当前上下文。Module 06 如需启动，必须在新上下文重新读取最新全局文档、Module 06 章程及其声明消费的公开契约。
 
 ---
 

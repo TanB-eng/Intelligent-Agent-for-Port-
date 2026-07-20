@@ -88,7 +88,7 @@
 - `方案/docs/modules/05-consensus-selection.md`
 - `方案/docs/contracts/前后端对接文档.md` 第5节最小消费适配与第6节 Module 05 分节
 - `方案/docs/product.md`、`architecture.md`、`progress.md`、`decisions.md`
-- `openspec/changes/module-05-consensus-selection/`
+- 已归档 OpenSpec：`openspec/changes/archive/2026-07-20-module-05-consensus-selection/`
 - 同步目标：`openspec/specs/consensus-persistence-replay/`、`consensus-reporting-frontend/`、`consensus-selection-fallback/`、`negotiation-response-consensus/`、`run-lifecycle-persistence/`、`scenario-run-api/`
 
 实施时须经本次人工批准的精确跨所有权例外：
@@ -162,18 +162,18 @@ Module 01 仅为 Module 02/03 契约后的传递依赖，本模块不直接导�
 
 ## 16. 实施阶段摘要
 
-OpenSpec change：`module-05-consensus-selection`。
+OpenSpec change：`module-05-consensus-selection`；归档 ID：`2026-07-20-module-05-consensus-selection`。
 
 阶段：契约/受控适配 → 响应与持久化 → 交集/协调/兜底 → 单轮子图与重放 → RunDetail/前端报告 → 模块与累计回归。OpenSpec `tasks.md` 是实施任务唯一权威；本节只保留阶段摘要。
 
 ## 17. 当前状态
 
-Module 05 已按 OpenSpec change `module-05-consensus-selection` 完成实施、60/60任务和本地等价 `/opsx:verify` 门禁：三表持久化、三角色响应/交集、协调/兜底、冻结快照重放、现有运行 API 适配、`/negotiation` 与 `/reports` 均已交付。六份 delta specs 已同步为稳定 specs；change 保持 active，等待用户明确确认后才可归档。
+Module 05 已按 OpenSpec change `module-05-consensus-selection` 完成实施、60/60任务和本地等价 `/opsx:verify` 门禁：三表持久化、三角色响应/交集、协调/兜底、冻结快照重放、现有运行 API 适配、`/negotiation` 与 `/reports` 均已交付。六份 delta specs 已同步为稳定 specs；用户确认后，change 已归档为 `openspec/changes/archive/2026-07-20-module-05-consensus-selection/`。
 
 模块大小评估：一个主目标、六个独占目录、三张自有表、四个前序公开依赖、三类精确跨所有权适配；已在一个连贯 OpenSpec change 中完成理解、实现、测试和记录，无需拆分。
 
 ## 18. 开放问题/后续事项
 
-- 归档仍需用户在全部门禁通过后另行明确确认；确认前不得执行 `/opsx:archive`。
+- Module 05 已归档；后续修复必须另开 Module 05 fix change，不得从后续模块直接修改其内部实现。
 - Module 06 必须通过公开 `no_consensus` 分支组合让步和第二轮，不修改 Module 05 内部节点或复制兜底算法。
 - Module 08 才加入 55/85 秒预算；Module 05 只保留 `time_budget` 触发原因的契约兼容性，不实现计时器。
