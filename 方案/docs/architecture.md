@@ -274,7 +274,7 @@ queued | running | paused | completed | failed
 | 03 | run-api-frontend | 00,01,02 | 页面可跑 FCFS、看态势/甘特图(**纵向切片**) |
 | 04 | proposals-candidates | 00,01,02,03 | 假模型下提案→冲突→候选 |
 | 05 | consensus-selection | 00,02,03,04 | 单轮共识全流程+哈希重放 |
-| 06 | concessions-fallback | 00,03,04,05 | 让步/第二轮/兜底/不可行分支 |
+| 06 | concessions-fallback | 00,03,04,05 | 让步/第二轮/兜底调用编排/不可行分支 |
 | 07 | event-parse | 00,01,03 | 自然语言事件→确认→推演 |
 | 08 | reliability | 00,03,05,06 | SSE/checkpoint/暂停恢复/时延预算 |
 | 09 | evaluation | 00,01,02,03,04,05,06,08 | 三臂评测报告 |

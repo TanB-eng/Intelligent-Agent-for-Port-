@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 04 Complete — Ready for Module 05 Context
-Version: 2.7
+Status: Module 05 Planning — Awaiting OpenSpec Approval Gate
+Version: 2.8
 ```
 
 ## 当前阶段
 
-Module 04 已完成验证、spec 同步和 OpenSpec 归档；归档 ID 为 `2026-07-19-module-04-proposals-candidates`。分支为 `codex/module-04-proposals-candidates`，start commit 为 `d86ceb4`。下一上下文只处理 Module 05；既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。
+Module 04 已完成验证、spec 同步和 OpenSpec 归档；归档 ID 为 `2026-07-19-module-04-proposals-candidates`。当前分支为 `codex/module-04-proposals-candidates`。2026-07-20 已恢复 Module 05 上下文：OpenSpec 起始无 active change，CodeGraph 为 169 files / 1622 nodes / 3389 edges；既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。Module 05 章程、契约和 OpenSpec proposal/spec/design/tasks 已完成并严格校验；当前停在人工实施批准门。
 
 ## 已完成
 
@@ -49,8 +49,27 @@ Module 04 已完成验证、spec 同步和 OpenSpec 归档；归档 ID 为 `2026
 - 2026-07-19：Module 04 按任务组提交 `dba0dde`、`30eaf75`、`a3d6dce`、`ed1d4d2`、`69dc81c`、`89e344d`，交付 D-039 窄持久化网关、七类严格提案、五表持久化、确定性冲突/枚举/真引擎评估、五指标 Pareto/六槽位截断、三个纯展示组件、三项消融、30 场景 artifact 和累计 smoke。
 - 2026-07-19：最终验证：Module 00/01/02/03/04 unit+integration 分别 16/53/126/14/29 passed，累计 backend smoke 6 passed；前端 12 files / 40 tests passed，production build 628 modules，完整 Playwright 7 passed；Module 02 golden oracle 5 passed 且三哈希未变。OpenSpec change strict validation 通过，全库 14 passed / 0 failed。本地 OpenSpec 1.3.1 profile 未生成 `verify` adapter，因此按等价 `/opsx:verify` 门禁对 27/27 delta requirements 逐项对账任务、测试、契约、依赖与边界。边界 diff 仅含章程 §9 owned paths、允许的治理/OpenSpec 文件与 D-039 的 `run_api_frontend/service.py` 最小例外，`router.py` 未改，未解释违规为 0。
 - 2026-07-19：五份 delta specs 同步为稳定 `candidate-comparison-components`、`deterministic-candidate-pipeline`、`protected-candidate-selection`、`structured-agent-proposals` 和更新后的 `run-lifecycle-persistence`，共新增 27 条 requirements。change 归档为 `2026-07-19-module-04-proposals-candidates`，归档内 tasks 为 63/63。
+- 2026-07-20：Module 05 章程通过边界门；新增 D-040，明确 Module 05 拥有单轮子图/兜底算法、Module 06 拥有让步后的调用编排。契约第5/6节规划版本递增至1.3，拟最小启用 `multi_agent` 和 Module 05 RunDetail read model；创建 OpenSpec change `module-05-consensus-selection`，生成 proposal、4份新 capability specs、2份既有 capability delta specs、design 和59项未开始 tasks。change strict 1/1、全库 strict 18/18，4/4 artifacts complete；未运行 apply，未修改生产代码、测试或数据库 schema。
 
 ## 验证结果
+
+Module 05 规划门：
+
+```text
+openspec status --change module-05-consensus-selection --json
+proposal/specs/design/tasks = 4/4 done
+tasks = 59 unchecked, 0 checked
+
+openspec validate module-05-consensus-selection --strict --json
+1 passed, 0 failed
+
+openspec validate --all --strict --json
+18 passed, 0 failed
+
+Placeholder scan: no TBD/TODO/template placeholders
+git diff --check: passed (line-ending notices only)
+Production/test/database files changed: 0
+```
 
 Module 04 规划门：
 
@@ -181,13 +200,13 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-当前无阻塞。
+生产实施被 D-026 人工批准门阻塞；在用户明确批准 Module 05 tasks、Module 03 最小适配和 D-038 两个挂载断言翻转前，不得运行 `/opsx:apply` 或修改生产/测试/数据库代码。
 
 ## 下一步
 
-1. 在新会话中仅加载 Module 05 章程及其公开依赖；
-2. 恢复 Git/OpenSpec 状态并精炼 `05-single-round-negotiation` 章程；
-3. 在 Module 05 proposal/spec/design/tasks 生成后再等待人工实施批准。
+1. 完成并严格校验 OpenSpec change `module-05-consensus-selection` 的 proposal/spec/design/tasks；
+2. 向用户提交实施清单、文件边界、测试/累计 smoke、兼容性风险和假设；
+3. 等待用户明确批准后，另行通过 `/opsx:apply module-05-consensus-selection` 实施。
 
 ---
 

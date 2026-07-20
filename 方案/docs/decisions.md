@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 04 Planning
-Version: 1.7
+Status: Module 05 Planning
+Version: 1.8
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -125,3 +125,6 @@ Module 00 的平台挂载 smoke 对每个稳定 URL 统一断言页面 heading �
 
 **D-039 Module 03 发布窄口径 app.db 持久化网关（2026-07-19 用户确认）**
 采用方案 A：Module 03 在既有 `RunService`/`RunEventWriter` 公共格局内发布 `AppPersistenceGateway`，只向拥有 app.db 自有表的后续模块提供共享 engine、session provider 和参与单写者队列的 `submit` 能力。gateway 不发布 `RunRow`、`RunEventRow`、Module 03 repository 或状态迁移方法，也不授权直接访问 `runs`/`run_events`；运行写入仍只经过 `RunService`，事件写入仍只经过 `RunEventWriter`。Module 04 首个消费该端口，只能初始化和写入 `agent_proposals`、`conflicts`、`candidate_sets`、`candidate_evaluations`、`reference_preference_sets`，并以静态边界扫描和集成测试锁定。实施时允许对 Module 03 `service.py`/`router.py` 做发布该端口所需的最小跨所有权适配，但不得改变 HTTP、FCFS、表结构或状态机。理由：保持共享 SQLite 单写者不变量且改动半径最小；不采用把 DB 基础设施上提 Module 00 的方案 B，避免同时重开两个已归档模块。
+
+**D-040 Module 05 拥有兜底算法，Module 06 拥有让步后的调用编排（2026-07-20 规划，待实施批准）**
+Module 05 发布单轮评价、共识选择、确定性最小遗憾算法和可截获的 `no_consensus` 分支；其当前可运行纵向切片在无共识时直接调用该兜底。Module 06 不复制或改写兜底排序，而是在 `no_consensus` 后拥有“先让步、重生成、第二轮，再调用兜底”的组合决策。为使 Module 05 的单轮切片可经现有产品入口运行，契约第5节最小启用 `multi_agent`，并由既有 `RunDetail` 组合 Module 05 所有的响应、协调结果和追踪 read model；Module 05 仍不得直接访问 `runs`/`run_events`，不得新增 HTTP 路由。实施批准同时授权精确 tasks 中列出的 Module 03 最小适配和 D-038 两个挂载点断言翻转；若未获批准，本裁决保持规划状态且不得实施。

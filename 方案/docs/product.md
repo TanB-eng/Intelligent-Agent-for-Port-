@@ -38,7 +38,7 @@ Version: 1.2
 | 场景控制台、港区态势总览、运行 API、基础甘特图 | 03-run-api-frontend |
 | 三方提案、冲突矩阵、候选对比 | 04-proposals-candidates |
 | 单轮共识、协调选择、协调结果、重放、决策报告 | 05-consensus-selection |
-| 让步、第二轮、兜底和不可行诊断 | 06-concessions-fallback |
+| 让步、第二轮、兜底调用编排和不可行诊断 | 06-concessions-fallback |
 | 自然语言事件解析预览 | 07-event-parse |
 | SSE、checkpoint、恢复、时延预算和回放 | 08-reliability |
 | 三臂评测、消融和评测报告 | 09-evaluation |
