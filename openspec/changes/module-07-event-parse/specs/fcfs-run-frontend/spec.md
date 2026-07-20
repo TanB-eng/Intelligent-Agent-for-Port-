@@ -35,4 +35,3 @@ Module 03's `ScenarioConsole` SHALL accept an optional `ScenarioConsoleEventExte
 #### Scenario: Scenario changes
 - **WHEN** the console selects another scenario
 - **THEN** Module 03 refreshes the extension context, resets the draft to that scenario's API values, and invalidates the prior confirmation without importing or calling Module 07 internals
-

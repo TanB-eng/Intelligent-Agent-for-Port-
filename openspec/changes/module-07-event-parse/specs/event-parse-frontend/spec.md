@@ -70,4 +70,3 @@ Automated frontend and browser tests SHALL cover suggestion preview/application,
 #### Scenario: Full cumulative frontend verification runs
 - **WHEN** Module 07 verification executes Vitest, production build, and the complete Playwright suite
 - **THEN** all Module 00–06 frontend tests and stable mounts plus the two Module 07 journeys pass with no duplicate `/scenarios` descriptor
-

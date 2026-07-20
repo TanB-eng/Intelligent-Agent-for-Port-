@@ -78,4 +78,3 @@ Parsing SHALL NOT create a run, append a run event, write an application table, 
 #### Scenario: Parse provenance is returned safely
 - **WHEN** a parse succeeds
 - **THEN** `model_version` reflects response metadata and `prompt_version` is `event-parse-v1`, while logs contain neither the complete user/model exchange nor a secret
-
