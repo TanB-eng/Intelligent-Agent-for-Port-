@@ -39,11 +39,11 @@
 
 ## 5. Module 03 Console Port and Descriptor Handoff
 
-- [ ] 5.1 Add failing focused tests in the existing Module 03 `ScenarioConsole` test file for the optional exact `ScenarioConsoleEventExtension` props, no-extension backward compatibility, atomic `applyDraftOverrides`, confirmation invalidation, and scenario-change context refresh.
+- [x] 5.1 Add failing focused tests in the existing Module 03 `ScenarioConsole` test file for the optional exact `ScenarioConsoleEventExtension` props, no-extension backward compatibility, atomic `applyDraftOverrides`, confirmation invalidation, and scenario-change context refresh.
 - [ ] 5.2 Add failing existing route-descriptor tests proving Module 03 retains only `/overview`, Module 07 will uniquely own `/scenarios`, a duplicate provider fails deterministically, and no `web/src/app/` edit is required.
-- [ ] 5.3 Make the minimum approved edit to `web/src/features/run_api_frontend/ScenarioConsole.tsx`: publish the optional render port and atomic callback without exposing the internal API client/start action or changing current form validation/POST/polling semantics.
+- [x] 5.3 Make the minimum approved edit to `web/src/features/run_api_frontend/ScenarioConsole.tsx`: publish the optional render port and atomic callback without exposing the internal API client/start action or changing current form validation/POST/polling semantics.
 - [ ] 5.4 Make the minimum approved edit to `web/src/features/run_api_frontend/routes.tsx`: remove only the `/scenarios` descriptor, retain `/overview`, and preserve all unrelated exports and behavior.
-- [ ] 5.5 Run all Module 03 frontend tests and its existing Playwright journeys before adding Module 07 composition; confirm the console still works without an extension and the temporary `/scenarios` fallback is limited to this uncommitted task group.
+- [x] 5.5 Run all Module 03 frontend tests and its existing Playwright journeys before adding Module 07 composition; confirm the console still works without an extension and the temporary `/scenarios` fallback is limited to this uncommitted task group.
 - [ ] 5.6 Implement the Module 07 route descriptor in the same task group so production discovery again has exactly one mounted `/scenarios`; prove Module 03 has no import/reference to `event_parse` and Module 00 mounted flags remain unchanged.
 - [ ] 5.7 Run route-registry/build tests, inspect CodeGraph impact for `ScenarioConsole`/route descriptors, and commit the atomic port+descriptor handoff group with the change ID.
 

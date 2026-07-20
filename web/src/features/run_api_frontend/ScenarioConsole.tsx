@@ -1,11 +1,26 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ComponentType } from 'react'
 
 import { runApi, type RunApiClient } from './api'
 import type { CreateRunResponse, ScenarioOverrides, ScenarioSummary, ScenarioTemplate } from './types'
 import './module.css'
 
 
-export function ScenarioConsole({ client = runApi }: { client?: RunApiClient }) {
+export interface ScenarioConsoleEventExtensionProps {
+  scenarioId: string
+  scenarioTemplate: ScenarioTemplate
+  draftOverrides: ScenarioOverrides
+  applyDraftOverrides: (next: ScenarioOverrides) => void
+}
+
+export type ScenarioConsoleEventExtension = ComponentType<ScenarioConsoleEventExtensionProps>
+
+interface ScenarioConsoleProps {
+  client?: RunApiClient
+  eventExtension?: ScenarioConsoleEventExtension
+}
+
+export function ScenarioConsole({ client = runApi, eventExtension: EventExtension }: ScenarioConsoleProps) {
   const [items, setItems] = useState<ScenarioSummary[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [template, setTemplate] = useState<ScenarioTemplate | null>(null)
@@ -15,6 +30,12 @@ export function ScenarioConsole({ client = runApi }: { client?: RunApiClient }) 
   const [created, setCreated] = useState<CreateRunResponse | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const submittingRef = useRef(false)
+
+  const applyDraftOverrides = useCallback((next: ScenarioOverrides) => {
+    setOverrides({ ...next, closed_berth_ids: [...next.closed_berth_ids] })
+    setCreated(null)
+    setError('')
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -111,11 +132,19 @@ export function ScenarioConsole({ client = runApi }: { client?: RunApiClient }) 
 
         <div className="scenario-sheet">
           <div className="sheet-heading"><div><p className="section-kicker">已选场景</p><h2>{selected?.name}</h2><p>{selected?.description}</p></div><code>{selectedId}@{selected?.scenario_version}</code></div>
+          {template && overrides && EventExtension && (
+            <EventExtension
+              scenarioId={selectedId}
+              scenarioTemplate={template}
+              draftOverrides={overrides}
+              applyDraftOverrides={applyDraftOverrides}
+            />
+          )}
           {template && overrides && (
             <div className="override-grid">
-              <label>封港时长 / 分钟<input aria-label="封港时长" type="number" min={template.allowed_override_ranges.closure_minutes.minimum} max={template.allowed_override_ranges.closure_minutes.maximum} value={overrides.closure_minutes ?? ''} onChange={(event) => setOverrides({ ...overrides, closure_minutes: Number(event.target.value) })} /></label>
-              <label>可用岸桥 / 台<input aria-label="可用岸桥" type="number" min={template.allowed_override_ranges.available_crane_count.minimum} max={template.allowed_override_ranges.available_crane_count.maximum} value={overrides.available_crane_count ?? ''} onChange={(event) => setOverrides({ ...overrides, available_crane_count: Number(event.target.value) })} /></label>
-              <fieldset><legend>关闭泊位</legend>{template.allowed_override_ranges.closed_berth_ids.allowed_values.map((id) => <label className="check-line" key={id}><input type="checkbox" checked={overrides.closed_berth_ids.includes(id)} onChange={(event) => setOverrides({ ...overrides, closed_berth_ids: event.target.checked ? [...overrides.closed_berth_ids, id].sort() : overrides.closed_berth_ids.filter((value) => value !== id) })} />{id}</label>)}</fieldset>
+              <label>封港时长 / 分钟<input aria-label="封港时长" type="number" min={template.allowed_override_ranges.closure_minutes.minimum} max={template.allowed_override_ranges.closure_minutes.maximum} value={overrides.closure_minutes ?? ''} onChange={(event) => applyDraftOverrides({ ...overrides, closure_minutes: Number(event.target.value) })} /></label>
+              <label>可用岸桥 / 台<input aria-label="可用岸桥" type="number" min={template.allowed_override_ranges.available_crane_count.minimum} max={template.allowed_override_ranges.available_crane_count.maximum} value={overrides.available_crane_count ?? ''} onChange={(event) => applyDraftOverrides({ ...overrides, available_crane_count: Number(event.target.value) })} /></label>
+              <fieldset><legend>关闭泊位</legend>{template.allowed_override_ranges.closed_berth_ids.allowed_values.map((id) => <label className="check-line" key={id}><input type="checkbox" checked={overrides.closed_berth_ids.includes(id)} onChange={(event) => applyDraftOverrides({ ...overrides, closed_berth_ids: event.target.checked ? [...overrides.closed_berth_ids, id].sort() : overrides.closed_berth_ids.filter((value) => value !== id) })} />{id}</label>)}</fieldset>
             </div>
           )}
           {(validationError || error) && <div className="inline-alert" role="alert">{validationError || error}</div>}

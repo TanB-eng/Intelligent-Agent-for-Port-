@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ScenarioConsole } from './ScenarioConsole'
 import type { RunApiClient } from './api'
+import type { ScenarioConsoleEventExtension } from './ScenarioConsole'
 
 afterEach(cleanup)
 
@@ -52,6 +53,29 @@ function fakeClient(): RunApiClient {
 }
 
 describe('ScenarioConsole', () => {
+  it('applies extension overrides without posting until explicit confirmation', async () => {
+    const client = fakeClient()
+    const EventExtension: ScenarioConsoleEventExtension = ({ scenarioId, scenarioTemplate, draftOverrides, applyDraftOverrides }) => (
+      <div>
+        <span>{scenarioId}:{scenarioTemplate?.scenario_version}:{draftOverrides.closure_minutes}</span>
+        <button onClick={() => applyDraftOverrides({ closure_minutes: 600, closed_berth_ids: ['berth-c1'], available_crane_count: 2 })}>应用测试建议</button>
+      </div>
+    )
+    render(<ScenarioConsole client={client} eventExtension={EventExtension} />)
+
+    expect(await screen.findByText('competition-main:1.0.0:480')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '应用测试建议' }))
+
+    expect(screen.getByRole('spinbutton', { name: '封港时长' })).toHaveValue(600)
+    expect(screen.getByRole('spinbutton', { name: '可用岸桥' })).toHaveValue(2)
+    expect(client.createRun).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: '确认并启动 FCFS' }))
+    await waitFor(() => expect(client.createRun).toHaveBeenCalledWith(expect.objectContaining({
+      overrides: { closure_minutes: 600, closed_berth_ids: ['berth-c1'], available_crane_count: 2 },
+    })))
+  })
+
   it('loads API ranges and starts exactly one confirmed FCFS run', async () => {
     const client = fakeClient()
     render(<ScenarioConsole client={client} />)
