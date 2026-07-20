@@ -8,13 +8,13 @@
 
 ## 2. Contract Models and Owned Persistence
 
-- [ ] 2.1 Write failing unit tests for the closed Module 05 models (`Rejection`, `NegotiationResponse`, `SelectedOption`, `CoordinationOutcome`, `DecisionTrace`, `SingleRoundResult`), stable ordering, bounds, and extra-field rejection.
-- [ ] 2.2 Implement the Module 05 Pydantic contract models and package exports to match contract section 6 version 1.3 exactly.
-- [ ] 2.3 Write failing persistence tests for the three-table schema, keys/indexes/unique constraints, JSON round trips, and absence of changes to existing Module 03/04 metadata.
-- [ ] 2.4 Implement Module 05 SQLAlchemy metadata and rows for only `negotiation_responses`, `selected_options`, and `decision_traces`.
-- [ ] 2.5 Write failing repository tests for atomic three-response writes, identical retry idempotence, conflicting retry rejection, selection/trace writes, rollback, and stable read order.
-- [ ] 2.6 Implement the Module 05 repository using only `AppPersistenceGateway.engine`, read sessions, and `submit` for owned-table writes.
-- [ ] 2.7 Add integration assertions that the gateway shares Module 03 engine/session/writer identity and that every Module 05 write command touches only the three owned tables.
+- [x] 2.1 Write failing unit tests for the closed Module 05 models (`Rejection`, `NegotiationResponse`, `SelectedOption`, `CoordinationOutcome`, `DecisionTrace`, `SingleRoundResult`), stable ordering, bounds, and extra-field rejection.
+- [x] 2.2 Implement the Module 05 Pydantic contract models and package exports to match contract section 6 version 1.3 exactly.
+- [x] 2.3 Write failing persistence tests for the three-table schema, keys/indexes/unique constraints, JSON round trips, and absence of changes to existing Module 03/04 metadata.
+- [x] 2.4 Implement Module 05 SQLAlchemy metadata and rows for only `negotiation_responses`, `selected_options`, and `decision_traces`.
+- [x] 2.5 Write failing repository tests for atomic three-response writes, identical retry idempotence, conflicting retry rejection, selection/trace writes, rollback, and stable read order.
+- [x] 2.6 Implement the Module 05 repository using only `AppPersistenceGateway.engine`, read sessions, and `submit` for owned-table writes.
+- [x] 2.7 Add integration assertions that the gateway shares Module 03 engine/session/writer identity and that every Module 05 write command touches only the three owned tables.
 
 ## 3. Response Collection and Consensus
 
