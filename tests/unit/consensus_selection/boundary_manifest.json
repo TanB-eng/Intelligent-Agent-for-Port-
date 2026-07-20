@@ -4,7 +4,8 @@
     "tests/integration/consensus_selection/",
     "tests/smoke/consensus_selection/",
     "tests/unit/consensus_selection/",
-    "web/src/features/consensus_selection/"
+    "web/src/features/consensus_selection/",
+    "web/tests/smoke/consensus_selection/"
   ],
   "module_03_adapter_maximum": [
     "server/app/modules/run_api_frontend/__init__.py",

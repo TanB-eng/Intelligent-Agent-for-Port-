@@ -71,10 +71,10 @@
 
 ## 8. Module and Cumulative Verification
 
-- [ ] 8.1 Add Module 05 backend smoke for a multi-consensus coordinator success with replayed hashes.
-- [ ] 8.2 Add Module 05 backend smoke for empty-consensus deterministic fallback with visible trigger, objectors, and overridden objections.
-- [ ] 8.3 Add Module 05 backend smoke for injected hash tampering producing failed `INTEGRITY_CHECK_FAILED` and no completed report.
-- [ ] 8.4 Add Playwright smoke for real committed `/negotiation` and `/reports` data, including consensus and forced-selection presentation without hard-coded business numbers.
+- [x] 8.1 Add Module 05 backend smoke for a multi-consensus coordinator success with replayed hashes.
+- [x] 8.2 Add Module 05 backend smoke for empty-consensus deterministic fallback with visible trigger, objectors, and overridden objections.
+- [x] 8.3 Add Module 05 backend smoke for injected hash tampering producing failed `INTEGRITY_CHECK_FAILED` and no completed report.
+- [x] 8.4 Add Playwright smoke for real committed `/negotiation` and `/reports` data, including consensus and forced-selection presentation without hard-coded business numbers.
 - [ ] 8.5 Run Module 05 unit/integration tests, affected Module 03/04 integration tests, and static database/import/boundary scans; record exact counts and failures.
 - [ ] 8.6 Run Module 00–05 unit/integration suites separately, the complete cumulative backend smoke suite, all frontend Vitest, production build, and complete Playwright.
 - [ ] 8.7 Re-run the Module 02 golden oracle and confirm policy `d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584`, plan `07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89`, and metrics `a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8` are unchanged.

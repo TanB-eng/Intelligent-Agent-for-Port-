@@ -81,6 +81,7 @@
 - `tests/unit/consensus_selection/`
 - `tests/integration/consensus_selection/`
 - `tests/smoke/consensus_selection/`
+- `web/tests/smoke/consensus_selection/`
 
 规划/治理允许修改：
 
