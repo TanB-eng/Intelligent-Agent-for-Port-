@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 05 Planning — Awaiting OpenSpec Approval Gate
-Version: 2.8
+Status: Module 05 Implementation — OpenSpec Apply
+Version: 2.9
 ```
 
 ## 当前阶段
 
-Module 04 已完成验证、spec 同步和 OpenSpec 归档；归档 ID 为 `2026-07-19-module-04-proposals-candidates`。当前分支为 `codex/module-04-proposals-candidates`。2026-07-20 已恢复 Module 05 上下文：OpenSpec 起始无 active change，CodeGraph 为 169 files / 1622 nodes / 3389 edges；既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。Module 05 章程、契约和 OpenSpec proposal/spec/design/tasks 已完成并严格校验；当前停在人工实施批准门。
+用户已明确批准 Module 05 的59项 tasks、Module 03 最大六文件适配边界和 D-038 两项挂载断言翻转。当前分支为 `codex/module-05-consensus-selection`，实施起点为 `23d3c78`；既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。正在通过 `/opsx:apply module-05-consensus-selection` 实施，仅处理 Module 05。
 
 ## 已完成
 
@@ -69,6 +69,21 @@ openspec validate --all --strict --json
 Placeholder scan: no TBD/TODO/template placeholders
 git diff --check: passed (line-ending notices only)
 Production/test/database files changed: 0
+```
+
+Module 05 实施前基线：
+
+```text
+Module 00 unit+integration: 16 passed
+Module 01 unit+integration: 53 passed
+Module 02 unit+integration: 126 passed
+Module 03 unit+integration: 14 passed
+Module 04 unit+integration: 29 passed
+Cumulative backend smoke: 6 passed
+Frontend Vitest: 12 files / 40 tests passed
+Production build: 628 modules transformed, passed
+Complete Playwright: 7 passed
+OpenSpec strict: 18 passed, 0 failed
 ```
 
 Module 04 规划门：

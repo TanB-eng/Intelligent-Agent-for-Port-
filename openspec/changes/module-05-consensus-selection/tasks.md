@@ -1,10 +1,10 @@
 ## 1. Approval, Baseline, and Boundary Lock
 
-- [ ] 1.1 Confirm the user explicitly approved this task list, the Module 03 adapter maximum file set (`__init__.py`, `models.py`, `read_models.py`, `router.py`, `runner.py`, `service.py`), and the two D-038 mounted-state flips before changing implementation files.
-- [ ] 1.2 Record the implementation start commit and `git status --short`, preserving the pre-existing superpowers deletions and untracked `.codegraph/daemon.pid`, `HANDOFF.md`, and `UI效果图/`.
-- [ ] 1.3 Run and record the separate Module 00–04 unit/integration suites, cumulative backend smoke, all frontend Vitest, production build, complete Playwright, Module 02 golden oracle, and `openspec validate --all --strict` as the pre-change baseline.
-- [ ] 1.4 Create an implementation boundary manifest containing the five Module 05 owned directories, approved docs/OpenSpec paths, the six-file maximum Module 03 adapter set, and `web/tests/smoke/project_setup/routes.spec.ts`; fail the boundary test for any other path.
-- [ ] 1.5 Add static forbidden-dependency tests that reject Module 05 imports/references to Module 03/04 row models, repositories, private persistence symbols, and table names `runs`, `run_events`, `agent_proposals`, `conflicts`, `candidate_sets`, `candidate_evaluations`, and `reference_preference_sets`.
+- [x] 1.1 Confirm the user explicitly approved this task list, the Module 03 adapter maximum file set (`__init__.py`, `models.py`, `read_models.py`, `router.py`, `runner.py`, `service.py`), and the two D-038 mounted-state flips before changing implementation files.
+- [x] 1.2 Record the implementation start commit and `git status --short`, preserving the pre-existing superpowers deletions and untracked `.codegraph/daemon.pid`, `HANDOFF.md`, and `UI效果图/`.
+- [x] 1.3 Run and record the separate Module 00–04 unit/integration suites, cumulative backend smoke, all frontend Vitest, production build, complete Playwright, Module 02 golden oracle, and `openspec validate --all --strict` as the pre-change baseline.
+- [x] 1.4 Create an implementation boundary manifest containing the five Module 05 owned directories, approved docs/OpenSpec paths, the six-file maximum Module 03 adapter set, and `web/tests/smoke/project_setup/routes.spec.ts`; fail the boundary test for any other path.
+- [x] 1.5 Add static forbidden-dependency tests that reject Module 05 imports/references to Module 03/04 row models, repositories, private persistence symbols, and table names `runs`, `run_events`, `agent_proposals`, `conflicts`, `candidate_sets`, `candidate_evaluations`, and `reference_preference_sets`.
 
 ## 2. Contract Models and Owned Persistence
 
