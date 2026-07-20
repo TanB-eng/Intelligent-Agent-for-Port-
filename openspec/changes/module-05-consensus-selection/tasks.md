@@ -39,13 +39,13 @@
 
 ## 5. Single-Round Composition, Replay, and Trace
 
-- [ ] 5.1 Write failing tests for `SingleRoundSubgraph` statuses `selected`, `no_consensus`, and `empty_candidate_set`, including `fallback_on_no_consensus` true/false behavior.
-- [ ] 5.2 Implement the single-round composition over CandidateService, evaluator, ConsensusService, CoordinatorSelector, and DeterministicFallback public boundaries.
-- [ ] 5.3 Write failing replay tests for all three matches, each individual hash mismatch, null/foreign option input, and guarantee that no completed report is published on mismatch.
-- [ ] 5.4 Implement `ReplayVerifier` solely through Module 02 `ExpectedHashes` and `replay`, preserving engine/metrics versions and golden payloads.
-- [ ] 5.5 Write failing `DecisionTrace` tests for small-object references, final hashes, empty concession references, committed seq bounds, and exclusion of plans/prompts/hidden reasoning.
-- [ ] 5.6 Implement atomic owned decision/trace publication after successful replay and stable read bundle assembly by `run_id`.
-- [ ] 5.7 Add RunEventWriter integration assertions for response-collected, selection-made, replay-passed/replay-failed, and report-finalized events with bounded summaries and committed increasing seq.
+- [x] 5.1 Write failing tests for `SingleRoundSubgraph` statuses `selected`, `no_consensus`, and `empty_candidate_set`, including `fallback_on_no_consensus` true/false behavior.
+- [x] 5.2 Implement the single-round composition over CandidateService, evaluator, ConsensusService, CoordinatorSelector, and DeterministicFallback public boundaries.
+- [x] 5.3 Write failing replay tests for all three matches, each individual hash mismatch, null/foreign option input, and guarantee that no completed report is published on mismatch.
+- [x] 5.4 Implement `ReplayVerifier` solely through Module 02 `ExpectedHashes` and `replay`, preserving engine/metrics versions and golden payloads.
+- [x] 5.5 Write failing `DecisionTrace` tests for small-object references, final hashes, empty concession references, committed seq bounds, and exclusion of plans/prompts/hidden reasoning.
+- [x] 5.6 Implement atomic owned decision/trace publication after successful replay and stable read bundle assembly by `run_id`.
+- [x] 5.7 Add RunEventWriter integration assertions for response-collected, selection-made, replay-passed/replay-failed, and report-finalized events with bounded summaries and committed increasing seq.
 
 ## 6. Existing Run API and Lifecycle Adapter
 

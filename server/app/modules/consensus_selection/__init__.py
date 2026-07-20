@@ -24,6 +24,7 @@ from .selection import (
     OpenAICoordinatorModel,
     build_coordination_outcome,
 )
+from .workflow import ReplayIntegrityError, ReplayVerifier, SingleRoundSubgraph
 
 
 __all__ = [
@@ -37,9 +38,12 @@ __all__ = [
     "OpenAICoordinatorModel",
     "OverriddenObjection",
     "Rejection",
+    "ReplayIntegrityError",
+    "ReplayVerifier",
     "ResponseBatchError",
     "SelectedOption",
     "SingleRoundResult",
+    "SingleRoundSubgraph",
     "StaleCandidateSetError",
     "UnknownOptionError",
     "build_coordination_outcome",
