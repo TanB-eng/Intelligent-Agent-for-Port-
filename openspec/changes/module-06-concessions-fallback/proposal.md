@@ -9,7 +9,7 @@ Module 05 currently terminates a non-consensus multi-agent run with immediate de
 - Extend Module 04's public `CandidateService` boundary with concession-aware regeneration that keeps the original `ReferencePreferenceSet` for strict scoring, uses effective actions only for generation, records supersession/concession lineage, and returns deterministic infeasibility when no option survives.
 - Extend Module 05's published single-round/persistence behavior to accept rounds 1 and 2, persist one response batch per candidate set, and reuse the unchanged deterministic fallback algorithm.
 - Extend Module 03's strategy-executor registry with deterministic provider priority so Module 06 can replace the Module 05 single-round `multi_agent` slice without an import cycle, and compose the Module 06 read bundle into `RunDetail` without direct table access or an HTTP/state-machine change.
-- Make Module 06 the final composition provider for the existing negotiation/report mounts, reusing Module 04/05 components and adding concession, supersession, effect, and infeasibility states.
+- Make Module 06 the final composition provider for the existing negotiation/report mounts, reusing Module 05 views, preserving Module 04 candidate ownership, and adding concession, published-ID supersession, effect, and infeasibility states.
 - Add Module 06 unit, integration, contract, backend smoke, and Playwright coverage; retain all Module 00–05 cumulative smoke and Module 02 golden-hash gates.
 - No new HTTP routes, dependencies, migrations framework, model provider, scheduling rules, candidate truncation rules, fallback ordering, SSE/checkpoint/recovery behavior, or time-budget behavior.
 

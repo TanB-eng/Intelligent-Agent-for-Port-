@@ -96,7 +96,7 @@ A new Module 06 response table was rejected because response ownership belongs t
 
 ### 7. Module 06 takes over final mount composition without transferring component ownership
 
-Module 06 publishes the unique descriptors for `/negotiation` and `/reports`. Its pages compose exported Module 04/05 components with Module 06 concession/effect/infeasible sections. Module 05's descriptor export is disabled when the Module 06 production feature is present, while its reusable pages/components and tests remain owned by Module 05.
+Module 06 publishes the unique descriptors for `/negotiation` and `/reports`. Its pages compose exported Module 05 views with Module 06 concession/effect/infeasible sections. The run-detail contract does not publish the full Module 04 workspace, so Module 06 preserves Module 04 candidate component ownership and renders only the published source/result candidate-set IDs rather than fabricating candidate cards. Module 05's descriptor export is disabled when the Module 06 production feature is present, while its reusable pages/components and tests remain owned by Module 05.
 
 The implementation will use the smallest static handoff supported by the current build, not a new generic nested-slot framework. Module 00 mounted flags stay true, so D-038 platform smoke is untouched.
 

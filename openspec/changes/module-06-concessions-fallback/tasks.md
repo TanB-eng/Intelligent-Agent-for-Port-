@@ -45,14 +45,14 @@
 
 ## 4. Negotiation and Report Composition UI
 
-- [ ] 4.1 Add frontend tests that fail on duplicate `/negotiation` or `/reports` providers and prove Module 06 can compose exported Module 04/05 views at the unchanged mount paths.
-- [ ] 4.2 Perform the minimal Module 05 route-descriptor handoff while retaining its reusable components/pages and first-round-only rendering tests.
-- [ ] 4.3 Create typed Module 06 frontend models/adapters using only contract fields; add tests for absent, pending, first-round-only, second-round, fallback, and infeasible states.
-- [ ] 4.4 Write component tests for concession owner/target/patch/conflict display, selected/applied state, superseded candidate marking, and distinct “引擎预估”/“重算结果” labels.
-- [ ] 4.5 Implement the Module 06 concession timeline/effect/supersession components without hard-coded business numbers or parsed error text.
-- [ ] 4.6 Write report tests proving round-two deterministic fallback is self-labeled with objections/concessions and business infeasibility renders no consensus claim or Gantt.
-- [ ] 4.7 Implement Module 06 negotiation/report composition pages and unique route descriptors, reusing Module 04/05 components and leaving D-038 mounted flags unchanged.
-- [ ] 4.8 Run focused frontend tests and production build, then commit the verified UI-composition group with the change ID.
+- [x] 4.1 Add frontend tests that fail on duplicate `/negotiation` or `/reports` providers and prove Module 06 composes exported Module 05 views while preserving Module 04 workspace ownership at the unchanged mount paths.
+- [x] 4.2 Perform the minimal Module 05 route-descriptor handoff while retaining its reusable components/pages and first-round-only rendering tests.
+- [x] 4.3 Create typed Module 06 frontend models/adapters using only contract fields; add tests for absent, pending, first-round-only, second-round, fallback, and infeasible states.
+- [x] 4.4 Write component tests for concession owner/target/patch/conflict display, selected/applied state, superseded candidate marking, and distinct “引擎预估”/“重算结果” labels.
+- [x] 4.5 Implement the Module 06 concession timeline/effect/supersession components without hard-coded business numbers or parsed error text.
+- [x] 4.6 Write report tests proving round-two deterministic fallback is self-labeled with objections/concessions and business infeasibility renders no consensus claim or Gantt.
+- [x] 4.7 Implement Module 06 negotiation/report composition pages and unique route descriptors, reusing Module 05 components, rendering only published Module 04 lineage IDs, and leaving D-038 mounted flags unchanged.
+- [x] 4.8 Run focused frontend tests and production build, then commit the verified UI-composition group with the change ID.
 
 ## 5. Integration, Acceptance, and Cumulative Smoke
 

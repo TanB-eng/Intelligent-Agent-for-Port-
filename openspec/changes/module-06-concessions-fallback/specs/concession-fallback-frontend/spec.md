@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Module 06 composes the existing negotiation and report mounts
-Module 06 SHALL be the only final route-descriptor provider for `/negotiation` and `/reports`, SHALL reuse the exported Module 04 candidate and Module 05 negotiation/report components, and SHALL preserve the existing stable paths, shell navigation, and mounted-state truth.
+Module 06 SHALL be the only final route-descriptor provider for `/negotiation` and `/reports`, SHALL reuse the exported Module 05 negotiation/report components, SHALL preserve Module 04 candidate component ownership without reconstructing an unpublished workspace, and SHALL preserve the existing stable paths, shell navigation, and mounted-state truth.
 
 #### Scenario: Frontend discovery runs with Module 06
 - **WHEN** production route descriptors are discovered
@@ -9,7 +9,7 @@ Module 06 SHALL be the only final route-descriptor provider for `/negotiation` a
 
 #### Scenario: Earlier views are rendered inside the composition
 - **WHEN** a first-round-only completed run is opened
-- **THEN** the same Module 05 response, selection, outcome, replay, and report content remains visible without concession-only placeholders being presented as real data
+- **THEN** the same Module 05 response, selection, outcome, replay, and report content remains visible without concession-only placeholders or fabricated Module 04 candidate data being presented as real data
 
 ### Requirement: Negotiation view shows concession and supersession provenance
 The negotiation composition SHALL render each offered/selected/applied concession with owner, target action, patch type, source conflict, candidate-set lineage, and separate engine-predicted versus recomputed realized effects, and SHALL render superseded options as non-current audit records.
@@ -50,4 +50,3 @@ Module 06 SHALL add cheap backend smoke and Playwright journeys for a successful
 #### Scenario: Module 06 completion gate runs
 - **WHEN** implementation is proposed for verification
 - **THEN** the concession and infeasible journeys plus all prior cumulative suites pass with zero unexplained boundary files
-

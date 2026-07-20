@@ -32,7 +32,7 @@
 
 ## 5. 前端页面/组件
 
-本模块拥有 `web/src/features/concessions_fallback/` 中的让步节点、选择摘要、引擎预估/重算结果对比、旧候选失效标记和不可行诊断组件。Module 06 接管既有 `/negotiation` 与 `/reports` 的最终组合 provider，复用 Module 04 候选组件及 Module 05 时间线/报告组件；Module 05 保留组件所有权但不再单独发布同一挂载描述符。D-038 的两个挂载状态已为 `mounted=true`，本模块不再修改平台 smoke。
+本模块拥有 `web/src/features/concessions_fallback/` 中的让步节点、选择摘要、引擎预估/重算结果对比、旧候选集合 ID 失效标记和不可行诊断组件。Module 06 接管既有 `/negotiation` 与 `/reports` 的最终组合 provider，复用 Module 05 时间线/报告组件；RunDetail 未发布完整 Module 04 工作区，因此 Module 06 保持 Module 04 候选组件所有权且不伪造候选卡片，只展示已发布的来源/结果集合 ID。Module 05 保留组件所有权但不再单独发布同一挂载描述符。D-038 的两个挂载状态已为 `mounted=true`，本模块不再修改平台 smoke。
 
 ## 6. 后端 API
 

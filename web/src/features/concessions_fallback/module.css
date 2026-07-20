@@ -1,0 +1,12 @@
+.concession-composition { display: grid; gap: 20px; }
+.concession-panel { margin-top: 20px; }
+.concession-panel > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.concession-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.concession-grid dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
+.concession-grid dt { color: #7d8ea3; }
+.concession-grid dd { margin: 0; overflow-wrap: anywhere; }
+.lineage-card { margin-bottom: 14px; border-style: dashed; }
+.effect-row { display: grid; gap: 5px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(125, 142, 163, .22); }
+.effect-row span { display: flex; justify-content: space-between; gap: 12px; }
+.infeasible-panel { display: grid; gap: 16px; }
+.infeasible-panel .ant-card-body > div { display: flex; gap: 14px; margin: 8px 0; }
