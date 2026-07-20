@@ -39,3 +39,12 @@ def test_public_exports_do_not_expose_persistence_internals() -> None:
     assert "RunEventWriter" in public.__all__
     assert "Database" not in public.__all__
     assert "RunRow" not in public.__all__
+
+
+def test_run_detail_module06_fields_have_typed_empty_defaults() -> None:
+    from app.modules.run_api_frontend.models import RunDetail
+
+    fields = RunDetail.model_fields
+    assert fields["concessions"].default == ()
+    assert fields["concession_batch_result"].default is None
+    assert fields["two_round_coordination_result"].default is None

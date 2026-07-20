@@ -8,7 +8,13 @@ from .runtime import build_default_runtime
 
 _run_service = get_default_run_service()
 _runtime = build_default_runtime(_run_service.persistence, _run_service.events)
-_run_service.register_strategy_executor("multi_agent", _runtime, _runtime)
+_run_service.register_strategy_executor(
+    "multi_agent",
+    _runtime,
+    _runtime,
+    priority=5,
+    owner_module="module-05-consensus-selection",
+)
 
 ROUTER_DESCRIPTOR = RouterDescriptor(
     module_id="consensus-selection",

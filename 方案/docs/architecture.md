@@ -2,7 +2,7 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.4
+Version: 1.5
 ```
 
 版本来源：以 v2.2.1 架构为主干，合并 55/85 秒预算、哈希规范、状态机和让步裁决；冲突时以 `decisions.md` 为准。
@@ -328,5 +328,7 @@ server/data/scenarios/ 版本化场景与数据来源说明
 模块默认拥有 `server/app/modules/<module>/`、`web/src/features/<module>/`、`tests/unit/<module>/`、`tests/integration/<module>/`、`tests/smoke/<module>/`。Module 00 另拥有根配置、应用入口、锁文件、四个固定前端挂载点和稳定模块注册器；后续模块通过自己目录内的 router/route descriptor 注册，不直接修改其他模块文件。后端按模块导入路径字典序加载，前端按 `moduleId`、`routeId`、文件路径字典序加载；重复 ID、重复 method/path 或重复前端挂载点必须启动/构建失败，详细字段规则以平台公共契约为准。
 
 根依赖清单与锁文件仍由 Module 00 唯一拥有。后续模块只有在其章程和已获人工批准的 OpenSpec tasks 同时列明“技术栈已批准的依赖、精确清单/锁文件和最小变更范围”时，才可把这些文件作为受控共享文件更新；允许的改动仅限增加/移除该模块直接需要的已批准依赖并机械重生成锁文件，不转移文件所有权，也不得借机修改应用入口、构建策略或无关依赖。Module 03 的受控范围仅为 `server/pyproject.toml`、`server/uv.lock` 中的 SQLAlchemy/aiosqlite，以及 `web/package.json`、`web/package-lock.json` 中的 ECharts。
+
+Module 06 的组合接管不允许前序模块反向导入后序模块。Module 03 的策略 executor 注册以显式优先级选择 provider：Module 05 提供优先级5的基础单轮 `multi_agent`，Module 06 提供优先级6的两轮组合，最高优先级并列必须启动失败。前端由 Module 06 接管 `/negotiation` 与 `/reports` 的最终 route provider 并组合 Module 04/05 已发布组件；Module 05 保留页面组件所有权但不再重复登记同一挂载。该受控交接只允许修改 Module 06 章程第9节列出的公共边缘文件，不能改变 HTTP 路径、Module 03 表/状态机、Module 04 候选算法或 Module 05 兜底排序。
 
 引擎（纯函数、可确定性测试）与智能体层（模型调用）物理分离；任何模型输出进入引擎前必须经 Pydantic 闭集校验。公共组合规则需要变化时，先做契约影响分析；不能在当前模块中越界修改前序模块内部文件。

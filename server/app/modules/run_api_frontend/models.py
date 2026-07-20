@@ -130,6 +130,9 @@ class RunDetail(RunSummary):
     negotiation_responses: tuple[dict[str, Any], ...] = ()
     coordination_outcome: dict[str, Any] | None = None
     decision_trace: dict[str, Any] | None = None
+    concessions: tuple[dict[str, Any], ...] = ()
+    concession_batch_result: dict[str, Any] | None = None
+    two_round_coordination_result: dict[str, Any] | None = None
     last_event_seq: int = Field(ge=0)
     pause_reason: str | None
     failure: ApiErrorBody | None

@@ -51,6 +51,31 @@ def test_owned_schema_atomic_round_trip_and_retry(tmp_path: Path) -> None:
         assert await repository.save_responses("run-1", batch) == stored
         assert await repository.list_responses("run-1") == stored
 
+        second = tuple(
+            item.model_copy(
+                update={
+                    "response_id": f"response-round2-{item.agent_role}",
+                    "round_index": 2,
+                    "candidate_set_id": "set-2",
+                }
+            )
+            for item in batch
+        )
+        stored_second = await repository.save_responses("run-1", second)
+        assert stored_second == second
+        assert await repository.save_responses("run-1", second) == second
+        assert tuple(
+            (item.round_index, item.agent_role)
+            for item in await repository.list_responses("run-1")
+        ) == (
+            (1, "port"),
+            (1, "carrier"),
+            (1, "cargo_owner"),
+            (2, "port"),
+            (2, "carrier"),
+            (2, "cargo_owner"),
+        )
+
         changed = list(batch)
         changed[0] = changed[0].model_copy(update={"acceptable_option_ids": ()})
         with pytest.raises(ValueError):

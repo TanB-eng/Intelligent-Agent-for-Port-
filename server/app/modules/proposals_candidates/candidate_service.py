@@ -1,8 +1,10 @@
+from collections.abc import Mapping
 from typing import Any, Protocol
 
 from app.modules.deterministic_engine import (
     ExpectedHashes,
     RecoveryPlan,
+    SimulationResult,
     build_schedule,
     replay,
     simulate,
@@ -16,6 +18,9 @@ from .models import (
     CandidateEvaluation,
     CandidateSet,
     ProposalCandidateWorkspace,
+    AgentProposal,
+    AgentRole,
+    ProposalAction,
     ReferencePreferenceSet,
     ResolutionOption,
 )
@@ -29,6 +34,7 @@ class CandidateRepository(Protocol):
     async def list_proposals(self, run_id: str): ...
     async def list_conflicts(self, run_id: str): ...
     async def list_evaluations(self, candidate_set_id: str): ...
+    async def get_reference_set(self, reference_preference_set_id: str): ...
 
 
 class CandidateEventWriter(Protocol):
@@ -70,20 +76,88 @@ class CandidateService:
         *,
         round_index: int,
     ) -> CandidateSet:
-        conflicts = self._detector.detect(snapshot, reference)
-        policies = self._enumerator.enumerate(snapshot, reference)
+        candidate_set, _ = await self._generate(
+            run_id,
+            snapshot,
+            generation_reference=reference,
+            scoring_reference=reference,
+            round_index=round_index,
+            supersedes_candidate_set_id=None,
+            concession_ids=(),
+        )
+        return candidate_set
+
+    async def regenerate_after_concessions(
+        self,
+        run_id: str,
+        snapshot: ScenarioSnapshot,
+        reference: ReferencePreferenceSet,
+        effective_actions_by_role: Mapping[AgentRole, tuple[ProposalAction, ...]],
+        *,
+        supersedes_candidate_set_id: str,
+        concession_ids: tuple[str, ...],
+    ) -> tuple[CandidateSet, SimulationResult | None]:
+        current = await self.get_current_set(run_id, 1)
+        if current is None or current.candidate_set_id != supersedes_candidate_set_id:
+            raise CandidateIntegrityError("superseded candidate set is not current")
+        archived = await self._repository.get_reference_set(
+            reference.reference_preference_set_id
+        )
+        if archived is None or archived != reference:
+            raise CandidateIntegrityError("reference preference set mismatch")
+        if set(effective_actions_by_role) != set(reference.proposals_by_role):
+            raise CandidateIntegrityError("effective actions require all roles")
+        effective_proposals: dict[AgentRole, AgentProposal] = {
+            role: reference.proposals_by_role[role].model_copy(
+                update={"actions": tuple(effective_actions_by_role[role])}
+            )
+            for role in reference.proposals_by_role
+        }
+        effective_reference = reference.model_copy(
+            update={"proposals_by_role": effective_proposals}
+        )
+        candidate_set, diagnostic = await self._generate(
+            run_id,
+            snapshot,
+            generation_reference=effective_reference,
+            scoring_reference=reference,
+            round_index=2,
+            supersedes_candidate_set_id=supersedes_candidate_set_id,
+            concession_ids=tuple(sorted(set(concession_ids))),
+        )
+        if not candidate_set.options and diagnostic is None:
+            raise CandidateIntegrityError("empty regeneration lacks infeasible diagnostic")
+        return candidate_set, diagnostic
+
+    async def _generate(
+        self,
+        run_id: str,
+        snapshot: ScenarioSnapshot,
+        *,
+        generation_reference: ReferencePreferenceSet,
+        scoring_reference: ReferencePreferenceSet,
+        round_index: int,
+        supersedes_candidate_set_id: str | None,
+        concession_ids: tuple[str, ...],
+    ) -> tuple[CandidateSet, SimulationResult | None]:
+        conflicts = self._detector.detect(snapshot, generation_reference)
+        policies = self._enumerator.enumerate(snapshot, generation_reference)
         evaluations = []
         for policy in policies:
             schedule = build_schedule(snapshot, policy)
             result = simulate(snapshot, schedule)
             counts = (
-                self._scorer.score(snapshot, policy, result.plan, reference)
+                self._scorer.score(snapshot, policy, result.plan, scoring_reference)
                 if result.feasible and result.plan is not None
                 else {"port": None, "carrier": None, "cargo_owner": None}
             )
             evaluations.append(
                 CandidateEvaluation(
-                    candidate_id=f"candidate-{policy.policy_hash[:16]}",
+                    candidate_id=(
+                        f"candidate-{policy.policy_hash[:16]}"
+                        if round_index == 1
+                        else f"candidate-r2-{policy.policy_hash[:16]}"
+                    ),
                     policy=policy,
                     result=result,
                     role_preference_counts=counts,
@@ -100,7 +174,7 @@ class CandidateService:
         action_ids = tuple(
             sorted(
                 action.action_id
-                for proposal in reference.proposals_by_role.values()
+                for proposal in generation_reference.proposals_by_role.values()
                 for action in proposal.actions
             )
         )
@@ -110,6 +184,8 @@ class CandidateService:
                 "round_index": round_index,
                 "policy_hashes": [item.policy.policy_hash for item in retained],
                 "action_ids": action_ids,
+                "supersedes_candidate_set_id": supersedes_candidate_set_id,
+                "concession_ids": concession_ids,
             }
         )
         candidate_set_id = f"set-{set_hash[:16]}"
@@ -131,7 +207,11 @@ class CandidateService:
                 raise CandidateIntegrityError("candidate replay hash mismatch")
             options.append(
                 ResolutionOption(
-                    option_id=f"option-{item.policy.policy_hash[:16]}",
+                    option_id=(
+                        f"option-{item.policy.policy_hash[:16]}"
+                        if round_index == 1
+                        else f"option-r2-{item.policy.policy_hash[:16]}"
+                    ),
                     candidate_set_id=candidate_set_id,
                     policy=item.policy,
                     plan=plan,
@@ -145,9 +225,9 @@ class CandidateService:
             candidate_set_id=candidate_set_id,
             round_index=round_index,
             options=tuple(sorted(options, key=lambda item: item.option_id)),
-            supersedes_candidate_set_id=None if round_index == 1 else "pending-previous",
+            supersedes_candidate_set_id=supersedes_candidate_set_id,
             created_from_action_ids=action_ids,
-            created_from_concession_ids=(),
+            created_from_concession_ids=concession_ids,
         )
         await self._repository.publish_candidate_set(
             run_id=run_id,
@@ -157,7 +237,7 @@ class CandidateService:
         )
         await self._events.append(
             run_id,
-            "build_and_simulate_candidates",
+            "build_and_simulate_candidates" if round_index == 1 else "regenerate_candidates",
             "candidate_set_created",
             "候选集合已生成",
             {
@@ -166,7 +246,15 @@ class CandidateService:
                 "conflict_ids": [item.conflict_id for item in conflicts],
             },
         )
-        return candidate_set
+        diagnostic = next(
+            (
+                item.result
+                for item in sorted(final_evaluations, key=lambda value: value.candidate_id)
+                if not item.result.feasible
+            ),
+            None,
+        )
+        return candidate_set, diagnostic
 
     async def get_current_set(self, run_id: str, round_index: int = 1):
         return await self._repository.get_candidate_set(run_id, round_index)

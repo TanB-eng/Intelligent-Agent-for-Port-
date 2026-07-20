@@ -161,3 +161,105 @@ def test_service_rejects_future_strategy_before_persistence(tmp_path: Path) -> N
         await database.dispose()
 
     asyncio.run(exercise())
+
+
+def test_strategy_provider_priority_is_order_independent_and_ties_fail(
+    tmp_path: Path,
+) -> None:
+    from app.modules.run_api_frontend.persistence import Database
+    from app.modules.run_api_frontend.service import RunService
+    from app.modules.run_api_frontend.writer import DatabaseWriter
+
+    class Provider:
+        async def __call__(self, run_id, snapshot):
+            raise AssertionError("not executed by this registration test")
+
+        async def read_bundle(self, run_id):
+            return None
+
+    database = Database(tmp_path / "app.db")
+    service = RunService(
+        ScenarioService(SCENARIOS), database, DatabaseWriter(database)
+    )
+    low = Provider()
+    high = Provider()
+    service.register_strategy_executor(
+        "multi_agent", high, high, priority=6, owner_module="module-06"
+    )
+    service.register_strategy_executor(
+        "multi_agent", low, low, priority=5, owner_module="module-05"
+    )
+    assert service._strategy_executors["multi_agent"] is high
+    assert service._coordination_readers["multi_agent"] is high
+
+    with pytest.raises(ValueError, match="priority"):
+        service.register_strategy_executor(
+            "multi_agent", Provider(), Provider(), priority=6, owner_module="duplicate"
+        )
+    asyncio.run(database.dispose())
+
+
+def test_run_detail_composes_registered_module_result_bundle(tmp_path: Path) -> None:
+    from app.modules.run_api_frontend.models import CreateRunRequest, StrategyExecutionResult
+    from app.modules.run_api_frontend.persistence import Database
+    from app.modules.run_api_frontend.service import RunService
+    from app.modules.run_api_frontend.writer import DatabaseWriter
+    from app.modules.deterministic_engine import build_fcfs_policy, build_schedule, simulate
+
+    class Provider:
+        def __init__(self) -> None:
+            self.bundle = None
+
+        async def __call__(self, run_id, snapshot):
+            policy = build_fcfs_policy(snapshot)
+            result = simulate(snapshot, build_schedule(snapshot, policy))
+            self.bundle = {
+                "selected_option": None,
+                "negotiation_responses": (),
+                "coordination_outcome": None,
+                "decision_trace": None,
+                "concessions": ({"concession_id": "concession-2"}, {"concession_id": "concession-1"}),
+                "concession_batch_result": {"applied": True},
+                "two_round_coordination_result": {"status": "selected"},
+            }
+            return StrategyExecutionResult(
+                result=result,
+                selection_mode="deterministic_fallback",
+            )
+
+        async def read_bundle(self, run_id):
+            return self.bundle
+
+    async def exercise() -> None:
+        database = Database(tmp_path / "app.db")
+        service = RunService(
+            ScenarioService(SCENARIOS), database, DatabaseWriter(database)
+        )
+        provider = Provider()
+        service.register_strategy_executor(
+            "multi_agent", provider, provider, priority=6, owner_module="module-06"
+        )
+        await service.start()
+        created = await service.create_run(
+            CreateRunRequest(
+                scenario_id="competition-main",
+                overrides=ScenarioOverrides(
+                    closure_minutes=480,
+                    closed_berth_ids=(),
+                    available_crane_count=4,
+                ),
+                strategy="multi_agent",
+                reference_preference_set_id=None,
+            )
+        )
+        detail = await service.wait_for_terminal(created.run_id)
+        assert tuple(item["concession_id"] for item in detail.concessions) == (
+            "concession-1",
+            "concession-2",
+        )
+        assert detail.concession_batch_result == {"applied": True}
+        assert detail.two_round_coordination_result == {"status": "selected"}
+        await service.stop()
+        await database.dispose()
+
+    asyncio.run(exercise())

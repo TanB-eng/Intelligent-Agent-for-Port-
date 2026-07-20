@@ -45,6 +45,9 @@ async def read_run(database: Database, run_id: str) -> RunDetail | None:
             negotiation_responses=(),
             coordination_outcome=None,
             decision_trace=None,
+            concessions=(),
+            concession_batch_result=None,
+            two_round_coordination_result=None,
             last_event_seq=last_seq or 0,
             pause_reason=row.pause_reason,
             failure=(

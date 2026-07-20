@@ -1,4 +1,4 @@
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from app.modules.deterministic_engine import ExpectedHashes, ReplayResult, replay
 from app.modules.proposals_candidates import ResolutionOption
@@ -81,7 +81,7 @@ class SingleRoundSubgraph:
         self,
         run_id: str,
         *,
-        round_index: int = 1,
+        round_index: Literal[1, 2] = 1,
         fallback_on_no_consensus: bool,
     ) -> SingleRoundResult:
         workspace, responses = await self._consensus.collect(

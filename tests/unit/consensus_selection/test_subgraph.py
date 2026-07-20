@@ -155,3 +155,19 @@ def test_replay_verifier_rejects_null_foreign_and_each_hash_tamper() -> None:
     for field in ("policy_hash", "plan_hash", "metrics_hash"):
         with pytest.raises(ReplayIntegrityError):
             verifier.verify(snapshot(), selected.model_copy(update={field: "f" * 64}))
+
+
+def test_subgraph_rejects_round_outside_closed_set_before_evaluation() -> None:
+    from app.modules.consensus_selection import ResponseBatchError
+
+    accepted = {role: ("option-1",) for role in ROLES}
+    graph, evaluator, _, _ = make_graph(workspace("option-1"), accepted)
+    with pytest.raises(ResponseBatchError, match="round"):
+        asyncio.run(
+            graph.run(
+                "run-1",
+                round_index=3,
+                fallback_on_no_consensus=False,
+            )
+        )
+    assert evaluator.calls == []

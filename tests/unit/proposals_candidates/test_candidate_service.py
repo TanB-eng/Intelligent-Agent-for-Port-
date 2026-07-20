@@ -107,3 +107,128 @@ def test_candidate_service_publishes_explicit_empty_set() -> None:
         assert repository.published[0]["evaluations"] == ()
 
     asyncio.run(exercise())
+
+
+def test_concession_regeneration_uses_effective_actions_but_scores_original() -> None:
+    from app.modules.deterministic_engine import build_fcfs_policy
+    from app.modules.proposals_candidates.candidate_service import CandidateService
+
+    class Detector:
+        def __init__(self):
+            self.references = []
+
+        def detect(self, snapshot, reference):
+            self.references.append(reference)
+            return ()
+
+    class Enumerator:
+        def enumerate(self, snapshot, reference):
+            return (build_fcfs_policy(snapshot),)
+
+    class Scorer:
+        def __init__(self):
+            self.references = []
+
+        def score(self, snapshot, policy, plan, reference):
+            self.references.append(reference)
+            return {"port": None, "carrier": None, "cargo_owner": None}
+
+    async def exercise() -> None:
+        snapshot = ScenarioService(SCENARIOS).get_scenario("competition-main")
+        original = reference(snapshot)
+        before = original.model_dump(mode="json")
+        effective = {
+            role: tuple(proposal.actions)
+            for role, proposal in original.proposals_by_role.items()
+        }
+        crane = next(
+            action
+            for action in effective["port"]
+            if action.action_id == "action-port-cranes"
+        )
+        relaxed = crane.model_copy(
+            update={
+                "parameters": crane.parameters.model_copy(
+                    update={"crane_count": crane.parameters.crane_count - 1}
+                )
+            }
+        )
+        effective["port"] = tuple(
+            relaxed if action.action_id == relaxed.action_id else action
+            for action in effective["port"]
+        )
+        repository = RecordingCandidateRepository()
+        repository.reference = original
+        detector = Detector()
+        scorer = Scorer()
+        service = CandidateService(
+            repository,
+            RecordingEventWriter(),
+            detector=detector,
+            enumerator=Enumerator(),
+            scorer=scorer,
+        )
+        first = await service.generate("run-1", snapshot, original, round_index=1)
+        second, diagnostic = await service.regenerate_after_concessions(
+            "run-1",
+            snapshot,
+            original,
+            effective,
+            supersedes_candidate_set_id=first.candidate_set_id,
+            concession_ids=("concession-2", "concession-1", "concession-1"),
+        )
+        assert original.model_dump(mode="json") == before
+        assert detector.references[-1].proposals_by_role["port"].actions != original.proposals_by_role["port"].actions
+        assert scorer.references[-1] is original
+        assert second.round_index == 2
+        assert second.supersedes_candidate_set_id == first.candidate_set_id
+        assert second.created_from_concession_ids == ("concession-1", "concession-2")
+        assert not ({item.option_id for item in first.options} & {item.option_id for item in second.options})
+        assert diagnostic is None
+
+    asyncio.run(exercise())
+
+
+def test_concession_regeneration_returns_deterministic_empty_diagnostic() -> None:
+    from app.modules.deterministic_engine import build_fcfs_policy
+    from app.modules.proposals_candidates.candidate_service import CandidateService
+
+    class NoConflicts:
+        def detect(self, snapshot, reference):
+            return ()
+
+    class FcfsOnly:
+        def enumerate(self, snapshot, reference):
+            return (build_fcfs_policy(snapshot),)
+
+    async def exercise() -> None:
+        snapshot = ScenarioService(SCENARIOS).get_scenario("regression-27")
+        original = reference(snapshot)
+        repository = RecordingCandidateRepository()
+        repository.reference = original
+        service = CandidateService(
+            repository,
+            RecordingEventWriter(),
+            detector=NoConflicts(),
+            enumerator=FcfsOnly(),
+        )
+        first = await service.generate("run-1", snapshot, original, round_index=1)
+        assert first.options == ()
+        effective = {
+            role: tuple(proposal.actions)
+            for role, proposal in original.proposals_by_role.items()
+        }
+        second, diagnostic = await service.regenerate_after_concessions(
+            "run-1",
+            snapshot,
+            original,
+            effective,
+            supersedes_candidate_set_id=first.candidate_set_id,
+            concession_ids=("concession-1",),
+        )
+        assert second.options == ()
+        assert diagnostic is not None
+        assert diagnostic.feasible is False
+        assert diagnostic.plan is None
+
+    asyncio.run(exercise())

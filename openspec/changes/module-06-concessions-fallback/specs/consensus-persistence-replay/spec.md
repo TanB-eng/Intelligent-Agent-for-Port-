@@ -1,0 +1,28 @@
+## MODIFIED Requirements
+
+### Requirement: Coordination outcome uses owned coordination semantics
+After selecting an option, the system SHALL derive `CoordinationOutcome` from all validated response rounds, selected mode, current strict preference counts, and the exact applied concessions; nullable role ratios SHALL remain N/A, active concessions SHALL not count as strict preference retention, and no coordination field SHALL enter `SimulationResult` or `metrics_hash`.
+
+#### Scenario: A fallback overrides objections after concessions
+- **WHEN** the round-two fallback option is rejected by two roles after one successful concession batch
+- **THEN** acceptance, objecting, overridden-objection, forced-selection, and applied-concession fields contain the exact integer values implied by both response rounds and the batch
+
+#### Scenario: A role has no applicable preference actions
+- **WHEN** its published strict preference count is null
+- **THEN** its satisfaction remains null and the minimum excludes that role
+
+#### Scenario: A conceded action appears in the final policy
+- **WHEN** the relaxed effective value is satisfied but the original value is not
+- **THEN** the concession is counted as applied and the original preference is not counted as retained
+
+### Requirement: Decision trace stores bounded references
+The system SHALL persist a `DecisionTrace` containing the run ID, both candidate-set/response-round references when present, proposal/conflict references, stable applied concession IDs, selection references, final three hashes, and committed event sequence bounds without copying full proposals, plans, patches, model prompts, or hidden reasoning.
+
+#### Scenario: Concession-assisted decision is traced
+- **WHEN** a valid round-two selected option passes replay
+- **THEN** the trace references both candidate sets, all six response IDs, the applied concession IDs, and the exact final option hashes while excluding large duplicated objects
+
+#### Scenario: First-round decision is traced
+- **WHEN** a valid first-round selected option passes replay without concessions
+- **THEN** the trace contains only first-round references and an empty concession reference list
+

@@ -176,6 +176,7 @@ class RecordingReferenceRepository:
 class RecordingCandidateRepository:
     def __init__(self) -> None:
         self.published = []
+        self.reference = None
 
     async def publish_candidate_set(self, **values):
         self.published.append(values)
@@ -197,3 +198,11 @@ class RecordingCandidateRepository:
 
     async def list_evaluations(self, candidate_set_id):
         return () if not self.published else self.published[-1]["evaluations"]
+
+    async def get_reference_set(self, reference_preference_set_id):
+        if (
+            self.reference is not None
+            and self.reference.reference_preference_set_id == reference_preference_set_id
+        ):
+            return self.reference
+        return None

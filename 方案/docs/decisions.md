@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 05 Planning
-Version: 1.8
+Status: Module 06 Planning
+Version: 1.9
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -131,3 +131,6 @@ Module 05 发布单轮评价、共识选择、确定性最小遗憾算法和可�
 
 **D-041 Module 04 发布唯一公共运行时构造 factory（2026-07-20 已实施并验证）**
 Module 04 在包根唯一发布异步 `create_candidate_runtime(gateway, events, proposal_model)`，由其内部私有 `ProposalCandidateRepository` 初始化自有 metadata，并只返回公开 `ProposalService`、`CandidateService` 实例。该 factory 是后续模块构造 Module 04 运行时的唯一公共路径；`ProposalCandidateRepository`、行模型和持久化子模块继续私有，消费方不得直接导入或绕过 factory。此为 Module 04 合同缺口修复，模式与 D-039 相同；跨所有权实现仅修改 `server/app/modules/proposals_candidates/__init__.py`，既有 Module 04 完整 unit/integration 套件 29/29 通过，未改变其他 Module 04 类、函数、语义或测试。
+
+**D-042 Module 06 通过高优先级组合 provider 接管两轮协调（2026-07-20 规划）**
+采用方案 A：Module 06 不修改或复制 Module 05 的兜底算法，而通过三个窄公共边缘完成组合。其一，Module 03 的策略 executor 注册增加显式整数优先级，同一策略选择最高优先级且最高并列启动失败；Module 05 以5登记基础单轮 `multi_agent`，Module 06 以6登记两轮组合，选择不依赖模块导入顺序，前序模块不反向导入后序模块；`RunDetail` 只经 `ConcessionService` 公开 read bundle 组合 Module 06 字段，不直接读其表。其二，D-041 factory 返回的 `CandidateService` 发布让步后重生成：原始 `ReferencePreferenceSet` 只用于严格偏好评分，有效动作只用于冲突/枚举，新集合记录旧集合与让步 lineage，空集合返回确定性不可行结果。其三，Module 05 `SingleRoundSubgraph` 明确支持 `round_index=1|2`，响应按 `(run_id,candidate_set_id,agent_role)` 分轮持久化，兜底排序保持不变。前端由 Module 06 成为 `/negotiation`、`/reports` 的最终组合 provider，复用 Module 04/05 组件并撤销 Module 05 的重复 route descriptor；D-038 mounted 状态不变。不采用让 Module 05 导入 Module 06 的方案 B（会形成反向依赖），也不采用 Module 06 复制候选/共识/页面的方案 C（会破坏唯一所有权）。上述均为待 `module-06-concessions-fallback` 人工实施批准的规划边界，不代表生产代码已修改。

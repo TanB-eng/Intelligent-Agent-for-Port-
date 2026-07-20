@@ -77,6 +77,9 @@ class RunService:
         self.events = RunEventWriter(writer)
         self._strategy_executors: dict[str, StrategyExecutor] = {}
         self._coordination_readers: dict[str, CoordinationReader] = {}
+        self._strategy_providers: dict[
+            str, dict[int, tuple[str, StrategyExecutor, CoordinationReader]]
+        ] = {}
         self.worker = RunWorker(self._execute)
 
     def register_strategy_executor(
@@ -84,13 +87,22 @@ class RunService:
         strategy: str,
         executor: StrategyExecutor,
         reader: CoordinationReader,
+        *,
+        priority: int = 0,
+        owner_module: str = "legacy",
     ) -> None:
-        if strategy != "multi_agent":
-            raise ValueError("only the multi_agent extension is supported")
-        if strategy in self._strategy_executors:
-            raise ValueError(f"strategy executor already registered: {strategy}")
-        self._strategy_executors[strategy] = executor
-        self._coordination_readers[strategy] = reader
+        if strategy not in {"single_agent", "multi_agent"}:
+            raise ValueError("only agent strategy extensions are supported")
+        providers = self._strategy_providers.setdefault(strategy, {})
+        if priority in providers:
+            raise ValueError(
+                f"strategy provider priority already registered: {strategy}/{priority}"
+            )
+        providers[priority] = (owner_module, executor, reader)
+        selected_priority = max(providers)
+        _, selected_executor, selected_reader = providers[selected_priority]
+        self._strategy_executors[strategy] = selected_executor
+        self._coordination_readers[strategy] = selected_reader
 
     async def start(self) -> None:
         await self.database.initialize()
@@ -199,6 +211,18 @@ class RunService:
                         ),
                         "coordination_outcome": bundle.get("coordination_outcome"),
                         "decision_trace": bundle.get("decision_trace"),
+                        "concessions": tuple(
+                            sorted(
+                                bundle.get("concessions", ()),
+                                key=lambda item: item["concession_id"],
+                            )
+                        ),
+                        "concession_batch_result": bundle.get(
+                            "concession_batch_result"
+                        ),
+                        "two_round_coordination_result": bundle.get(
+                            "two_round_coordination_result"
+                        ),
                         "selection_mode": (
                             bundle.get("selected_option") or {}
                         ).get("selection_mode", detail.selection_mode),

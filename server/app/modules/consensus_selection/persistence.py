@@ -56,11 +56,17 @@ class ConsensusRepository:
         self, run_id: str, responses: tuple[NegotiationResponse, ...]
     ) -> tuple[NegotiationResponse, ...]:
         ordered = tuple(sorted(responses, key=lambda item: _ROLE_ORDER[item.agent_role]))
+        if not ordered or len({item.candidate_set_id for item in ordered}) != 1:
+            raise ValueError("response batch must reference one candidate set")
+        candidate_set_id = ordered[0].candidate_set_id
 
         async def command(session):
             rows = (
                 await session.scalars(
-                    select(NegotiationResponseRow).where(NegotiationResponseRow.run_id == run_id)
+                    select(NegotiationResponseRow).where(
+                        NegotiationResponseRow.run_id == run_id,
+                        NegotiationResponseRow.candidate_set_id == candidate_set_id,
+                    )
                 )
             ).all()
             if rows:
@@ -99,7 +105,7 @@ class ConsensusRepository:
         return tuple(
             sorted(
                 (NegotiationResponse.model_validate(row.payload_json) for row in rows),
-                key=lambda item: _ROLE_ORDER[item.agent_role],
+                key=lambda item: (item.round_index, _ROLE_ORDER[item.agent_role]),
             )
         )
 

@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 05 Archived — Context Closed
-Version: 3.1
+Status: Module 06 Planned — Awaiting Implementation Approval
+Version: 3.2
 ```
 
 ## 当前阶段
 
-Module 05 已完成实施、累计回归、严格校验、边界审计、稳定 spec 同步和归档；OpenSpec 归档 ID 为 `2026-07-20-module-05-consensus-selection`。当前分支为 `codex/module-05-consensus-selection`，实施起点为 `23d3c78`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除。本上下文到此关闭，不启动 Module 06。
+Module 06 已获用户明确实施批准，当前通过 `/opsx:apply module-06-concessions-fallback` 执行63项 tasks。实施分支为 `codex/module-06-concessions-fallback`，边界起点为 `907c354`；CodeGraph 起始状态为 208 files / 2,069 nodes / 4,283 edges 且索引最新。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除。实施前基线：Module 00–05 unit+integration 分别16/53/126/14/29/22，累计 backend smoke 9，frontend Vitest 15 files/48 tests，production build 2078 modules，完整 Playwright 9，全部通过。
 
 ## 已完成
 
@@ -54,8 +54,24 @@ Module 05 已完成实施、累计回归、严格校验、边界审计、稳定 
 - 2026-07-20：Module 05 最终回归通过：Module 00–05 unit+integration 分别 16/53/126/14/29/22，累计 backend smoke 9，frontend Vitest 15 files/48 tests，production build 2078 modules，完整 Playwright 9；Module 02 golden oracle 5/5 且三哈希不变。同步后 OpenSpec 全库 strict 22/22；61个边界 diff 路径中2个为起点前已存在且明确保留的 superpowers 删除，未授权路径0。
 - 2026-07-20：用户明确确认归档并追认 D-038 `/negotiation`、`/reports` mounted 翻转；`openspec archive module-05-consensus-selection -y --skip-specs` 将已同步 change 归档为 `2026-07-20-module-05-consensus-selection`，未重复应用稳定 specs，未触碰保留的无关工作树项目。
 - 2026-07-20：归档后 active changes 为空，OpenSpec stable specs strict 21/21，归档 tasks 60/60，23条 delta requirements 与稳定 specs 零差异；archive-aware 边界审计为68个路径、2个保留的既有无关删除、0个未授权路径。
+- 2026-07-20：启动 Module 06 规划。章程边界门确认唯一目标为让步后的两轮组合，唯一业务表为 `concessions`，直接依赖仅00/03/04/05；新增 D-042，选择高优先级 strategy provider 与 Module 06 最终 route composition，拒绝前序模块反向导入和候选/共识/UI 复制。契约总版本递增至2.5，第5/6节递增至1.4，补齐 Module 03 provider 优先级、Module 04 原始评分/有效动作分离的重生成、Module 05 两轮响应持久化及 Module 06 `TwoRoundCoordinationResult`。
+- 2026-07-20：创建 OpenSpec change `module-06-concessions-fallback`，生成 proposal、3份新 capability specs、5份既有 capability delta specs、design 和63项未开始 tasks。change strict validation 1/1通过；未运行 apply，未修改生产代码、测试、依赖或数据库。
+- 2026-07-20：用户明确批准 Module 06 tasks 与 `/opsx:apply`。创建分支 `codex/module-06-concessions-fallback`，实施起点固定为 `907c354`；保留两项 superpowers 文档删除及 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/`。实施前基线为 Module 00–05 unit+integration 16/53/126/14/29/22、累计 backend smoke 9、frontend 15 files/48 tests、build 2078 modules、Playwright 9，全部通过。
 
 ## 验证结果
+
+Module 06 规划门：
+
+```text
+openspec status --change module-06-concessions-fallback --json
+proposal/specs/design/tasks = 4/4 done
+tasks = 63 unchecked, 0 checked
+
+openspec validate module-06-concessions-fallback --strict --json
+1 passed, 0 failed
+
+Production/test/database files changed: 0
+```
 
 Module 05 最终验证：
 
@@ -225,11 +241,11 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-无阻塞；Module 05 已归档且本上下文关闭。
+人工实施审批门：必须等待用户明确批准 OpenSpec tasks 与实施摘要后才能运行 `/opsx:apply` 或写生产代码。
 
 ## 下一步
 
-停止当前上下文。Module 06 如需启动，必须在新上下文重新读取最新全局文档、Module 06 章程及其声明消费的公开契约。
+停止规划并等待用户明确批准 `module-06-concessions-fallback` 的63项 tasks。批准前只允许继续修改章程、契约和 OpenSpec 规划 artifacts。
 
 ---
 

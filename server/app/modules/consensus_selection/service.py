@@ -90,6 +90,8 @@ class ConsensusService:
         *,
         round_index: int = 1,
     ) -> tuple[ProposalCandidateWorkspace, tuple[NegotiationResponse, ...]]:
+        if round_index not in (1, 2):
+            raise ResponseBatchError("round_index must be 1 or 2")
         workspace = await candidates.get_workspace(run_id, round_index)
         if workspace is None:
             raise StaleCandidateSetError("candidate workspace is unavailable")
