@@ -166,6 +166,18 @@ class DecisionTrace(FrozenModel):
         return self
 
 
+class DecisionContext(FrozenModel):
+    candidate_set_ids: tuple[EntityId, ...] = ()
+    response_ids: tuple[EntityId, ...] = ()
+    concession_ids: tuple[EntityId, ...] = ()
+    event_seq_start: Annotated[StrictInt, Field(ge=1)] | None = None
+    applied_concession_count: Annotated[StrictInt, Field(ge=0)] = 0
+
+    _ids = field_validator(
+        "candidate_set_ids", "response_ids", "concession_ids", mode="before"
+    )(_stable_ids)
+
+
 class SingleRoundResult(FrozenModel):
     run_id: EntityId
     candidate_set_id: EntityId
@@ -173,6 +185,7 @@ class SingleRoundResult(FrozenModel):
     response_ids: tuple[EntityId, ...]
     consensus_set_option_ids: tuple[EntityId, ...]
     selected_option: SelectedOption | None
+    event_seq_start: Annotated[StrictInt, Field(ge=1)] | None
 
     _response_ids = field_validator("response_ids", "consensus_set_option_ids", mode="before")(_stable_ids)
 
@@ -182,4 +195,6 @@ class SingleRoundResult(FrozenModel):
             raise ValueError("selected status and selected_option must agree")
         if self.status == "empty_candidate_set" and self.response_ids:
             raise ValueError("empty candidate set cannot have responses")
+        if (self.status == "empty_candidate_set") != (self.event_seq_start is None):
+            raise ValueError("only an empty candidate set has no response event")
         return self

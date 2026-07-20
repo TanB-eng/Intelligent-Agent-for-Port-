@@ -121,6 +121,7 @@ def test_empty_and_interceptable_no_consensus_branches() -> None:
     result = asyncio.run(graph.run("run-1", fallback_on_no_consensus=False))
     assert result.status == "no_consensus"
     assert result.selected_option is None
+    assert result.event_seq_start == 1
     assert repository.decisions == []
 
 
@@ -140,6 +141,79 @@ def test_selected_branch_replays_persists_trace_and_events() -> None:
         "replay_passed",
         "report_finalized",
     ]
+
+
+def test_decision_context_combines_prior_references_and_concession_count() -> None:
+    from app.modules.consensus_selection import DecisionContext
+
+    accepted = {role: ("option-1",) for role in ROLES}
+    graph, _, repository, _ = make_graph(workspace("option-1"), accepted)
+    result = asyncio.run(
+        graph.run(
+            "run-1",
+            fallback_on_no_consensus=True,
+            decision_context=DecisionContext(
+                candidate_set_ids=("set-0",),
+                response_ids=("response-old",),
+                concession_ids=("concession-1",),
+                event_seq_start=1,
+                applied_concession_count=1,
+            ),
+        )
+    )
+
+    assert result.status == "selected"
+    trace = repository.decisions[0][2]
+    assert trace.candidate_set_ids == ("set-0", "set-1")
+    assert trace.response_ids == (
+        "response-cargo_owner",
+        "response-carrier",
+        "response-old",
+        "response-port",
+    )
+    assert trace.concession_ids == ("concession-1",)
+    assert trace.coordination_outcome.applied_concession_count == 1
+
+
+def test_intercepted_no_consensus_can_finalize_without_evaluating_again() -> None:
+    from app.modules.consensus_selection import DecisionContext, DeterministicFallback
+
+    view = workspace("option-1", "option-2")
+    no_common = {
+        "port": ("option-1",),
+        "carrier": ("option-2",),
+        "cargo_owner": (),
+    }
+    graph, evaluator, repository, _ = make_graph(view, no_common)
+    intercepted = asyncio.run(
+        graph.run("run-1", fallback_on_no_consensus=False)
+    )
+    responses = repository.responses
+    selected = DeterministicFallback().select(
+        view.candidate_set,
+        responses,
+        "no_consensus",
+    )
+
+    finalized = asyncio.run(
+        graph.finalize_selection(
+            "run-1",
+            view,
+            responses,
+            selected,
+            decision_context=DecisionContext(
+                candidate_set_ids=(intercepted.candidate_set_id,),
+                response_ids=intercepted.response_ids,
+                concession_ids=(),
+                event_seq_start=intercepted.event_seq_start,
+                applied_concession_count=0,
+            ),
+        )
+    )
+
+    assert finalized.status == "selected"
+    assert evaluator.calls == list(ROLES)
+    assert len(repository.decisions) == 1
 
 
 def test_replay_verifier_rejects_null_foreign_and_each_hash_tamper() -> None:

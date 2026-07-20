@@ -76,11 +76,11 @@
 本模块拥有《前后端对接文档》第6节的 Module 06 类型和 `TwoRoundCoordinationGraph` 组合语义。直接消费：
 
 - 第5节 `RunService`、`RunEventWriter`、`AppPersistenceGateway` 与策略 executor 注册契约；
-- Module 04 包根 D-041 `create_candidate_runtime(...)` 返回的 `CandidateService`，只调用公开工作区与让步后重生成方法；
+- Module 04 包根 D-041 `create_candidate_runtime(...)` 返回的 `CandidateService`，只调用公开工作区、首轮诊断生成与让步后重生成方法；
 - Module 05 `ConsensusService`、`SingleRoundSubgraph`、`DeterministicFallback`、`SelectedOption` 和 `CoordinationOutcome` 公共契约；
 - 经上述契约传递的 Module 01/02 值类型，不导入其模块内部实现。
 
-Module 04 的重生成必须把原始 `ReferencePreferenceSet` 用于严格偏好评分，把有效动作只用于冲突/枚举，并返回新集合或确定性的不可行 `SimulationResult`。Module 05 必须按 `(run_id, candidate_set_id, agent_role)` 保存两轮响应，公共列表按 `(round_index, agent_role)` 排序。
+Module 04 的 `generate_with_diagnostic(...)` 为第一轮空集合返回确定性不可行 `SimulationResult`；重生成必须把原始 `ReferencePreferenceSet` 用于严格偏好评分，把有效动作只用于冲突/枚举，并返回新集合或确定性的不可行 `SimulationResult`。Module 05 必须按 `(run_id, candidate_set_id, agent_role)` 保存两轮响应，公共列表按 `(round_index, agent_role)` 排序。
 
 ## 11. 依赖的前序模块
 

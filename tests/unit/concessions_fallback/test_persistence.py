@@ -4,6 +4,7 @@ from pathlib import Path
 from sqlalchemy import inspect
 
 from factories import snapshot, workspace
+from graph_fakes import infeasible_result
 
 
 def test_owned_schema_and_atomic_batch_round_trip(tmp_path: Path) -> None:
@@ -63,6 +64,27 @@ def test_owned_schema_and_atomic_batch_round_trip(tmp_path: Path) -> None:
         )
         bundle = await repository.read_bundle("run-1")
         assert bundle["concession_batch_result"]["result_candidate_set_id"] == "set-2"
+
+        from app.modules.concessions_fallback import TwoRoundCoordinationResult
+
+        infeasible = TwoRoundCoordinationResult(
+            run_id="run-without-concessions",
+            status="infeasible",
+            round_count=1,
+            candidate_set_id="set-empty",
+            superseded_candidate_set_id=None,
+            selected_option=None,
+            applied_concession_ids=(),
+            concession_batch_result=None,
+            result=infeasible_result(),
+        )
+        await service.save_coordination_result(
+            "run-without-concessions", infeasible
+        )
+        marker_bundle = await repository.read_bundle("run-without-concessions")
+        assert marker_bundle["concessions"] == ()
+        assert marker_bundle["concession_batch_result"] is None
+        assert marker_bundle["two_round_coordination_result"]["status"] == "infeasible"
         await writer.stop()
         await database.dispose()
 

@@ -212,8 +212,13 @@ def test_concession_regeneration_returns_deterministic_empty_diagnostic() -> Non
             detector=NoConflicts(),
             enumerator=FcfsOnly(),
         )
-        first = await service.generate("run-1", snapshot, original, round_index=1)
+        first, first_diagnostic = await service.generate_with_diagnostic(
+            "run-1", snapshot, original, round_index=1
+        )
         assert first.options == ()
+        assert first_diagnostic is not None
+        assert first_diagnostic.feasible is False
+        assert first_diagnostic.plan is None
         effective = {
             role: tuple(proposal.actions)
             for role, proposal in original.proposals_by_role.items()

@@ -106,6 +106,7 @@ def test_selection_outcome_trace_and_single_round_are_strict() -> None:
         response_ids=("response-port",),
         consensus_set_option_ids=(),
         selected_option=selected,
+        event_seq_start=1,
     )
     assert result.selected_option == selected
     with pytest.raises(ValidationError):

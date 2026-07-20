@@ -5,7 +5,13 @@ from app.modules.proposals_candidates import (
 )
 from app.modules.scenario_data import ScenarioSnapshot, canonical_json_sha256
 
-from .models import AgentRole, Concession, ConcessionBatchResult, ConcessionChoice
+from .models import (
+    AgentRole,
+    Concession,
+    ConcessionBatchResult,
+    ConcessionChoice,
+    TwoRoundCoordinationResult,
+)
 from .validation import ConcessionBatchValidator, ConcessionDomainError
 
 
@@ -18,6 +24,16 @@ class ConcessionService:
         await self.repository.initialize()
 
     async def generate(
+        self,
+        run_id: str,
+        workspace: ProposalCandidateWorkspace,
+        snapshot: ScenarioSnapshot,
+    ) -> tuple[Concession, ...]:
+        result = self.preview(run_id, workspace, snapshot)
+        await self.repository.save_generated(run_id, result)
+        return result
+
+    def preview(
         self,
         run_id: str,
         workspace: ProposalCandidateWorkspace,
@@ -60,9 +76,7 @@ class ConcessionService:
                         predicted_effect=predicted,
                     )
                 )
-        result = tuple(generated)
-        await self.repository.save_generated(run_id, result)
-        return result
+        return tuple(generated)
 
     async def list_for_run(self, run_id: str) -> tuple[Concession, ...]:
         return await self.repository.list_for_run(run_id)
@@ -149,6 +163,11 @@ class ConcessionService:
             result_candidate_set_id=result_candidate_set_id,
             realized_effect=realized_effect,
         )
+
+    async def save_coordination_result(
+        self, run_id: str, result: TwoRoundCoordinationResult
+    ) -> None:
+        await self.repository.save_coordination_result(run_id, result)
 
 
 def _patch_for_action(action, snapshot, cargo):

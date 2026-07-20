@@ -1,0 +1,192 @@
+import asyncio
+from types import SimpleNamespace
+
+from factories import reference, snapshot
+from graph_fakes import candidate_workspace, infeasible_result
+
+
+class ProposalService:
+    def __init__(self) -> None:
+        self.calls = []
+
+    async def collect_and_validate(self, run_id, frozen, *, repeat_index):
+        self.calls.append((run_id, frozen.snapshot_hash, repeat_index))
+        return reference()
+
+
+class TerminalGraph:
+    def __init__(self, value) -> None:
+        self.value = value
+        self.calls = []
+
+    async def run(self, run_id, frozen):
+        self.calls.append((run_id, frozen.snapshot_hash))
+        return self.value
+
+
+def test_runtime_returns_selected_or_infeasible_strategy_result(monkeypatch) -> None:
+    import app.modules.concessions_fallback.runtime as runtime_module
+    from app.modules.concessions_fallback import ConcessionRuntime, TwoRoundCoordinationResult
+    from app.modules.consensus_selection import SelectedOption
+
+    workspace = candidate_workspace("set-1", 1, "option-1")
+    option = workspace.candidate_set.options[0]
+    selected = SelectedOption(
+        option_id=option.option_id,
+        candidate_set_id="set-1",
+        selection_mode="consensus",
+        trigger_reason="single_consensus",
+        rationale="三方共同接受",
+        objecting_agents=(),
+        overridden_objections=(),
+        consensus_set_option_ids=(option.option_id,),
+    )
+    selected_terminal = TwoRoundCoordinationResult(
+        run_id="run-1",
+        status="selected",
+        round_count=1,
+        candidate_set_id="set-1",
+        superseded_candidate_set_id=None,
+        selected_option=selected,
+        applied_concession_ids=(),
+        concession_batch_result=None,
+        result=option.result,
+    )
+    infeasible_terminal = TwoRoundCoordinationResult(
+        run_id="run-2",
+        status="infeasible",
+        round_count=1,
+        candidate_set_id="set-empty",
+        superseded_candidate_set_id=None,
+        selected_option=None,
+        applied_concession_ids=(),
+        concession_batch_result=None,
+        result=infeasible_result(),
+    )
+
+    async def exercise(terminal):
+        proposal_service = ProposalService()
+        graph = TerminalGraph(terminal)
+        monkeypatch.setattr(
+            runtime_module,
+            "TwoRoundCoordinationGraph",
+            lambda **kwargs: graph,
+        )
+        runtime = ConcessionRuntime(
+            gateway=object(),
+            events=object(),
+            proposal_model=object(),
+            evaluator=object(),
+            coordinator=object(),
+            choice_provider=object(),
+        )
+        runtime._initialized = True
+        runtime._proposals = proposal_service
+        runtime._candidates = object()
+        runtime._consensus = object()
+        runtime._concessions = object()
+        result = await runtime(terminal.run_id, snapshot())
+        return result, proposal_service, graph
+
+    selected_result, proposal_service, graph = asyncio.run(exercise(selected_terminal))
+    assert selected_result.selection_mode == "consensus"
+    assert selected_result.result == option.result
+    assert proposal_service.calls[0][2] == 0
+    assert len(graph.calls) == 1
+
+    infeasible_strategy, _, _ = asyncio.run(exercise(infeasible_terminal))
+    assert infeasible_strategy.selection_mode is None
+    assert infeasible_strategy.result.feasible is False
+
+
+def test_runtime_read_bundle_combines_module05_and_module06_public_reads() -> None:
+    from app.modules.concessions_fallback import ConcessionRuntime
+
+    class ConsensusRepository:
+        async def get_selected(self, run_id):
+            return None
+
+        async def get_trace(self, run_id):
+            return None
+
+        async def list_responses(self, run_id):
+            return ()
+
+    class Concessions:
+        async def read_bundle(self, run_id):
+            return {
+                "concessions": (),
+                "concession_batch_result": None,
+                "two_round_coordination_result": {"status": "infeasible"},
+            }
+
+    async def exercise():
+        runtime = ConcessionRuntime(
+            gateway=object(),
+            events=object(),
+            proposal_model=object(),
+            evaluator=object(),
+            coordinator=object(),
+            choice_provider=object(),
+        )
+        runtime._initialized = True
+        runtime._repository = ConsensusRepository()
+        runtime._concessions = Concessions()
+        return await runtime.read_bundle("run-1")
+
+    bundle = asyncio.run(exercise())
+    assert bundle["negotiation_responses"] == []
+    assert bundle["two_round_coordination_result"]["status"] == "infeasible"
+
+
+def test_default_option_evaluator_previews_concessions_without_persisting() -> None:
+    from app.modules.concessions_fallback import (
+        OpenAIConcessionOptionEvaluator,
+    )
+    from graph_fakes import offered_concession
+
+    workspace = candidate_workspace("set-1", 1, "option-1")
+
+    class Client:
+        def __init__(self) -> None:
+            self.requests = []
+
+        async def complete(self, request):
+            self.requests.append(request)
+            return SimpleNamespace(
+                json_payload={
+                    "acceptable_option_ids": ["option-1"],
+                    "rejections": [],
+                    "selected_concession_id": "concession-port",
+                }
+            )
+
+    preview_calls = []
+
+    async def preview(value):
+        preview_calls.append(value.candidate_set.candidate_set_id)
+        return (offered_concession(),)
+
+    async def exercise():
+        client = Client()
+        evaluator = OpenAIConcessionOptionEvaluator(client, preview)
+        response = await evaluator.evaluate("port", workspace)
+        return client, response
+
+    client, response = asyncio.run(exercise())
+    assert preview_calls == ["set-1"]
+    assert response.selected_concession_id == "concession-port"
+    assert client.requests[0].input_payload["concessions"][0]["concession_id"] == "concession-port"
+
+
+def test_router_declares_empty_descriptor_and_priority_six_registration() -> None:
+    from pathlib import Path
+
+    source = (
+        Path(__file__).resolve().parents[3]
+        / "server/app/modules/concessions_fallback/router.py"
+    ).read_text(encoding="utf-8")
+    assert "priority=6" in source
+    assert 'owner_module="module-06-concessions-fallback"' in source
+    assert "APIRouter()" in source
+    assert "@router." not in source

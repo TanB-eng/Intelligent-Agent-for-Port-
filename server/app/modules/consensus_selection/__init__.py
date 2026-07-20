@@ -2,6 +2,7 @@
 
 from .models import (
     CoordinationOutcome,
+    DecisionContext,
     DecisionTrace,
     NegotiationResponse,
     OverriddenObjection,
@@ -34,6 +35,7 @@ __all__ = [
     "ConsensusRuntime",
     "CoordinatorSelector",
     "CoordinationOutcome",
+    "DecisionContext",
     "DecisionTrace",
     "DeterministicFallback",
     "NegotiationResponse",

@@ -67,7 +67,7 @@ This prevents the subtle error of treating a conceded value as an originally sat
 
 ### 4. Module 04 owns regeneration persistence and infeasible diagnostics
 
-The new public regeneration method remains on the D-041-created `CandidateService`. It validates that the superseded set is the current round-one set, writes a fresh round-two set, makes option IDs candidate-set-local/fresh even for repeated policy hashes, records sorted concession lineage, and returns:
+The D-041-created `CandidateService` publishes `generate_with_diagnostic(...)` over the same private generation path so Module 06 can retain the deterministic engine diagnostic when the initial set is empty; existing `generate(...)` callers and return shape remain unchanged. The public regeneration method validates that the superseded set is the current round-one set, writes a fresh round-two set, makes option IDs candidate-set-local/fresh even for repeated policy hashes, records sorted concession lineage, and returns:
 
 - `(non_empty_set, null)` when formal options exist; or
 - `(empty_set, deterministic_infeasible_result)` when none exist.
@@ -91,6 +91,8 @@ The existing unique key `(run_id,candidate_set_id,agent_role)` already expresses
 `SingleRoundSubgraph.run` accepts the closed `Literal[1,2]`, calls `get_workspace` for that exact round, and forbids non-null `selected_concession_id` in round two. The fallback class and order remain byte-for-byte behaviorally unchanged.
 
 A new Module 06 response table was rejected because response ownership belongs to Module 05. Overwriting round-one rows was rejected because it destroys auditability and decision-trace provenance.
+
+`SingleRoundSubgraph` additionally publishes a backward-compatible optional `DecisionContext` and `finalize_selection(...)`. A no-consensus result exposes its response-event start seq; Module 06 can retrieve the already persisted workspace/responses, invoke the unchanged public fallback once, and call the shared finalizer without evaluating the same set again. The finalizer combines prior/current candidate, response and concession IDs, passes the applied count into Module 05 outcome calculation, and uses the existing replay/trace/persistence implementation. Module 05's current runtime omits the context and behaves unchanged.
 
 ### 7. Module 06 takes over final mount composition without transferring component ownership
 

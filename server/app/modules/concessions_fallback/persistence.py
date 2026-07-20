@@ -1,9 +1,11 @@
+from hashlib import sha256
+
 from sqlalchemy import JSON, Boolean, String, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.modules.run_api_frontend.service import AppPersistenceGateway
 
-from .models import Concession, ConcessionBatchResult
+from .models import Concession, ConcessionBatchResult, TwoRoundCoordinationResult
 
 
 class ModuleBase(DeclarativeBase):
@@ -15,15 +17,17 @@ class ConcessionRow(ModuleBase):
 
     concession_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     run_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
-    candidate_set_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
-    conflict_id: Mapped[str] = mapped_column(String(64), nullable=False)
-    owner_agent: Mapped[str] = mapped_column(String(16), nullable=False)
-    target_action_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
-    patch_type: Mapped[str] = mapped_column(String(48), nullable=False)
-    payload_json: Mapped[dict] = mapped_column(JSON, nullable=False)
+    record_kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    candidate_set_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    conflict_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    owner_agent: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    target_action_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    patch_type: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    payload_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     selected: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     applied: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     batch_result_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    coordination_result_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
 
 
 class ConcessionRepository:
@@ -49,6 +53,7 @@ class ConcessionRepository:
                     ConcessionRow(
                         concession_id=item.concession_id,
                         run_id=run_id,
+                        record_kind="concession",
                         candidate_set_id=item.candidate_set_id,
                         conflict_id=item.conflict_id,
                         owner_agent=item.owner_agent,
@@ -68,7 +73,10 @@ class ConcessionRepository:
             rows = (
                 await session.scalars(
                     select(ConcessionRow)
-                    .where(ConcessionRow.run_id == run_id)
+                    .where(
+                        ConcessionRow.run_id == run_id,
+                        ConcessionRow.record_kind == "concession",
+                    )
                     .order_by(ConcessionRow.concession_id)
                 )
             ).all()
@@ -80,6 +88,7 @@ class ConcessionRepository:
                 await session.scalars(
                     select(ConcessionRow.target_action_id).where(
                         ConcessionRow.run_id == run_id,
+                        ConcessionRow.record_kind == "concession",
                         ConcessionRow.applied.is_(True),
                     )
                 )
@@ -99,6 +108,7 @@ class ConcessionRepository:
                 await session.scalars(
                     select(ConcessionRow).where(
                         ConcessionRow.run_id == run_id,
+                        ConcessionRow.record_kind == "concession",
                         ConcessionRow.concession_id.in_(ids),
                     )
                 )
@@ -124,11 +134,23 @@ class ConcessionRepository:
                     .order_by(ConcessionRow.concession_id)
                 )
             ).all()
-        batch = next((row.batch_result_json for row in rows if row.batch_result_json), None)
+        concession_rows = [row for row in rows if row.record_kind == "concession"]
+        batch = next(
+            (row.batch_result_json for row in concession_rows if row.batch_result_json),
+            None,
+        )
+        coordination = next(
+            (
+                row.coordination_result_json
+                for row in rows
+                if row.coordination_result_json is not None
+            ),
+            None,
+        )
         return {
-            "concessions": tuple(row.payload_json for row in rows),
+            "concessions": tuple(row.payload_json for row in concession_rows),
             "concession_batch_result": batch,
-            "two_round_coordination_result": None,
+            "two_round_coordination_result": coordination,
         }
 
     async def record_realized_effect(
@@ -143,6 +165,7 @@ class ConcessionRepository:
                 await session.scalars(
                     select(ConcessionRow).where(
                         ConcessionRow.run_id == run_id,
+                        ConcessionRow.record_kind == "concession",
                         ConcessionRow.applied.is_(True),
                     )
                 )
@@ -167,3 +190,36 @@ class ConcessionRepository:
             return updated
 
         return await self._gateway.submit(command)
+
+    async def save_coordination_result(
+        self, run_id: str, result: TwoRoundCoordinationResult
+    ) -> None:
+        marker_id = f"coordination-{sha256(run_id.encode('utf-8')).hexdigest()[:16]}"
+
+        async def command(session) -> None:
+            row = await session.get(ConcessionRow, marker_id)
+            payload = result.model_dump(mode="json")
+            if row is None:
+                session.add(
+                    ConcessionRow(
+                        concession_id=marker_id,
+                        run_id=run_id,
+                        record_kind="coordination",
+                        candidate_set_id=None,
+                        conflict_id=None,
+                        owner_agent=None,
+                        target_action_id=None,
+                        patch_type=None,
+                        payload_json=None,
+                        selected=False,
+                        applied=False,
+                        coordination_result_json=payload,
+                    )
+                )
+            elif row.run_id != run_id or row.record_kind != "coordination":
+                raise ValueError("coordination result identity collision")
+            elif row.coordination_result_json != payload:
+                raise ValueError("coordination result already has different content")
+            await session.flush()
+
+        await self._gateway.submit(command)

@@ -141,7 +141,7 @@ class RunDetail(RunSummary):
 
 class StrategyExecutionResult(ContractModel):
     result: SimulationResult
-    selection_mode: Literal["consensus", "coordinator", "deterministic_fallback"]
+    selection_mode: Literal["consensus", "coordinator", "deterministic_fallback"] | None
 
 
 class RunListResponse(ContractModel):

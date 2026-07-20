@@ -1,10 +1,10 @@
 from typing import Any, Literal, Protocol
 
 from app.modules.deterministic_engine import ExpectedHashes, ReplayResult, replay
-from app.modules.proposals_candidates import ResolutionOption
+from app.modules.proposals_candidates import ProposalCandidateWorkspace, ResolutionOption
 from app.modules.scenario_data import ScenarioSnapshot
 
-from .models import DecisionTrace, SingleRoundResult
+from .models import DecisionContext, DecisionTrace, NegotiationResponse, SelectedOption, SingleRoundResult
 from .selection import CoordinatorSelector, build_coordination_outcome
 from .service import CandidateWorkspaceReader, ConsensusService, OptionEvaluator, consensus_option_ids
 
@@ -83,6 +83,7 @@ class SingleRoundSubgraph:
         *,
         round_index: Literal[1, 2] = 1,
         fallback_on_no_consensus: bool,
+        decision_context: DecisionContext | None = None,
     ) -> SingleRoundResult:
         workspace, responses = await self._consensus.collect(
             run_id,
@@ -99,6 +100,7 @@ class SingleRoundSubgraph:
                 response_ids=(),
                 consensus_set_option_ids=(),
                 selected_option=None,
+                event_seq_start=None,
             )
 
         response_event = await self._events.append(
@@ -117,10 +119,35 @@ class SingleRoundSubgraph:
                 response_ids=tuple(item.response_id for item in responses),
                 consensus_set_option_ids=(),
                 selected_option=None,
+                event_seq_start=response_event.seq,
             )
 
         selected = await self._selector.select(workspace, responses)
-        await self._events.append(
+        if decision_context is None:
+            decision_context = DecisionContext(event_seq_start=response_event.seq)
+        elif decision_context.event_seq_start is None:
+            decision_context = decision_context.model_copy(
+                update={"event_seq_start": response_event.seq}
+            )
+        return await self.finalize_selection(
+            run_id,
+            workspace,
+            responses,
+            selected,
+            decision_context=decision_context,
+        )
+
+    async def finalize_selection(
+        self,
+        run_id: str,
+        workspace: ProposalCandidateWorkspace,
+        responses: tuple[NegotiationResponse, ...],
+        selected: SelectedOption,
+        decision_context: DecisionContext | None = None,
+    ) -> SingleRoundResult:
+        context = decision_context or DecisionContext()
+        candidate_set = workspace.candidate_set
+        selection_event = await self._events.append(
             run_id,
             "select_option",
             "option_selected",
@@ -157,19 +184,25 @@ class SingleRoundSubgraph:
                 "metrics_hash": selected_option.metrics_hash,
             },
         )
-        outcome = build_coordination_outcome(workspace, responses, selected)
+        outcome = build_coordination_outcome(
+            workspace,
+            responses,
+            selected,
+            applied_concession_count=context.applied_concession_count,
+        )
+        event_seq_start = context.event_seq_start or selection_event.seq
         trace = DecisionTrace(
             run_id=run_id,
             proposal_ids=tuple(item.proposal_id for item in workspace.proposals),
             conflict_ids=tuple(item.conflict_id for item in workspace.conflicts),
-            candidate_set_ids=(candidate_set.candidate_set_id,),
-            response_ids=tuple(item.response_id for item in responses),
-            concession_ids=(),
+            candidate_set_ids=(*context.candidate_set_ids, candidate_set.candidate_set_id),
+            response_ids=(*context.response_ids, *(item.response_id for item in responses)),
+            concession_ids=context.concession_ids,
             selected_option_id=selected.option_id,
             policy_hash=selected_option.policy_hash,
             plan_hash=selected_option.plan_hash,
             metrics_hash=selected_option.metrics_hash,
-            event_seq_start=response_event.seq,
+            event_seq_start=event_seq_start,
             event_seq_end=replay_event.seq,
             coordination_outcome=outcome,
         )
@@ -186,6 +219,7 @@ class SingleRoundSubgraph:
             candidate_set_id=candidate_set.candidate_set_id,
             status="selected",
             response_ids=tuple(item.response_id for item in responses),
-            consensus_set_option_ids=common,
+            consensus_set_option_ids=consensus_option_ids(responses),
             selected_option=selected,
+            event_seq_start=event_seq_start,
         )

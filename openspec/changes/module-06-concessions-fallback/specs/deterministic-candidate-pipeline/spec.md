@@ -1,5 +1,16 @@
 ## ADDED Requirements
 
+### Requirement: Initial empty generation exposes its deterministic diagnostic
+`CandidateService.generate_with_diagnostic` SHALL use the same generation and persistence path as the existing initial `generate` method, SHALL return null diagnostic for a non-empty set, and SHALL return a deterministic `SimulationResult(feasible=false)` with null plan when the first set is empty; the existing `generate` return shape and consumers SHALL remain unchanged.
+
+#### Scenario: Initial candidate set is empty
+- **WHEN** no initial deterministic evaluation becomes a formal option
+- **THEN** Module 06 receives the persisted empty first set and the stable engine-derived infeasible diagnostic without invoking evaluation or fallback
+
+#### Scenario: Existing initial-generation consumer runs
+- **WHEN** Module 04 or Module 05 calls the existing `generate` method
+- **THEN** it continues to receive one `CandidateSet` with unchanged behavior
+
 ### Requirement: Concession regeneration separates effective generation from original scoring
 `CandidateService.regenerate_after_concessions` SHALL use effective actions only for conflict detection, policy enumeration, scheduling, and simulation; SHALL use the unchanged original `ReferencePreferenceSet` for strict preference scoring; and SHALL NOT mutate the original reference ID, proposals, or hash.
 
@@ -32,4 +43,3 @@ When no regenerated evaluation can become a formal option, the service SHALL per
 #### Scenario: A formal option survives
 - **WHEN** at least one regenerated evaluation is retained as a replay-verifiable option
 - **THEN** the returned set is non-empty and the separate infeasible diagnostic is null
-

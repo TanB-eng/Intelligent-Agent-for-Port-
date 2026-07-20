@@ -57,7 +57,7 @@ When no formal option exists after the allowed concession path, the graph SHALL 
 - **THEN** the run becomes failed under the existing typed integrity/internal error semantics rather than being mislabeled business-infeasible
 
 ### Requirement: Final selected options retain Module 05 replay and outcome semantics
-Every selected terminal path SHALL use Module 05 selection/replay services, SHALL derive `CoordinationOutcome` from both rounds and applied concessions, and SHALL leave the deterministic fallback ordering and Module 02 hash chain unchanged.
+Every selected terminal path SHALL use Module 05 selection/replay services and shared selection finalizer, SHALL derive `CoordinationOutcome` from both rounds and applied concessions, SHALL not repeat evaluation after an intercepted no-consensus result, and SHALL leave the deterministic fallback ordering and Module 02 hash chain unchanged.
 
 #### Scenario: A concession-assisted selection succeeds
 - **WHEN** a round-two option is selected and all replay hashes match
@@ -66,4 +66,3 @@ Every selected terminal path SHALL use Module 05 selection/replay services, SHAL
 #### Scenario: Selected option hash is tampered
 - **WHEN** any policy, plan, or metrics hash fails replay after either round
 - **THEN** the run fails with `INTEGRITY_CHECK_FAILED` and no completed report is published
-

@@ -53,6 +53,20 @@ def test_generation_is_stable_bounded_and_never_relaxes_emergency_protection() -
     asyncio.run(exercise())
 
 
+def test_preview_matches_generation_without_persisting() -> None:
+    from app.modules.concessions_fallback import ConcessionService
+
+    async def exercise() -> None:
+        repository = RecordingRepository()
+        service = ConcessionService(repository)
+        preview = service.preview("run-1", workspace(), snapshot())
+        assert repository.saved == ()
+        generated = await service.generate("run-1", workspace(), snapshot())
+        assert preview == generated
+
+    asyncio.run(exercise())
+
+
 def test_validator_rejects_same_action_whole_batch_without_write() -> None:
     from app.modules.concessions_fallback import (
         Concession,

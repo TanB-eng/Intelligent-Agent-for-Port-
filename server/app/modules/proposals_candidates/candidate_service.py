@@ -87,6 +87,29 @@ class CandidateService:
         )
         return candidate_set
 
+    async def generate_with_diagnostic(
+        self,
+        run_id: str,
+        snapshot: ScenarioSnapshot,
+        reference: ReferencePreferenceSet,
+        *,
+        round_index: int,
+    ) -> tuple[CandidateSet, SimulationResult | None]:
+        if round_index != 1:
+            raise CandidateIntegrityError("initial diagnostic requires round one")
+        candidate_set, diagnostic = await self._generate(
+            run_id,
+            snapshot,
+            generation_reference=reference,
+            scoring_reference=reference,
+            round_index=round_index,
+            supersedes_candidate_set_id=None,
+            concession_ids=(),
+        )
+        if not candidate_set.options and diagnostic is None:
+            raise CandidateIntegrityError("empty generation lacks infeasible diagnostic")
+        return candidate_set, diagnostic
+
     async def regenerate_after_concessions(
         self,
         run_id: str,

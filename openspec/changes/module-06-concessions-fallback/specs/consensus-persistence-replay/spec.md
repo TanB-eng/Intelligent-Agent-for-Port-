@@ -26,3 +26,13 @@ The system SHALL persist a `DecisionTrace` containing the run ID, both candidate
 - **WHEN** a valid first-round selected option passes replay without concessions
 - **THEN** the trace contains only first-round references and an empty concession reference list
 
+### Requirement: Selection finalization is reusable without repeated evaluation
+Module 05 SHALL publish one selection finalizer that performs event emission, replay, coordination outcome, decision trace, and persistence for an already validated workspace/response batch, SHALL accept an optional bounded decision context, and SHALL NOT invoke an option evaluator.
+
+#### Scenario: Module 06 finalizes an intercepted fallback
+- **WHEN** Module 06 passes the stored current workspace/responses, a Module 05 fallback selection, and prior candidate/response/concession references
+- **THEN** the finalizer persists one replay-verified decision containing the combined stable references and exact applied concession count without another model call
+
+#### Scenario: Module 05 runs its original slice
+- **WHEN** the single-round subgraph selects with no decision context
+- **THEN** the finalizer produces the same one-set/three-response/zero-concession trace and outcome as before

@@ -199,6 +199,8 @@ def build_coordination_outcome(
     workspace: ProposalCandidateWorkspace,
     responses: tuple[NegotiationResponse, ...],
     selected: SelectedOption,
+    *,
+    applied_concession_count: int = 0,
 ) -> CoordinationOutcome:
     accepting = sum(
         selected.option_id in response.acceptable_option_ids for response in responses
@@ -215,7 +217,7 @@ def build_coordination_outcome(
         objecting_agent_count=3 - accepting,
         overridden_objection_count=len(selected.overridden_objections),
         forced_selection=selected.selection_mode == "deterministic_fallback",
-        applied_concession_count=0,
+        applied_concession_count=applied_concession_count,
         role_preference_satisfaction=item.role_preference_counts,
         min_role_preference_satisfaction=_minimum_ratio(ratios),
     )

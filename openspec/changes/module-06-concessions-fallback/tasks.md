@@ -28,20 +28,20 @@
 
 ## 3. Bounded Two-Round Graph and Runtime Integration
 
-- [ ] 3.1 Build deterministic fake proposal/evaluator/coordinator/concession fixtures covering first-round consensus, no consensus, empty sets, valid/declined/invalid choices, and replay failure.
-- [ ] 3.2 Write graph tests for direct first-round consensus and first-round no-consensus-without-applied-concession fallback, asserting no regeneration or second-round call.
-- [ ] 3.3 Implement those first-round terminal branches by composing public Module 04/05 services and the unchanged Module 05 fallback.
-- [ ] 3.4 Write graph tests for non-empty first-round no-consensus → atomic concessions → non-empty regenerated set → second-round consensus, including fresh IDs and full lineage.
-- [ ] 3.5 Implement the one-batch/one-regeneration/one-second-round path and explicit guards against third-round or second-batch transitions.
-- [ ] 3.6 Write graph tests for first-round empty → concession-choice path → non-empty second set, proving no empty-set evaluator/coordinator/fallback call.
-- [ ] 3.7 Implement the separate empty-first-set choice path using only affected roles and the same atomic batch service.
-- [ ] 3.8 Write graph tests for empty first set with no applied concession and empty regenerated set, asserting typed `completed + feasible=false`, null selection/plan, and deterministic reasons.
-- [ ] 3.9 Implement business-infeasible terminal mapping without converting integrity/persistence/state-machine faults into infeasibility.
-- [ ] 3.10 Write graph tests for second-round no consensus using the unchanged Module 05 fallback, preserving objections and forbidding further concessions.
-- [ ] 3.11 Implement selected-path replay/outcome/trace composition so both response rounds and applied concession IDs are represented and active concessions are excluded from strict retention.
-- [ ] 3.12 Write runtime tests proving priority6 Module 06 handles new `multi_agent` runs, Module 05 remains usable without Module 06, terminal state writes use `RunService`, and events use `RunEventWriter`.
-- [ ] 3.13 Implement the Module 06 runtime/descriptor registration using D-041 candidate runtime construction and Module 03/05 public services only.
-- [ ] 3.14 Run Module 06 graph/runtime tests plus affected Module 03/04/05 integration tests and commit the verified backend-composition group with the change ID.
+- [x] 3.1 Build deterministic fake proposal/evaluator/coordinator/concession fixtures covering first-round consensus, no consensus, empty sets, valid/declined/invalid choices, and replay failure.
+- [x] 3.2 Write graph tests for direct first-round consensus and first-round no-consensus-without-applied-concession fallback, asserting no regeneration or second-round call.
+- [x] 3.3 Implement those first-round terminal branches by composing public Module 04/05 services and the unchanged Module 05 fallback.
+- [x] 3.4 Write graph tests for non-empty first-round no-consensus → atomic concessions → non-empty regenerated set → second-round consensus, including fresh IDs and full lineage.
+- [x] 3.5 Implement the one-batch/one-regeneration/one-second-round path and explicit guards against third-round or second-batch transitions.
+- [x] 3.6 Write graph tests for first-round empty → concession-choice path → non-empty second set, proving no empty-set evaluator/coordinator/fallback call.
+- [x] 3.7 Implement the separate empty-first-set choice path using only affected roles and the same atomic batch service.
+- [x] 3.8 Write graph tests for empty first set with no applied concession and empty regenerated set, asserting typed `completed + feasible=false`, null selection/plan, and deterministic reasons.
+- [x] 3.9 Implement business-infeasible terminal mapping without converting integrity/persistence/state-machine faults into infeasibility.
+- [x] 3.10 Write graph tests for second-round no consensus using the unchanged Module 05 fallback, preserving objections and forbidding further concessions.
+- [x] 3.11 Implement selected-path replay/outcome/trace composition so both response rounds and applied concession IDs are represented and active concessions are excluded from strict retention.
+- [x] 3.12 Write runtime tests proving priority6 Module 06 handles new `multi_agent` runs, Module 05 remains usable without Module 06, terminal state writes use `RunService`, and events use `RunEventWriter`.
+- [x] 3.13 Implement the Module 06 runtime/descriptor registration using D-041 candidate runtime construction and Module 03/05 public services only.
+- [x] 3.14 Run Module 06 graph/runtime tests plus affected Module 03/04/05 integration tests and commit the verified backend-composition group with the change ID.
 
 ## 4. Negotiation and Report Composition UI
 

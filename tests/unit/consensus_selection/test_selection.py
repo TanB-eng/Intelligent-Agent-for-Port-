@@ -158,3 +158,27 @@ def test_coordination_outcome_uses_selected_counts_and_integer_minimum() -> None
     assert outcome.forced_selection is True
     assert outcome.applied_concession_count == 0
     assert outcome.min_role_preference_satisfaction == RatioCount(numerator=1, denominator=2)
+
+
+def test_coordination_outcome_records_applied_concessions() -> None:
+    from app.modules.consensus_selection import DeterministicFallback, build_coordination_outcome
+
+    view = workspace(make_option("option-1"))
+    batch = responses(
+        ("option-1",),
+        {
+            "port": ("option-1",),
+            "carrier": (),
+            "cargo_owner": (),
+        },
+    )
+    selected = DeterministicFallback().select(view.candidate_set, batch, "no_consensus")
+
+    outcome = build_coordination_outcome(
+        view,
+        batch,
+        selected,
+        applied_concession_count=2,
+    )
+
+    assert outcome.applied_concession_count == 2
