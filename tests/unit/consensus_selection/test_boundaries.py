@@ -15,6 +15,7 @@ def test_approved_boundary_manifest_is_explicit() -> None:
         "tests/smoke/consensus_selection/",
         "tests/unit/consensus_selection/",
         "web/src/features/consensus_selection/",
+        "web/tests/smoke/consensus_selection/",
     ]
     assert data["module_03_adapter_maximum"] == [
         "server/app/modules/run_api_frontend/__init__.py",
@@ -36,6 +37,14 @@ def test_approved_boundary_manifest_is_explicit() -> None:
     ]
     assert data["module_04_contract_gap_exception"] == [
         "server/app/modules/proposals_candidates/__init__.py"
+    ]
+    assert data["sync_targets"] == [
+        "openspec/specs/consensus-persistence-replay/spec.md",
+        "openspec/specs/consensus-reporting-frontend/spec.md",
+        "openspec/specs/consensus-selection-fallback/spec.md",
+        "openspec/specs/negotiation-response-consensus/spec.md",
+        "openspec/specs/run-lifecycle-persistence/spec.md",
+        "openspec/specs/scenario-run-api/spec.md",
     ]
 
 

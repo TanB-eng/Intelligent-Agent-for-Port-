@@ -28,6 +28,14 @@
   "module_04_contract_gap_exception": [
     "server/app/modules/proposals_candidates/__init__.py"
   ],
+  "sync_targets": [
+    "openspec/specs/consensus-persistence-replay/spec.md",
+    "openspec/specs/consensus-reporting-frontend/spec.md",
+    "openspec/specs/consensus-selection-fallback/spec.md",
+    "openspec/specs/negotiation-response-consensus/spec.md",
+    "openspec/specs/run-lifecycle-persistence/spec.md",
+    "openspec/specs/scenario-run-api/spec.md"
+  ],
   "governance": [
     "openspec/changes/module-05-consensus-selection/",
     "方案/docs/"

@@ -126,8 +126,8 @@ Module 00 的平台挂载 smoke 对每个稳定 URL 统一断言页面 heading �
 **D-039 Module 03 发布窄口径 app.db 持久化网关（2026-07-19 用户确认）**
 采用方案 A：Module 03 在既有 `RunService`/`RunEventWriter` 公共格局内发布 `AppPersistenceGateway`，只向拥有 app.db 自有表的后续模块提供共享 engine、session provider 和参与单写者队列的 `submit` 能力。gateway 不发布 `RunRow`、`RunEventRow`、Module 03 repository 或状态迁移方法，也不授权直接访问 `runs`/`run_events`；运行写入仍只经过 `RunService`，事件写入仍只经过 `RunEventWriter`。Module 04 首个消费该端口，只能初始化和写入 `agent_proposals`、`conflicts`、`candidate_sets`、`candidate_evaluations`、`reference_preference_sets`，并以静态边界扫描和集成测试锁定。实施时允许对 Module 03 `service.py`/`router.py` 做发布该端口所需的最小跨所有权适配，但不得改变 HTTP、FCFS、表结构或状态机。理由：保持共享 SQLite 单写者不变量且改动半径最小；不采用把 DB 基础设施上提 Module 00 的方案 B，避免同时重开两个已归档模块。
 
-**D-040 Module 05 拥有兜底算法，Module 06 拥有让步后的调用编排（2026-07-20 规划，待实施批准）**
-Module 05 发布单轮评价、共识选择、确定性最小遗憾算法和可截获的 `no_consensus` 分支；其当前可运行纵向切片在无共识时直接调用该兜底。Module 06 不复制或改写兜底排序，而是在 `no_consensus` 后拥有“先让步、重生成、第二轮，再调用兜底”的组合决策。为使 Module 05 的单轮切片可经现有产品入口运行，契约第5节最小启用 `multi_agent`，并由既有 `RunDetail` 组合 Module 05 所有的响应、协调结果和追踪 read model；Module 05 仍不得直接访问 `runs`/`run_events`，不得新增 HTTP 路由。实施批准同时授权精确 tasks 中列出的 Module 03 最小适配和 D-038 两个挂载点断言翻转；若未获批准，本裁决保持规划状态且不得实施。
+**D-040 Module 05 拥有兜底算法，Module 06 拥有让步后的调用编排（2026-07-20 已实施并验证）**
+Module 05 发布单轮评价、共识选择、确定性最小遗憾算法和可截获的 `no_consensus` 分支；其当前可运行纵向切片在无共识时直接调用该兜底。Module 06 不复制或改写兜底排序，而是在 `no_consensus` 后拥有“先让步、重生成、第二轮，再调用兜底”的组合决策。既有运行契约已最小启用 `multi_agent`，并由 `RunDetail` 组合 Module 05 所有的响应、协调结果和追踪 read model；Module 05 仍不得直接访问 `runs`/`run_events`，不得新增 HTTP 路由。实施仅使用获批的五个 Module 03 公共边缘文件和 D-038 两个挂载断言翻转，`runner.py`、Module 03 表结构、FCFS 语义和 HTTP 路径未改。
 
-**D-041 Module 04 发布唯一公共运行时构造 factory（2026-07-20 用户授权）**
-Module 04 在包根唯一发布异步 `create_candidate_runtime(gateway, events, proposal_model)`，由其内部私有 `ProposalCandidateRepository` 初始化自有 metadata，并只返回公开 `ProposalService`、`CandidateService` 实例。该 factory 是后续模块构造 Module 04 运行时的唯一公共路径；`ProposalCandidateRepository`、行模型和持久化子模块继续私有，消费方不得直接导入或绕过 factory。此为 Module 04 合同缺口修复，模式与 D-039 相同；跨所有权实现仅允许修改 `server/app/modules/proposals_candidates/__init__.py`，不改变既有 Module 04 类、函数、语义或测试。
+**D-041 Module 04 发布唯一公共运行时构造 factory（2026-07-20 已实施并验证）**
+Module 04 在包根唯一发布异步 `create_candidate_runtime(gateway, events, proposal_model)`，由其内部私有 `ProposalCandidateRepository` 初始化自有 metadata，并只返回公开 `ProposalService`、`CandidateService` 实例。该 factory 是后续模块构造 Module 04 运行时的唯一公共路径；`ProposalCandidateRepository`、行模型和持久化子模块继续私有，消费方不得直接导入或绕过 factory。此为 Module 04 合同缺口修复，模式与 D-039 相同；跨所有权实现仅修改 `server/app/modules/proposals_candidates/__init__.py`，既有 Module 04 完整 unit/integration 套件 29/29 通过，未改变其他 Module 04 类、函数、语义或测试。

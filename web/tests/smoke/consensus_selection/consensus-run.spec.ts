@@ -16,7 +16,7 @@ test.describe.configure({ mode: 'serial' })
 
 test.beforeEach(async ({ page }) => {
   backendIndex += 1
-  const backendPort = 8764 + backendIndex
+  const backendPort = 8864 + backendIndex
   backendOrigin = `http://127.0.0.1:${backendPort}`
   backend = spawn('uv', ['run', '--project', serverRoot, 'uvicorn', 'support_app:app', '--host', '127.0.0.1', '--port', String(backendPort)], {
     cwd: smokeRoot,

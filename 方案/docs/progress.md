@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 05 Implementation — OpenSpec Apply
-Version: 2.9
+Status: Module 05 Verified — Awaiting Archive Approval
+Version: 3.0
 ```
 
 ## 当前阶段
 
-用户已明确批准 Module 05 的59项 tasks、Module 03 最大六文件适配边界和 D-038 两项挂载断言翻转。当前分支为 `codex/module-05-consensus-selection`，实施起点为 `23d3c78`；既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/` 继续排除。正在通过 `/opsx:apply module-05-consensus-selection` 实施，仅处理 Module 05。
+Module 05 已完成 `/opsx:apply module-05-consensus-selection` 的实现、累计回归、严格校验和边界审计，当前分支为 `codex/module-05-consensus-selection`，实施起点为 `23d3c78`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除。change 保持 active，仅等待用户明确归档确认；本上下文不启动 Module 06。
 
 ## 已完成
 
@@ -50,25 +50,31 @@ Version: 2.9
 - 2026-07-19：最终验证：Module 00/01/02/03/04 unit+integration 分别 16/53/126/14/29 passed，累计 backend smoke 6 passed；前端 12 files / 40 tests passed，production build 628 modules，完整 Playwright 7 passed；Module 02 golden oracle 5 passed 且三哈希未变。OpenSpec change strict validation 通过，全库 14 passed / 0 failed。本地 OpenSpec 1.3.1 profile 未生成 `verify` adapter，因此按等价 `/opsx:verify` 门禁对 27/27 delta requirements 逐项对账任务、测试、契约、依赖与边界。边界 diff 仅含章程 §9 owned paths、允许的治理/OpenSpec 文件与 D-039 的 `run_api_frontend/service.py` 最小例外，`router.py` 未改，未解释违规为 0。
 - 2026-07-19：五份 delta specs 同步为稳定 `candidate-comparison-components`、`deterministic-candidate-pipeline`、`protected-candidate-selection`、`structured-agent-proposals` 和更新后的 `run-lifecycle-persistence`，共新增 27 条 requirements。change 归档为 `2026-07-19-module-04-proposals-candidates`，归档内 tasks 为 63/63。
 - 2026-07-20：Module 05 章程通过边界门；新增 D-040，明确 Module 05 拥有单轮子图/兜底算法、Module 06 拥有让步后的调用编排。契约第5/6节规划版本递增至1.3，拟最小启用 `multi_agent` 和 Module 05 RunDetail read model；创建 OpenSpec change `module-05-consensus-selection`，生成 proposal、4份新 capability specs、2份既有 capability delta specs、design 和59项未开始 tasks。change strict 1/1、全库 strict 18/18，4/4 artifacts complete；未运行 apply，未修改生产代码、测试或数据库 schema。
+- 2026-07-20：用户批准 Module 05 apply、Module 03 最大六文件边界、D-038 两项 mounted 翻转，并追加授权 D-041 Module 04 唯一公共 `create_candidate_runtime` factory。实施按任务组提交边界、契约/三表、响应/交集、协调/兜底、单轮重放、D-041 factory、运行生命周期、前端页面和累计 smoke；Module 03 实际缩减为五文件，`runner.py` 未改，Module 04 仅改包根。
+- 2026-07-20：Module 05 最终回归通过：Module 00–05 unit+integration 分别 16/53/126/14/29/22，累计 backend smoke 9，frontend Vitest 15 files/48 tests，production build 2078 modules，完整 Playwright 9；Module 02 golden oracle 5/5 且三哈希不变。同步后 OpenSpec 全库 strict 22/22；61个边界 diff 路径中2个为起点前已存在且明确保留的 superpowers 删除，未授权路径0。
 
 ## 验证结果
 
-Module 05 规划门：
+Module 05 最终验证：
 
 ```text
-openspec status --change module-05-consensus-selection --json
-proposal/specs/design/tasks = 4/4 done
-tasks = 59 unchecked, 0 checked
+Module 00/01/02/03/04/05 unit+integration: 16/53/126/14/29/22 passed
+Cumulative backend smoke: 9 passed
+Frontend Vitest: 15 files / 48 tests passed
+Production build: 2078 modules transformed, passed
+Complete Playwright: 9 passed
+Module 02 golden oracle: 5 passed
 
-openspec validate module-05-consensus-selection --strict --json
-1 passed, 0 failed
+Golden policy: d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584
+Golden plan: 07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89
+Golden metrics: a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8
 
-openspec validate --all --strict --json
-18 passed, 0 failed
+openspec validate module-05-consensus-selection --strict: passed
+openspec validate --all --strict after sync: 22 passed, 0 failed
 
-Placeholder scan: no TBD/TODO/template placeholders
+Placeholder scan: no unresolved placeholders
 git diff --check: passed (line-ending notices only)
-Production/test/database files changed: 0
+Boundary diff from 23d3c78: 61 paths, 2 preserved unrelated deletions, 0 unauthorized
 ```
 
 Module 05 实施前基线：
@@ -215,13 +221,12 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-Module 05 已完成任务1–5、6.1及授权追加任务6.1a（36/60）。Apply-time CodeGraph 将 Module 03 适配缩减为 `__init__.py`、`models.py`、`read_models.py`、`router.py`、`service.py`，`runner.py` 不需修改。用户已授权并完成 D-041 Module 04 合同缺口修复：仅在包根发布异步 `create_candidate_runtime`，repository/行模型继续私有；当前无实现阻塞，继续任务6.2–8.10。归档仍需用户在全部门禁通过后另行明确确认。
+无实现或验证阻塞。唯一待办是用户对已通过全部门禁的 active change 给出明确归档确认；确认前不得归档。
 
 ## 下一步
 
-1. 完成并严格校验 OpenSpec change `module-05-consensus-selection` 的 proposal/spec/design/tasks；
-2. 向用户提交实施清单、文件边界、测试/累计 smoke、兼容性风险和假设；
-3. 等待用户明确批准后，另行通过 `/opsx:apply module-05-consensus-selection` 实施。
+1. 向用户报告门禁证据并等待明确归档确认；
+2. 仅在确认后执行 `/opsx:archive module-05-consensus-selection`，且不在本上下文启动 Module 06。
 
 ---
 
