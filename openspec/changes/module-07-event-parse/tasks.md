@@ -64,11 +64,11 @@
 - [x] 7.2 Add `web/tests/smoke/event_parse.spec.ts` coverage for `parse → preview → apply → edit → confirm → exactly one POST /runs`, asserting the posted overrides equal the final explicit form values.
 - [x] 7.3 Add the second Playwright path for `503 MODEL_UNAVAILABLE → preserved/manual form → confirm → exactly one POST /runs`, asserting no fake parse success, run failure, or history replay label appears.
 - [x] 7.4 Add backend/frontend boundary tests or static scans that reject imports of Module 01/03 private repositories/rows, direct `runs`/`run_events` SQL, new table declarations, a Module 03→07 import, duplicate `/scenarios`, and new dependency/lockfile changes.
-- [ ] 7.5 Run each Module 00–07 unit/integration suite separately and require all to pass; investigate any preceding-module failure as a Module 07 regression until disproven.
-- [ ] 7.6 Run `uv run --project server pytest tests/smoke -q` and require the complete Module 00–07 backend cumulative suite to pass.
-- [ ] 7.7 Run the Module 02 golden oracle and require the policy, plan, and metrics hashes to remain exactly unchanged.
-- [ ] 7.8 Run all frontend Vitest, `npm --prefix web run build`, and the complete Playwright suite (existing 11 plus the two Module 07 acceptance paths) and require every test/mount to pass.
-- [ ] 7.9 Perform one controlled real-DeepSeek local smoke only if credentials are available, record latency/model metadata without committing cassette/secrets, and otherwise record it as intentionally not run rather than blocking CI completion.
+- [x] 7.5 Run each Module 00–07 unit/integration suite separately and require all to pass; investigate any preceding-module failure as a Module 07 regression until disproven.
+- [x] 7.6 Run `uv run --project server pytest tests/smoke -q` and require the complete Module 00–07 backend cumulative suite to pass.
+- [x] 7.7 Run the Module 02 golden oracle and require the policy, plan, and metrics hashes to remain exactly unchanged.
+- [x] 7.8 Run all frontend Vitest, `npm --prefix web run build`, and the complete Playwright suite (existing 11 plus the two Module 07 acceptance paths) and require every test/mount to pass.
+- [x] 7.9 Perform one controlled real-DeepSeek local smoke only if credentials are available, record latency/model metadata without committing cassette/secrets, and otherwise record it as intentionally not run rather than blocking CI completion. *(No `LLM_API_KEY` was configured; intentionally not run.)*
 
 ## 8. Verification, Reconciliation, and Handoff
 

@@ -4,7 +4,7 @@ import subprocess
 
 from fastapi.testclient import TestClient
 
-from support import build_parse_app
+from .support import build_parse_app
 
 
 def _persistence_counts(database_path: Path) -> tuple[int, int]:
