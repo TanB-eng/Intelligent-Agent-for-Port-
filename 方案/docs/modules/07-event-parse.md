@@ -184,8 +184,10 @@ OpenSpec `tasks.md` 是实施任务的唯一权威；本节只记录稳定阶段
 
 ## 17. 当前状态
 
-章程已于 2026-07-20 完成规划细化，边界门通过；OpenSpec change `module-07-event-parse` 的 proposal、3份 capability specs、design 和59项未开始 tasks 已创建，change strict validation 1/1、全库 strict validation 25/25 通过。当前停在人工实施批准门；未运行 `/opsx:apply`，未修改生产代码、测试、依赖或数据库。
+已于 2026-07-20 通过获批 OpenSpec change `module-07-event-parse` 完成实施、累计回归和等价 `/opsx:verify`。最终证据：Module 00–07 unit+integration `16/53/126/17/31/27/30/23 passed`，累计 backend smoke `13 passed`，Module 02 golden `5 passed` 且三哈希未变，frontend Vitest `21 files / 70 tests passed`，production build `2085 modules transformed`，完整 Playwright `13 passed`；真实 DeepSeek 因未配置凭据按约定未运行。change strict validation `1/1`、全库 strict validation `25/25`、CodeGraph `259 files / 2,719 nodes / 5,676 edges` 且索引最新，ownership diff 未解释路径为0。
+
+当前状态为 **Verified — Awaiting Archive Confirmation**。active change、delta specs 和任务证据继续保留；依照用户流程要求，尚未运行 OpenSpec sync/archive，也未启动 Module 08。
 
 ## 18. 开放问题/后续事项
 
-无阻塞问题。规划默认采用第 5/9/10 节的静态 `/scenarios` descriptor 交接和窄 render port；该跨 Module 03 边缘必须随 OpenSpec tasks 一并取得用户明确实施批准。新增事件类型、服务端解析历史或新的全局页面必须另开 change，并先修改 product、architecture、公共契约和 decisions。
+无实现或验证阻塞。唯一待办是等待用户在后续消息中明确确认归档；确认前不得 sync/archive。新增事件类型、服务端解析历史或新的全局页面必须另开 change，并先修改 product、architecture、公共契约和 decisions。

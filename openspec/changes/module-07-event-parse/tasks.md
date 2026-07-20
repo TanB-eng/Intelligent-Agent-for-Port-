@@ -72,11 +72,11 @@
 
 ## 8. Verification, Reconciliation, and Handoff
 
-- [ ] 8.1 Update this checklist as implementation groups complete; do not mark a task complete without its stated command/evidence and do not hide deferred work as done.
-- [ ] 8.2 Run `openspec validate module-07-event-parse --strict --json`, inspect artifact/spec implementation consistency, and execute the locally available `/opsx:verify` adapter or the documented equivalent manual verify if that adapter remains unavailable.
-- [ ] 8.3 Run `openspec validate --all --strict --json`, placeholder/TBD scan limited to this change/docs, `git diff --check`, and CodeGraph status/impact with no pending changed file used as authoritative evidence.
-- [ ] 8.4 Compare `git diff --name-only <start-commit>..HEAD` and the working tree against charter section 9; justify only Module 07 owned paths, governance/OpenSpec artifacts, and the explicitly approved Module 03 console/routes/direct-test edges, with zero unexplained path.
-- [ ] 8.5 Reconcile `方案/docs/modules/07-event-parse.md` with final behavior/test evidence/status, `方案/docs/progress.md` with exact results/next module, and `方案/docs/decisions.md` only if D-044 changed; do not broaden product/tech/architecture truth without a real change.
-- [ ] 8.6 Confirm no database migration/rollback, dependency/lockfile, scenario/hash, run-state, strategy, SSE/checkpoint, or engine compatibility change exists; document rollback as removal of Module 07 plus restoration of Module 03 `/scenarios` descriptor.
-- [ ] 8.7 Sync delta specs to stable specs when verification passes, archive `module-07-event-parse` only after docs/test/boundary reconciliation, and record the archived change ID in the module charter/progress.
-- [ ] 8.8 Commit each remaining verification/docs/sync/archive milestone with the module/change ID, confirm active OpenSpec changes are empty, and stop before Module 08 so its context starts only from durable docs and published contracts.
+- [x] 8.1 Update this checklist as implementation groups complete; do not mark a task complete without its stated command/evidence and do not hide deferred work as done.
+- [x] 8.2 Run `openspec validate module-07-event-parse --strict --json`, inspect artifact/spec implementation consistency, and execute the locally available `/opsx:verify` adapter or the documented equivalent manual verify if that adapter remains unavailable.
+- [x] 8.3 Run `openspec validate --all --strict --json`, placeholder/TBD scan limited to this change/docs, `git diff --check`, and CodeGraph status/impact with no pending changed file used as authoritative evidence.
+- [x] 8.4 Compare `git diff --name-only <start-commit>..HEAD` and the working tree against charter section 9; justify only Module 07 owned paths, governance/OpenSpec artifacts, and the explicitly approved Module 03 console/routes/direct-test edges, with zero unexplained path.
+- [x] 8.5 Reconcile `方案/docs/modules/07-event-parse.md` with final behavior/test evidence/status, `方案/docs/progress.md` with exact results/next module, and `方案/docs/decisions.md` only if D-044 changed; do not broaden product/tech/architecture truth without a real change.
+- [x] 8.6 Confirm no database migration/rollback, dependency/lockfile, scenario/hash, run-state, strategy, SSE/checkpoint, or engine compatibility change exists; document rollback as removal of Module 07 plus restoration of Module 03 `/scenarios` descriptor.
+- [ ] 8.7 Await explicit user confirmation in a later message before syncing delta specs or archiving `module-07-event-parse`; keep the active change and archive record intentionally pending.
+- [x] 8.8 Commit the verified reconciliation milestone with the module/change ID, confirm `module-07-event-parse` intentionally remains active, and stop before Module 08.

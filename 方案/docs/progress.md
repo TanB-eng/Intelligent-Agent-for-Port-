@@ -1,23 +1,21 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 07 Implementing — Baseline Established
-Version: 3.6
+Status: Module 07 Verified — Awaiting Archive Confirmation
+Version: 3.7
 ```
 
 ## 当前阶段
 
-Module 07 实施上下文已从 Module 06 归档状态恢复：OpenSpec 1.3.1 当前 active change 为 `module-07-event-parse`，分支为 `codex/module-07-event-parse`，ownership-diff 起点 `ba523de`，规划 checkpoint `e44984a`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除且未触碰。
+Module 07 change `module-07-event-parse` 已完成实施、累计回归、等价 `/opsx:verify` 和文档对账，当前分支为 `codex/module-07-event-parse`，ownership-diff 起点为 `ba523de`。实现保持运行前、无状态建议边界：仅解析 `TYPHOON_CLOSURE`，最多两次模型调用且第二次只能重试或修复，8秒共享预算；预览不改表单，显式应用后由 Module 03 继续拥有最终编辑、确认和唯一 `POST /runs`。无解析持久化、数据库表、迁移、依赖、锁文件、运行状态、策略、SSE/checkpoint 或引擎语义变化。
 
-实施基线（2026-07-20）已建立并提交：Module 00/01/02/03/04/05/06 unit+integration 分别 `16/53/126/17/31/27/30 passed`；累计 backend smoke `11 passed`；Module 02 competition-main golden `5 passed`；frontend Vitest `17 files / 55 tests passed`；production build `2081 modules transformed`；完整 Playwright `11 passed`。当前开始按 TDD 执行 OpenSpec tasks 2.x；未运行 sync/archive。
+最终验证（2026-07-20）：Module 00–07 unit+integration 分别 `16/53/126/17/31/27/30/23 passed`；累计 backend smoke `13 passed`；Module 02 competition-main golden `5 passed` 且 policy/plan/metrics 三哈希未变；frontend Vitest `21 files / 70 tests passed`；production build `2085 modules transformed`；完整 Playwright `13 passed`。本机未配置 `LLM_API_KEY`，真实 DeepSeek smoke 按任务约定明确未运行且不阻塞 CI。
 
-Module 07 章程已完成边界细化：唯一目标为带场景约束的非持久化事件解析建议和用户确认前预览；直接依赖仅00/01/03；唯一拥有公共类型为 `ParsedEvent`，无表/迁移/新依赖。新增 D-044，选定 Module 03 窄 `ScenarioConsoleEventExtension` render port 与 Module 07 静态接管 `/scenarios` descriptor，避免前序反向导入、控制台复制和通用插件框架。公共契约总版本递增至2.6，第5节/第7节分别递增至1.5/1.1，补齐组合端口、`scenario_id` 回显、确认失效、请求竞态、一次重试或修复和8秒预算语义。
+OpenSpec change strict validation `1/1`、全库 strict validation `25/25` 通过；本地 profile 只有 apply/archive/explore/propose adapter、无 `/opsx:verify` adapter，因此已按等价人工门禁逐项核对 proposal/spec/design/tasks、公共契约、验收场景、测试和无副作用边界。CodeGraph CLI 报告 `259 files / 2,719 nodes / 5,676 edges` 且索引最新；`EventParseService` impact 仅落在自有 service/router/API tests，`ScenarioConsole` impact 保持在批准的 Module 03 前端边缘。
 
-OpenSpec change `module-07-event-parse` 已生成 proposal、`event-parse-api`/`event-parse-frontend` 两份新 capability specs、`fcfs-run-frontend` delta spec、design 和59项未开始 tasks。`openspec status` 为4/4 artifacts complete；change strict validation 1/1、全库 strict validation 25/25通过；placeholder 自审无实际占位符，`git diff --check` 仅有既有行尾转换提示。规划 diff 只含五份批准治理/契约文档和该 change 目录，生产/测试/数据库/依赖文件变化为0。当前必须停止并等待用户明确批准 tasks、D-044 和三个 Module 03 兼容边缘后才能运行 apply。
+`git diff --name-only ba523de..HEAD` 只包含 Module 07 owned paths、该 change、批准的全局治理/契约文档和四个 Module 03 console/routes 及直测文件，未解释路径为0。既有两项 `方案/docs/superpowers/*` 删除和未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 均未纳入提交或修改。回滚只需移除 Module 07 router/feature/tests 并恢复 Module 03 `/scenarios` descriptor，无数据回滚。
 
-最终证据：Module 00–06 unit 为11/48/116/14/28/20/21，integration 为5/5/10/3/3/7/9；累计 backend smoke 11；Module 02 golden 5；frontend Vitest 17 files/55 tests；production build 2081 modules；完整 Playwright 11。CodeGraph 238 files / 2,500 nodes / 5,226 edges，索引最新。静态扫描无反向依赖、私有 repository/row import、外表声明、新 HTTP decorator、兜底复制、第三轮或新依赖；`907c354` 起始边界 diff 无未解释路径。
-
-本地 OpenSpec core profile 仅安装 apply/archive/explore/propose adapter，没有 `/opsx:verify` adapter；已按 task 6.9 执行等价人工 verify：逐项核对 proposal/spec/design/tasks 与实现，运行全部模块/集成/累计 smoke/前端/黄金门，验证公共契约、CodeGraph、静态边界和起始提交 ownership diff，未隐藏任何未完成实施任务。
+当前必须停在 verified handoff：active change 故意保留，delta specs 尚未 sync，change 尚未 archive。下一步只是在用户后续明确确认归档后执行 sync/archive；在此之前不得归档、同步或启动 Module 08。
 
 ## 已完成
 
