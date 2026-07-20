@@ -7,6 +7,7 @@ from .models import (
     RunSummary,
     ScenarioListResponse,
     ScenarioTemplateView,
+    StrategyExecutionResult,
 )
 from .service import RunService
 from .writer import RunEventWriter
@@ -23,4 +24,5 @@ __all__ = [
     "RunSummary",
     "ScenarioListResponse",
     "ScenarioTemplateView",
+    "StrategyExecutionResult",
 ]

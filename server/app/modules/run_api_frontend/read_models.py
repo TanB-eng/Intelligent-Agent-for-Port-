@@ -42,6 +42,9 @@ async def read_run(database: Database, run_id: str) -> RunDetail | None:
                 if row.result_json is None
                 else SimulationResult.model_validate(row.result_json)
             ),
+            negotiation_responses=(),
+            coordination_outcome=None,
+            decision_trace=None,
             last_event_seq=last_seq or 0,
             pause_reason=row.pause_reason,
             failure=(

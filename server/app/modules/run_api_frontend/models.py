@@ -127,10 +127,18 @@ class RunDetail(RunSummary):
     snapshot: ScenarioSnapshot
     selected_option: dict[str, Any] | None
     result: SimulationResult | None
+    negotiation_responses: tuple[dict[str, Any], ...] = ()
+    coordination_outcome: dict[str, Any] | None = None
+    decision_trace: dict[str, Any] | None = None
     last_event_seq: int = Field(ge=0)
     pause_reason: str | None
     failure: ApiErrorBody | None
     replay_mode: bool
+
+
+class StrategyExecutionResult(ContractModel):
+    result: SimulationResult
+    selection_mode: Literal["consensus", "coordinator", "deterministic_fallback"]
 
 
 class RunListResponse(ContractModel):

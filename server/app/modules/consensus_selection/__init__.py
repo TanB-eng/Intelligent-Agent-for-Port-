@@ -25,17 +25,20 @@ from .selection import (
     build_coordination_outcome,
 )
 from .workflow import ReplayIntegrityError, ReplayVerifier, SingleRoundSubgraph
+from .runtime import ConsensusRuntime, OpenAIOptionEvaluator
 
 
 __all__ = [
     "ConsensusRepository",
     "ConsensusService",
+    "ConsensusRuntime",
     "CoordinatorSelector",
     "CoordinationOutcome",
     "DecisionTrace",
     "DeterministicFallback",
     "NegotiationResponse",
     "OpenAICoordinatorModel",
+    "OpenAIOptionEvaluator",
     "OverriddenObjection",
     "Rejection",
     "ReplayIntegrityError",

@@ -1,9 +1,10 @@
 import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
-from typing import TypeVar
+from typing import Any, Protocol, TypeVar
 from uuid import uuid4
 
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.contracts import ApiErrorBody
@@ -21,14 +22,25 @@ from .models import (
     RunListResponse,
     ScenarioListResponse,
     ScenarioTemplateView,
+    StrategyExecutionResult,
 )
-from .persistence import Database
+from .persistence import Database, RunEventRow, RunRow
 from .read_models import read_run, read_runs
 from .runner import RunWorker
 from .writer import DatabaseWriter, RunEventWriter
 
 
 T = TypeVar("T")
+
+
+class StrategyExecutor(Protocol):
+    async def __call__(
+        self, run_id: str, snapshot
+    ) -> StrategyExecutionResult: ...
+
+
+class CoordinationReader(Protocol):
+    async def read_bundle(self, run_id: str) -> dict[str, Any] | None: ...
 
 
 class AppPersistenceGateway:
@@ -63,7 +75,22 @@ class RunService:
         self.writer = writer
         self.persistence = AppPersistenceGateway(database, writer)
         self.events = RunEventWriter(writer)
+        self._strategy_executors: dict[str, StrategyExecutor] = {}
+        self._coordination_readers: dict[str, CoordinationReader] = {}
         self.worker = RunWorker(self._execute)
+
+    def register_strategy_executor(
+        self,
+        strategy: str,
+        executor: StrategyExecutor,
+        reader: CoordinationReader,
+    ) -> None:
+        if strategy != "multi_agent":
+            raise ValueError("only the multi_agent extension is supported")
+        if strategy in self._strategy_executors:
+            raise ValueError(f"strategy executor already registered: {strategy}")
+        self._strategy_executors[strategy] = executor
+        self._coordination_readers[strategy] = reader
 
     async def start(self) -> None:
         await self.database.initialize()
@@ -102,10 +129,13 @@ class RunService:
         return ScenarioTemplateView.from_snapshot(snapshot, ranges)
 
     async def create_run(self, request: CreateRunRequest) -> CreateRunResponse:
-        if request.strategy != "fcfs":
+        if request.strategy != "fcfs" and request.strategy not in self._strategy_executors:
             raise RunValidationError(
-                "当前阶段仅支持 FCFS",
-                {"field": "strategy", "supported_values": ["fcfs"]},
+                "当前阶段不支持该策略",
+                {
+                    "field": "strategy",
+                    "supported_values": ["fcfs", *sorted(self._strategy_executors)],
+                },
             )
         try:
             snapshot = self.scenarios.freeze_snapshot(
@@ -157,6 +187,23 @@ class RunService:
         detail = await read_run(self.database, run_id)
         if detail is None:
             raise RunNotFoundError("运行不存在", {"run_id": run_id})
+        reader = self._coordination_readers.get(detail.strategy)
+        if reader is not None:
+            bundle = await reader.read_bundle(run_id)
+            if bundle is not None:
+                detail = detail.model_copy(
+                    update={
+                        "selected_option": bundle.get("selected_option"),
+                        "negotiation_responses": tuple(
+                            bundle.get("negotiation_responses", ())
+                        ),
+                        "coordination_outcome": bundle.get("coordination_outcome"),
+                        "decision_trace": bundle.get("decision_trace"),
+                        "selection_mode": (
+                            bundle.get("selected_option") or {}
+                        ).get("selection_mode", detail.selection_mode),
+                    }
+                )
         return detail
 
     async def wait_for_terminal(self, run_id: str) -> RunDetail:
@@ -171,13 +218,19 @@ class RunService:
         try:
             detail = await self.get_run(run_id)
             await self.writer.set_running(run_id, _utc_now())
+            is_fcfs = detail.strategy == "fcfs"
             await self.events.append(
                 run_id,
-                "calculate_baseline",
+                "calculate_baseline" if is_fcfs else "collect_proposals",
                 "run_started",
-                "FCFS 基线计算已开始",
+                "FCFS 基线计算已开始" if is_fcfs else "多智能体单轮运行已开始",
                 {},
             )
+            if not is_fcfs:
+                executor = self._strategy_executors[detail.strategy]
+                execution = await executor(run_id, detail.snapshot)
+                await self._finish_strategy_run(run_id, execution)
+                return
             policy = build_fcfs_policy(detail.snapshot)
             schedule = build_schedule(detail.snapshot, policy)
             result = simulate(detail.snapshot, schedule)
@@ -194,11 +247,16 @@ class RunService:
                 },
                 updated_at=_utc_now(),
             )
-        except Exception:
+        except Exception as error:
             trace_id = uuid4().hex
+            code = getattr(error, "code", "INTERNAL_ERROR")
             failure = ApiErrorBody(
-                code="INTERNAL_ERROR",
-                message="运行执行失败",
+                code=code,
+                message=(
+                    "最终候选重放完整性检查失败"
+                    if code == "INTEGRITY_CHECK_FAILED"
+                    else "运行执行失败"
+                ),
                 details=None,
                 trace_id=trace_id,
             )
@@ -212,6 +270,44 @@ class RunService:
                 payload={"trace_id": trace_id},
                 updated_at=_utc_now(),
             )
+
+    async def _finish_strategy_run(
+        self, run_id: str, execution: StrategyExecutionResult
+    ) -> None:
+        timestamp = _utc_now()
+
+        async def command(session: AsyncSession) -> None:
+            row = await session.get(RunRow, run_id)
+            if row is None:
+                raise RunNotFoundError("运行不存在", {"run_id": run_id})
+            current = await session.scalar(
+                select(func.max(RunEventRow.seq)).where(RunEventRow.run_id == run_id)
+            )
+            row.status = "completed"
+            row.stage = "finalize_run"
+            row.feasible = execution.result.feasible
+            row.selection_mode = execution.selection_mode
+            row.result_json = execution.result.model_dump(mode="json")
+            row.failure_json = None
+            row.active_slot = None
+            row.updated_at = timestamp
+            session.add(
+                RunEventRow(
+                    run_id=run_id,
+                    seq=(current or 0) + 1,
+                    stage="finalize_run",
+                    event_type="run_completed",
+                    summary="多智能体单轮运行已完成",
+                    payload_json={
+                        "feasible": execution.result.feasible,
+                        "metrics_hash": execution.result.metrics_hash,
+                    },
+                    created_at=timestamp,
+                )
+            )
+            await session.flush()
+
+        await self.writer.submit(command)
 
 
 def _utc_now() -> str:

@@ -122,6 +122,13 @@ _service = RunService(
     _database,
     DatabaseWriter(_database),
 )
+
+
+def get_default_run_service() -> RunService:
+    """Return the process-wide run service for discovered strategy composition."""
+    return _service
+
+
 router = create_router(_service)
 ROUTER_DESCRIPTOR = RouterDescriptor(
     module_id="module-03-run-api-frontend",

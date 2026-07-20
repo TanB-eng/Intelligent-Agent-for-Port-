@@ -24,6 +24,13 @@ def test_approved_boundary_manifest_is_explicit() -> None:
         "server/app/modules/run_api_frontend/runner.py",
         "server/app/modules/run_api_frontend/service.py",
     ]
+    assert data["module_03_adapter_actual"] == [
+        "server/app/modules/run_api_frontend/__init__.py",
+        "server/app/modules/run_api_frontend/models.py",
+        "server/app/modules/run_api_frontend/read_models.py",
+        "server/app/modules/run_api_frontend/router.py",
+        "server/app/modules/run_api_frontend/service.py",
+    ]
     assert data["platform_smoke_exception"] == [
         "web/tests/smoke/project_setup/routes.spec.ts"
     ]

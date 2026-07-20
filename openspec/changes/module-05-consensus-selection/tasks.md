@@ -51,13 +51,13 @@
 
 - [x] 6.1 Use CodeGraph impact analysis at apply time to reduce the approved six-file Module 03 maximum to the exact minimum and record why each retained file is necessary before editing it.
 - [x] 6.1a Publish and contract-test the explicitly authorized Module 04 `create_candidate_runtime` factory while keeping its repository private, then rerun the unchanged Module 04 suite.
-- [ ] 6.2 Write failing API tests that valid `multi_agent` requests return durable `202`, `single_agent` returns 422 with `[fcfs,multi_agent]`, and FCFS request/response behavior is unchanged.
-- [ ] 6.3 Implement strategy dispatch to the injected Module 05 single-round executor without changing HTTP paths, status enums, active-slot rules, persistence schema, or FCFS execution.
-- [ ] 6.4 Write failing lifecycle tests for multi-agent queued/running/completed, deterministic-fallback completion, replay-failed terminal state, active-slot release, and redacted integrity failure.
-- [ ] 6.5 Implement only the required public RunService/runner adapter calls for Module 05 completion/failure and event sequencing; do not expose arbitrary patches or private rows.
-- [ ] 6.6 Write failing `RunDetail` tests for stable response ordering, nullable Module 05 fields on FCFS/pending/failed runs, mutually consistent completed fields, and side-effect-free repeated GET.
-- [ ] 6.7 Implement the optional Module 05 read-service projection in `RunDetail` while keeping Module 03 the aggregate/API owner and Module 05 the data/type owner.
-- [ ] 6.8 Run focused Module 03 regression tests after each adapter edit and remove any approved maximum-set file that proves unnecessary from the final diff.
+- [x] 6.2 Write failing API tests that valid `multi_agent` requests return durable `202`, `single_agent` returns 422 with `[fcfs,multi_agent]`, and FCFS request/response behavior is unchanged.
+- [x] 6.3 Implement strategy dispatch to the injected Module 05 single-round executor without changing HTTP paths, status enums, active-slot rules, persistence schema, or FCFS execution.
+- [x] 6.4 Write failing lifecycle tests for multi-agent queued/running/completed, deterministic-fallback completion, replay-failed terminal state, active-slot release, and redacted integrity failure.
+- [x] 6.5 Implement only the required public RunService/runner adapter calls for Module 05 completion/failure and event sequencing; do not expose arbitrary patches or private rows.
+- [x] 6.6 Write failing `RunDetail` tests for stable response ordering, nullable Module 05 fields on FCFS/pending/failed runs, mutually consistent completed fields, and side-effect-free repeated GET.
+- [x] 6.7 Implement the optional Module 05 read-service projection in `RunDetail` while keeping Module 03 the aggregate/API owner and Module 05 the data/type owner.
+- [x] 6.8 Run focused Module 03 regression tests after each adapter edit and remove any approved maximum-set file that proves unnecessary from the final diff.
 
 ## 7. Negotiation and Report Frontend
 
