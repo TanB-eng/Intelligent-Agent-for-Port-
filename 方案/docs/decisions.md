@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 06 Complete
-Version: 2.1
+Status: Module 07 Planning
+Version: 2.2
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -137,3 +137,6 @@ Module 03 以唯一最高优先级选择策略 provider：Module 05 priority5、
 
 **D-043 后续组合只经 Module 04/05 公共 factory，确定性冲突可在同一运行复用（2026-07-20 已实施并验证）**
 Module 04 `CandidateService.generate_with_diagnostic` 保留首轮空集合的确定性诊断；同一运行第二轮若检测到完全相同的 `conflict_id`、run 和 payload，Module 04 repository 幂等复用该冲突，异 run/异 payload 冲突仍失败。Module 05 包根发布 `create_consensus_service(gateway)` 和 `ConsensusService.read_bundle`，Module 06 不构造 `ConsensusRepository`。四个 manifest `infeasible` 条目仍只表示 D-036 的 FCFS 回归意图；Module 06 的全候选空分支用显式关闭全部已发布泊位的合法覆盖验证，不把 manifest 标签误解为所有候选算法必然无解。
+
+**D-044 Module 07 通过窄 render port 静态接管 `/scenarios` 组合（2026-07-20 规划）**
+Module 03 保留 `ScenarioConsole`、override 表单、确认状态、运行提交和 `/overview` descriptor 的所有权，并发布 `ScenarioConsoleEventExtension`：只向后序 renderer 提供当前场景/模板、draft overrides 和原子 `applyDraftOverrides` 回调；该回调同时替换 draft 并使确认失效。Module 07 成为 `/scenarios` 唯一 descriptor provider并传入事件解析 renderer；Module 03 不导入 Module 07，避免反向依赖。预览本身不改表单，最终仍由 Module 03 的 `POST /runs` 校验/冻结。选择该静态交接是因为它复用现有页面且只需两个前序前端边缘；不复制场景控制台，不新增全局路由或通用插件框架，也不让两个模块注册重复 mount。

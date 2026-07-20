@@ -1,13 +1,17 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 06 Complete — OpenSpec Archived
-Version: 3.4
+Status: Module 07 Planning — Awaiting Apply Approval
+Version: 3.5
 ```
 
 ## 当前阶段
 
-Module 06 已完成 `/opsx:apply module-06-concessions-fallback`、全部63项任务、实现/回归/边界验证、文档对账、stable spec sync 与 archive。归档路径：`openspec/changes/archive/2026-07-20-module-06-concessions-fallback/`；当前无 active OpenSpec change。分支 `codex/module-06-concessions-fallback`，边界起点 `907c354`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除；本上下文不启动 Module 07。
+Module 07 规划上下文已从 Module 06 归档状态恢复：OpenSpec 1.3.1 当前无 active change，分支仍为 `codex/module-06-concessions-fallback`，HEAD `ba523de`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除且未触碰。
+
+Module 07 章程已完成边界细化：唯一目标为带场景约束的非持久化事件解析建议和用户确认前预览；直接依赖仅00/01/03；唯一拥有公共类型为 `ParsedEvent`，无表/迁移/新依赖。新增 D-044，选定 Module 03 窄 `ScenarioConsoleEventExtension` render port 与 Module 07 静态接管 `/scenarios` descriptor，避免前序反向导入、控制台复制和通用插件框架。公共契约总版本递增至2.6，第5节/第7节分别递增至1.5/1.1，补齐组合端口、`scenario_id` 回显、确认失效、请求竞态、一次重试或修复和8秒预算语义。
+
+OpenSpec change `module-07-event-parse` 已生成 proposal、`event-parse-api`/`event-parse-frontend` 两份新 capability specs、`fcfs-run-frontend` delta spec、design 和59项未开始 tasks。`openspec status` 为4/4 artifacts complete；change strict validation 1/1、全库 strict validation 25/25通过；placeholder 自审无实际占位符，`git diff --check` 仅有既有行尾转换提示。规划 diff 只含五份批准治理/契约文档和该 change 目录，生产/测试/数据库/依赖文件变化为0。当前必须停止并等待用户明确批准 tasks、D-044 和三个 Module 03 兼容边缘后才能运行 apply。
 
 最终证据：Module 00–06 unit 为11/48/116/14/28/20/21，integration 为5/5/10/3/3/7/9；累计 backend smoke 11；Module 02 golden 5；frontend Vitest 17 files/55 tests；production build 2081 modules；完整 Playwright 11。CodeGraph 238 files / 2,500 nodes / 5,226 edges，索引最新。静态扫描无反向依赖、私有 repository/row import、外表声明、新 HTTP decorator、兜底复制、第三轮或新依赖；`907c354` 起始边界 diff 无未解释路径。
 
@@ -63,6 +67,24 @@ Module 06 已完成 `/opsx:apply module-06-concessions-fallback`、全部63项�
 - 2026-07-20：用户明确批准 Module 06 tasks 与 `/opsx:apply`。创建分支 `codex/module-06-concessions-fallback`，实施起点固定为 `907c354`；保留两项 superpowers 文档删除及 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/`。实施前基线为 Module 00–05 unit+integration 16/53/126/14/29/22、累计 backend smoke 9、frontend 15 files/48 tests、build 2078 modules、Playwright 9，全部通过。
 
 ## 验证结果
+
+Module 07 规划门：
+
+```text
+openspec status --change module-07-event-parse --json
+proposal/specs/design/tasks = 4/4 done
+tasks = 59 unchecked, 0 checked
+
+openspec validate module-07-event-parse --strict --json
+1 passed, 0 failed
+
+openspec validate --all --strict --json
+25 passed, 0 failed
+
+Placeholder/self-review scan: no unresolved placeholders
+git diff --check: passed (line-ending notices only)
+Production/test/database/dependency files changed: 0
+```
 
 Module 06 规划门：
 
@@ -249,7 +271,7 @@ Change 'module-00-project-setup' is valid
 
 ## 下一步
 
-停止当前上下文。Module 07 只能在新上下文中从最新全局文档、其自有章程和声明的公共契约开始。
+停止并等待用户明确批准 `module-07-event-parse` 的59项 tasks、D-044 静态 `/scenarios` 交接和三个 Module 03 兼容边缘；批准后才可运行 `/opsx:apply module-07-event-parse` 或修改生产/测试代码。
 
 ---
 
