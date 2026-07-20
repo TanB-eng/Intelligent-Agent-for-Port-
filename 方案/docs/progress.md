@@ -1,13 +1,15 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 07 Planning — Awaiting Apply Approval
-Version: 3.5
+Status: Module 07 Implementing — Baseline Established
+Version: 3.6
 ```
 
 ## 当前阶段
 
-Module 07 规划上下文已从 Module 06 归档状态恢复：OpenSpec 1.3.1 当前无 active change，分支仍为 `codex/module-06-concessions-fallback`，HEAD `ba523de`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除且未触碰。
+Module 07 实施上下文已从 Module 06 归档状态恢复：OpenSpec 1.3.1 当前 active change 为 `module-07-event-parse`，分支为 `codex/module-07-event-parse`，ownership-diff 起点 `ba523de`，规划 checkpoint `e44984a`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除且未触碰。
+
+实施基线（2026-07-20）已建立并提交：Module 00/01/02/03/04/05/06 unit+integration 分别 `16/53/126/17/31/27/30 passed`；累计 backend smoke `11 passed`；Module 02 competition-main golden `5 passed`；frontend Vitest `17 files / 55 tests passed`；production build `2081 modules transformed`；完整 Playwright `11 passed`。当前开始按 TDD 执行 OpenSpec tasks 2.x；未运行 sync/archive。
 
 Module 07 章程已完成边界细化：唯一目标为带场景约束的非持久化事件解析建议和用户确认前预览；直接依赖仅00/01/03；唯一拥有公共类型为 `ParsedEvent`，无表/迁移/新依赖。新增 D-044，选定 Module 03 窄 `ScenarioConsoleEventExtension` render port 与 Module 07 静态接管 `/scenarios` descriptor，避免前序反向导入、控制台复制和通用插件框架。公共契约总版本递增至2.6，第5节/第7节分别递增至1.5/1.1，补齐组合端口、`scenario_id` 回显、确认失效、请求竞态、一次重试或修复和8秒预算语义。
 

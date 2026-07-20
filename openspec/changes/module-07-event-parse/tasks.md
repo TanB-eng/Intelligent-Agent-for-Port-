@@ -1,11 +1,11 @@
 ## 1. Approval Gate, Branch, and Baseline
 
-- [ ] 1.1 Confirm the user explicitly approved this `tasks.md`, the D-044 static `/scenarios` handoff, and the controlled Module 03 files before running `/opsx:apply` or editing implementation/test files.
-- [ ] 1.2 Create/switch to a `codex/module-07-event-parse` branch, record `ba523de` (or the then-current approved HEAD) as the ownership-diff start commit, and preserve the pre-existing two superpowers deletions plus `.codegraph/daemon.pid`, `HANDOFF.md`, `UI效果图/`, and root `node_modules/` unchanged.
-- [ ] 1.3 Verify Node 24.14.0/npm 11.9.0, Python 3.11.9/uv 0.10.9, OpenSpec 1.3.1, and an up-to-date CodeGraph index; resolve only Module 07-relevant pending files before structural impact analysis.
-- [ ] 1.4 Run each existing Module 00–06 unit/integration suite separately and record the baseline counts; do not combine pytest directories that have known collection-name conflicts.
-- [ ] 1.5 Run and record the existing cumulative backend smoke, Module 02 golden oracle, all frontend Vitest, production build, and complete 11-test Playwright suite before implementation.
-- [ ] 1.6 Use CodeGraph context/impact on the public model transport, `ScenarioService`, `ScenarioConsole`, and frontend route descriptors; confirm the implementation can remain within Module 07 owned paths plus the approved Module 03 edges.
+- [x] 1.1 Confirm the user explicitly approved this `tasks.md`, the D-044 static `/scenarios` handoff, and the controlled Module 03 files before running `/opsx:apply` or editing implementation/test files.
+- [x] 1.2 Create/switch to a `codex/module-07-event-parse` branch, record `ba523de` (or the then-current approved HEAD) as the ownership-diff start commit, and preserve the pre-existing two superpowers deletions plus `.codegraph/daemon.pid`, `HANDOFF.md`, `UI效果图/`, and root `node_modules/` unchanged.
+- [x] 1.3 Verify Node 24.14.0/npm 11.9.0, Python 3.11.9/uv 0.10.9, OpenSpec 1.3.1, and an up-to-date CodeGraph index; resolve only Module 07-relevant pending files before structural impact analysis.
+- [x] 1.4 Run each existing Module 00–06 unit/integration suite separately and record the baseline counts; do not combine pytest directories that have known collection-name conflicts.
+- [x] 1.5 Run and record the existing cumulative backend smoke, Module 02 golden oracle, all frontend Vitest, production build, and complete 11-test Playwright suite before implementation.
+- [x] 1.6 Use CodeGraph context/impact on the public model transport, `ScenarioService`, `ScenarioConsole`, and frontend route descriptors; confirm the implementation can remain within Module 07 owned paths plus the approved Module 03 edges.
 
 ## 2. Closed Models, Prompt Boundary, and Unit Tests
 
