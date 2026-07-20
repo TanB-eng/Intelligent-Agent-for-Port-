@@ -1,8 +1,8 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 07 Verified — Awaiting Archive Confirmation
-Version: 3.7
+Status: Module 07 Archived — Handoff Complete
+Version: 3.8
 ```
 
 ## 当前阶段
@@ -15,7 +15,7 @@ OpenSpec change strict validation `1/1`、全库 strict validation `25/25` 通�
 
 `git diff --name-only ba523de..HEAD` 只包含 Module 07 owned paths、该 change、批准的全局治理/契约文档和四个 Module 03 console/routes 及直测文件，未解释路径为0。既有两项 `方案/docs/superpowers/*` 删除和未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 均未纳入提交或修改。回滚只需移除 Module 07 router/feature/tests 并恢复 Module 03 `/scenarios` descriptor，无数据回滚。
 
-当前必须停在 verified handoff：active change 故意保留，delta specs 尚未 sync，change 尚未 archive。下一步只是在用户后续明确确认归档后执行 sync/archive；在此之前不得归档、同步或启动 Module 08。
+用户已于 2026-07-20 明确确认归档。OpenSpec 将 `event-parse-api`、`event-parse-frontend` 新建为稳定 specs，并把 Module 07 的 descriptor 交接和窄 render-port 要求同步到 `fcfs-run-frontend`；59/59 tasks 随 change 归档到 `openspec/changes/archive/2026-07-20-module-07-event-parse/`。当前 active changes 为空。Module 07 上下文到此结束；下一步如需进入 Module 08，必须在新上下文中重新读取全局文档、Module 08 章程及其声明消费的契约。
 
 ## 已完成
 
