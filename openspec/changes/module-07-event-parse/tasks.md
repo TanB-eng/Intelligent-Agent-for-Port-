@@ -30,12 +30,12 @@
 
 ## 4. Parse Router and API Integration
 
-- [ ] 4.1 Add `tests/integration/event_parse/` with the real Module 00 app/router discovery, public Module 01 scenario service, a temporary Module 03 app.db, and injectable scripted transport; do not modify application entry points.
-- [ ] 4.2 Add failing API tests for exact 200 response/OpenAPI shape, 404-before-model, 422 request/domain/repair branches, 503 transport/budget branches, and `ApiError.error.code` behavior without message-text logic.
-- [ ] 4.3 Add failing integration assertions that run/event row counts and existing run detail remain unchanged after every 200/404/422/503 parse outcome and that no event-parse table/metadata is registered.
-- [ ] 4.4 Implement Module 07 public runtime construction/exports and `router.py` with the unique `POST /api/v1/events/parse` descriptor; rely on existing Module 00 discovery and add no central registration edit.
-- [ ] 4.5 Verify the router accepts no undeclared fields, does not expose raw exceptions/prompts/responses, does not require an LLM key at application startup, and does not add a run-stage event.
-- [ ] 4.6 Run Module 07 unit+integration plus affected Module 00/01/03 integration suites, use CodeGraph callers/impact for the new public exports, and commit the API group with the change ID.
+- [x] 4.1 Add `tests/integration/event_parse/` with the real Module 00 app/router discovery, public Module 01 scenario service, a temporary Module 03 app.db, and injectable scripted transport; do not modify application entry points.
+- [x] 4.2 Add failing API tests for exact 200 response/OpenAPI shape, 404-before-model, 422 request/domain/repair branches, 503 transport/budget branches, and `ApiError.error.code` behavior without message-text logic.
+- [x] 4.3 Add failing integration assertions that run/event row counts and existing run detail remain unchanged after every 200/404/422/503 parse outcome and that no event-parse table/metadata is registered.
+- [x] 4.4 Implement Module 07 public runtime construction/exports and `router.py` with the unique `POST /api/v1/events/parse` descriptor; rely on existing Module 00 discovery and add no central registration edit.
+- [x] 4.5 Verify the router accepts no undeclared fields, does not expose raw exceptions/prompts/responses, does not require an LLM key at application startup, and does not add a run-stage event.
+- [x] 4.6 Run Module 07 unit+integration plus affected Module 00/01/03 integration suites, use CodeGraph callers/impact for the new public exports, and commit the API group with the change ID.
 
 ## 5. Module 03 Console Port and Descriptor Handoff
 
