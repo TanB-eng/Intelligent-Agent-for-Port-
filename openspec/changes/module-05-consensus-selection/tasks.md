@@ -18,13 +18,13 @@
 
 ## 3. Response Collection and Consensus
 
-- [ ] 3.1 Create fixed fake evaluator scripts for all-accept, partial, all-reject, incomplete coverage, unknown option, stale set, duplicate role, and structured-output repair cases.
-- [ ] 3.2 Write failing unit tests for exact three-role membership, matching round/set, accepted-subset validation, accepted/rejected disjoint completeness, blocking-action references, and atomic batch rejection.
-- [ ] 3.3 Implement response-batch validation and stable response ID/ordering rules without accessing CandidateService internals.
-- [ ] 3.4 Write failing unit tests for stable three-way intersection across input permutations and for the rule that no conflicts does not imply acceptance.
-- [ ] 3.5 Implement the pure consensus intersection function.
-- [ ] 3.6 Implement `ConsensusService` response persistence and read methods, including identical retry behavior and typed error mapping.
-- [ ] 3.7 Add integration tests proving `ConsensusService` reads only `CandidateService.get_workspace/get_current_set` public results and returns `empty_candidate_set` without evaluator calls.
+- [x] 3.1 Create fixed fake evaluator scripts for all-accept, partial, all-reject, incomplete coverage, unknown option, stale set, duplicate role, and structured-output repair cases.
+- [x] 3.2 Write failing unit tests for exact three-role membership, matching round/set, accepted-subset validation, accepted/rejected disjoint completeness, blocking-action references, and atomic batch rejection.
+- [x] 3.3 Implement response-batch validation and stable response ID/ordering rules without accessing CandidateService internals.
+- [x] 3.4 Write failing unit tests for stable three-way intersection across input permutations and for the rule that no conflicts does not imply acceptance.
+- [x] 3.5 Implement the pure consensus intersection function.
+- [x] 3.6 Implement `ConsensusService` response persistence and read methods, including identical retry behavior and typed error mapping.
+- [x] 3.7 Add integration tests proving `ConsensusService` reads only `CandidateService.get_workspace/get_current_set` public results and returns `empty_candidate_set` without evaluator calls.
 
 ## 4. Selection, Fallback, and Coordination Outcome
 
