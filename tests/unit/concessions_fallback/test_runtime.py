@@ -184,3 +184,75 @@ def test_router_declares_empty_descriptor_and_priority_six_registration() -> Non
     assert 'owner_module="module-06-concessions-fallback"' in source
     assert "APIRouter()" in source
     assert "@router." not in source
+
+
+def test_runtime_factory_uses_injected_client_for_every_model_port(monkeypatch) -> None:
+    import app.modules.concessions_fallback.runtime as runtime_module
+    from app.modules.concessions_fallback import build_runtime
+
+    client = object()
+    runtime = build_runtime(object(), object(), client=client)
+
+    assert runtime._proposal_model._client is client
+    assert runtime._evaluator._client is client
+    assert runtime._coordinator._client is client
+    assert runtime._choice_provider._client is client
+
+    default_client = object()
+    monkeypatch.setattr(runtime_module, "OpenAICompatibleClient", lambda settings: default_client)
+    default = runtime_module.build_default_runtime(object(), object())
+    assert default._proposal_model._client is default_client
+    assert default._evaluator._client is default_client
+    assert default._coordinator._client is default_client
+    assert default._choice_provider._client is default_client
+
+
+def test_runtime_public_run_forwards_hook_and_resume_without_changing_legacy_call(monkeypatch) -> None:
+    import app.modules.concessions_fallback.runtime as runtime_module
+    from app.modules.concessions_fallback import ConcessionRuntime
+
+    terminal = SimpleNamespace(
+        result=infeasible_result(),
+        selected_option=None,
+    )
+
+    class Graph:
+        def __init__(self, **kwargs):
+            self.calls = []
+
+        async def run(self, run_id, frozen, *, stage_hook=None, resume_cursor=None):
+            self.calls.append((run_id, stage_hook, resume_cursor))
+            return terminal
+
+    graphs = []
+
+    def build_graph(**kwargs):
+        graph = Graph(**kwargs)
+        graphs.append(graph)
+        return graph
+
+    monkeypatch.setattr(runtime_module, "TwoRoundCoordinationGraph", build_graph)
+
+    async def exercise():
+        runtime = ConcessionRuntime(
+            gateway=object(),
+            events=object(),
+            proposal_model=object(),
+            evaluator=object(),
+            coordinator=object(),
+            choice_provider=object(),
+        )
+        runtime._initialized = True
+        runtime._proposals = ProposalService()
+        runtime._candidates = SimpleNamespace(get_workspace=lambda *args: None)
+        runtime._consensus = object()
+        runtime._concessions = object()
+        legacy = await runtime("run-1", snapshot())
+        hook = object()
+        continued = await runtime.run("run-2", snapshot(), stage_hook=hook)
+        return legacy, continued, hook
+
+    legacy, continued, hook = asyncio.run(exercise())
+    assert legacy.result == continued.result == terminal.result
+    assert graphs[0].calls == [("run-1", None, None)]
+    assert graphs[1].calls == [("run-2", hook, None)]

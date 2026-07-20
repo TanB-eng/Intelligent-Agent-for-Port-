@@ -217,6 +217,9 @@ class FakeConcessions:
         self.generate_calls.append(workspace.candidate_set.candidate_set_id)
         return self.offered
 
+    async def list_for_run(self, run_id):
+        return self.offered
+
     async def apply_choices(self, run_id, original, choices):
         self.apply_calls.append(choices)
         selected = tuple(

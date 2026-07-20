@@ -21,15 +21,15 @@
 
 ## 3. Module 06 Continuation and Client Injection
 
-- [ ] 3.1 Add failing Module 06 legacy-compatibility tests that call the existing `run(run_id, snapshot)`/priority6 runtime and pin current first-round, concession, second-round, fallback, infeasible, replay, event, and result behavior.
-- [ ] 3.2 Add failing continuation-hook tests proving one hook call after each public stage's existing persistence/event commit, stable stage names/public IDs/cursor only, and no hook call for a failed or uncommitted stage.
-- [ ] 3.3 Add failing resume-cursor tests for legal first/second-round continuations and no repeated evaluator/model calls, business writes, concession application, finalization, or events for completed stages.
-- [ ] 3.4 Add failing cursor-integrity tests for round three, a second concession batch, empty-set fallback, mismatched candidate lineage, missing public results, and event-cursor mismatch, requiring rejection before mutation.
-- [ ] 3.5 Add failing runtime-factory tests proving an injected Module 00-compatible client is used by proposal/evaluation/coordinator/concession choice while the default priority6 factory still constructs its prior client and behavior.
-- [ ] 3.6 Implement the smallest optional stage-hook/resume-cursor seam in `concessions_fallback/graph.py` without moving or duplicating business nodes and without changing the legacy signature's behavior.
-- [ ] 3.7 Implement the smallest injectable-client/continuation factory seam in `concessions_fallback/runtime.py` and package exports; keep repositories private and preserve priority6 registration/default construction.
-- [ ] 3.8 Run identical scripted fake-model executions through legacy priority6 and hook-enabled paths and assert identical Module 04–06 records/read models/events/results and unchanged Module 02 policy/plan/metrics hashes.
-- [ ] 3.9 Run all Module 04/05/06 unit+integration and cumulative smoke, scan for a Module 06→08 import or new public internals, use CodeGraph impact on the continuation factory, and commit the Module 06 compatibility group with the change ID.
+- [x] 3.1 Add failing Module 06 legacy-compatibility tests that call the existing `run(run_id, snapshot)`/priority6 runtime and pin current first-round, concession, second-round, fallback, infeasible, replay, event, and result behavior.
+- [x] 3.2 Add failing continuation-hook tests proving one hook call after each public stage's existing persistence/event commit, stable stage names/public IDs/cursor only, and no hook call for a failed or uncommitted stage.
+- [x] 3.3 Add failing resume-cursor tests for legal first/second-round continuations and no repeated evaluator/model calls, business writes, concession application, finalization, or events for completed stages.
+- [x] 3.4 Add failing cursor-integrity tests for round three, a second concession batch, empty-set fallback, mismatched candidate lineage, missing public results, and event-cursor mismatch, requiring rejection before mutation.
+- [x] 3.5 Add failing runtime-factory tests proving an injected Module 00-compatible client is used by proposal/evaluation/coordinator/concession choice while the default priority6 factory still constructs its prior client and behavior.
+- [x] 3.6 Implement the smallest optional stage-hook/resume-cursor seam in `concessions_fallback/graph.py` without moving or duplicating business nodes and without changing the legacy signature's behavior.
+- [x] 3.7 Implement the smallest injectable-client/continuation factory seam in `concessions_fallback/runtime.py` and package exports; keep repositories private and preserve priority6 registration/default construction.
+- [x] 3.8 Run identical scripted fake-model executions through legacy priority6 and hook-enabled paths and assert identical Module 04–06 records/read models/events/results and unchanged Module 02 policy/plan/metrics hashes.
+- [x] 3.9 Run all Module 04/05/06 unit+integration and cumulative smoke, scan for a Module 06→08 import or new public internals, use CodeGraph impact on the continuation factory, and commit the Module 06 compatibility group with the change ID.
 
 ## 4. Reliability Models and Checkpoint Adapter
 

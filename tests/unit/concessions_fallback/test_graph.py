@@ -1,5 +1,7 @@
 import asyncio
 
+import pytest
+
 from factories import reference, snapshot
 from graph_fakes import (
     ROLES,
@@ -215,3 +217,163 @@ def test_second_round_no_consensus_falls_back_without_third_round_or_second_batc
     assert fallback.calls == ["set-2"]
     assert len(concessions.apply_calls) == 1
     assert len(candidates.regenerate_calls) == 1
+
+
+def test_stage_hook_observes_committed_boundaries_and_resume_skips_completed_work() -> None:
+    first = candidate_workspace("set-1", 1, "option-1")
+    second = candidate_workspace(
+        "set-2", 2, "option-2", supersedes="set-1", concession_ids=("concession-port",)
+    )
+    first_batch = responses(
+        first,
+        {role: () for role in ROLES},
+        {"port": "concession-port"},
+    )
+    second_batch = responses(second, {role: ("option-2",) for role in ROLES})
+    graph, _, _, _, _, _ = build_graph(
+        first,
+        second,
+        {1: "no_consensus", 2: "selected"},
+        {1: first_batch, 2: second_batch},
+        apply=True,
+    )
+    cursors = []
+
+    async def capture(cursor):
+        cursors.append(cursor)
+
+    expected = asyncio.run(graph.run("run-1", snapshot(), stage_hook=capture))
+
+    assert [cursor.completed_stages[-1] for cursor in cursors] == [
+        "round_1_candidates",
+        "round_1_complete",
+        "concessions_generated",
+        "concessions_applied",
+        "round_2_candidates",
+        "round_2_complete",
+    ]
+    assert cursors[-1].first_candidate_set_id == "set-1"
+    assert cursors[-1].second_candidate_set_id == "set-2"
+
+    resumed, candidates, rounds, concessions, _, _ = build_graph(
+        first,
+        second,
+        {1: "no_consensus", 2: "selected"},
+        {1: first_batch, 2: second_batch},
+        apply=True,
+    )
+    actual = asyncio.run(
+        resumed.run("run-1", snapshot(), resume_cursor=cursors[4])
+    )
+
+    assert actual == expected
+    assert candidates.generate_calls == []
+    assert candidates.regenerate_calls == []
+    assert concessions.apply_calls == []
+    assert [item[0] for item in rounds.calls] == [2]
+
+    completed, candidates, rounds, concessions, _, _ = build_graph(
+        first,
+        second,
+        {1: "no_consensus", 2: "selected"},
+        {1: first_batch, 2: second_batch},
+        apply=True,
+    )
+    replayed = asyncio.run(
+        completed.run("run-1", snapshot(), resume_cursor=cursors[-1])
+    )
+    assert replayed == expected
+    assert candidates.generate_calls == candidates.regenerate_calls == []
+    assert rounds.calls == []
+    assert concessions.apply_calls == []
+    assert concessions.saved_results == []
+
+
+def test_stage_hook_is_not_called_for_failed_stage_and_blocks_next_stage() -> None:
+    first = candidate_workspace("set-1", 1, "option-1")
+    batch = responses(first, {role: ("option-1",) for role in ROLES})
+    graph, candidates, rounds, _, _, _ = build_graph(
+        first, None, {1: "selected"}, {1: batch}, apply=False
+    )
+    observed = []
+
+    async def fail_after_first_commit(cursor):
+        observed.append(cursor.completed_stages[-1])
+        raise RuntimeError("checkpoint failed")
+
+    with pytest.raises(RuntimeError, match="checkpoint failed"):
+        asyncio.run(graph.run("run-1", snapshot(), stage_hook=fail_after_first_commit))
+    assert observed == ["round_1_candidates"]
+    assert candidates.generate_calls == [("run-1", 1)]
+    assert rounds.calls == []
+
+    async def fail_generation(*args, **kwargs):
+        raise RuntimeError("generation failed")
+
+    candidates.generate_with_diagnostic = fail_generation
+    observed.clear()
+    with pytest.raises(RuntimeError, match="generation failed"):
+        asyncio.run(graph.run("run-1", snapshot(), stage_hook=fail_after_first_commit))
+    assert observed == []
+
+
+def test_resume_cursor_rejects_invalid_order_lineage_and_missing_results_before_mutation() -> None:
+    from app.modules.concessions_fallback import GraphResumeCursor
+    from pydantic import ValidationError
+
+    first = candidate_workspace("set-1", 1, "option-1")
+    batch = responses(first, {role: ("option-1",) for role in ROLES})
+    graph, _, _, _, _, _ = build_graph(
+        first, None, {1: "selected"}, {1: batch}, apply=False
+    )
+    cursors = []
+    async def capture(cursor):
+        cursors.append(cursor)
+
+    asyncio.run(graph.run("run-1", snapshot(), stage_hook=capture))
+    valid = cursors[1].model_dump(mode="python")
+
+    with pytest.raises(ValidationError):
+        GraphResumeCursor.model_validate(
+            {**valid, "completed_stages": ("round_1_complete",)}
+        )
+    with pytest.raises(ValidationError):
+        GraphResumeCursor.model_validate(
+            {**valid, "first_round_result": None}
+        )
+    with pytest.raises(ValidationError):
+        GraphResumeCursor.model_validate({**valid, "round_index": 3})
+    with pytest.raises(ValidationError):
+        GraphResumeCursor.model_validate(
+            {
+                **valid,
+                "completed_stages": (
+                    "round_1_candidates",
+                    "round_1_complete",
+                    "concessions_generated",
+                    "concessions_generated",
+                ),
+            }
+        )
+
+    mismatched = GraphResumeCursor.model_validate(
+        {**valid, "first_candidate_set_id": "set-other"}
+    )
+    resumed, candidates, rounds, concessions, _, _ = build_graph(
+        first, None, {1: "selected"}, {1: batch}, apply=False
+    )
+    with pytest.raises(ValueError, match="candidate lineage"):
+        asyncio.run(resumed.run("run-1", snapshot(), resume_cursor=mismatched))
+    assert candidates.generate_calls == []
+    assert rounds.calls == []
+    assert concessions.apply_calls == []
+
+    class EventSeqReader:
+        async def current_seq(self, run_id):
+            return 8
+
+    resumed._event_seq_reader = EventSeqReader()
+    with pytest.raises(ValueError, match="event cursor mismatch"):
+        asyncio.run(resumed.run("run-1", snapshot(), resume_cursor=cursors[1]))
+    assert candidates.generate_calls == []
+    assert rounds.calls == []

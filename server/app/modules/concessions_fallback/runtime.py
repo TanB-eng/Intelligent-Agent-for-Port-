@@ -139,6 +139,16 @@ class ConcessionRuntime:
     async def __call__(
         self, run_id: str, snapshot: ScenarioSnapshot
     ) -> StrategyExecutionResult:
+        return await self.run(run_id, snapshot)
+
+    async def run(
+        self,
+        run_id: str,
+        snapshot: ScenarioSnapshot,
+        *,
+        stage_hook=None,
+        resume_cursor=None,
+    ) -> StrategyExecutionResult:
         await self._initialize()
         self._snapshots.put(run_id, snapshot)
         reference = await self._proposals.collect_and_validate(
@@ -161,8 +171,17 @@ class ConcessionRuntime:
             concessions=self._concessions,
             reference=reference,
             choice_provider=self._choice_provider,
+            event_seq_reader=self._events,
         )
-        result = await graph.run(run_id, snapshot)
+        if stage_hook is None and resume_cursor is None:
+            result = await graph.run(run_id, snapshot)
+        else:
+            result = await graph.run(
+                run_id,
+                snapshot,
+                stage_hook=stage_hook,
+                resume_cursor=resume_cursor,
+            )
         return StrategyExecutionResult(
             result=result.result,
             selection_mode=(
@@ -201,6 +220,10 @@ def build_default_runtime(gateway, events) -> ConcessionRuntime:
     from app.core.config import Settings
 
     client = OpenAICompatibleClient(Settings())
+    return build_runtime(gateway, events, client)
+
+
+def build_runtime(gateway, events, client) -> ConcessionRuntime:
     runtime = ConcessionRuntime(
         gateway=gateway,
         events=events,
