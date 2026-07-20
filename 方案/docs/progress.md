@@ -1,21 +1,23 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 07 Archived — Handoff Complete
-Version: 3.8
+Status: Module 08 Planning — Approval Gate Pending
+Version: 3.9
 ```
 
 ## 当前阶段
 
-Module 07 change `module-07-event-parse` 已完成实施、累计回归、等价 `/opsx:verify` 和文档对账，当前分支为 `codex/module-07-event-parse`，ownership-diff 起点为 `ba523de`。实现保持运行前、无状态建议边界：仅解析 `TYPHOON_CLOSURE`，最多两次模型调用且第二次只能重试或修复，8秒共享预算；预览不改表单，显式应用后由 Module 03 继续拥有最终编辑、确认和唯一 `POST /runs`。无解析持久化、数据库表、迁移、依赖、锁文件、运行状态、策略、SSE/checkpoint 或引擎语义变化。
+Module 08 规划上下文已从文件恢复。Git 当前位于 `codex/module-07-event-parse` 的 `78ad789`；OpenSpec 1.3.1 起始 active changes 为空。工作树中既有两项 `方案/docs/superpowers/*` 删除和未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 均继续保留，不属于 Module 08，不得修改、暂存或清理。
 
-最终验证（2026-07-20）：Module 00–07 unit+integration 分别 `16/53/126/17/31/27/30/23 passed`；累计 backend smoke `13 passed`；Module 02 competition-main golden `5 passed` 且 policy/plan/metrics 三哈希未变；frontend Vitest `21 files / 70 tests passed`；production build `2085 modules transformed`；完整 Playwright `13 passed`。本机未配置 `LLM_API_KEY`，真实 DeepSeek smoke 按任务约定明确未运行且不阻塞 CI。
+已重读 `product.md`、`architecture.md`、`tech-stack.md`、本文件、`decisions.md`、`modules/08-reliability.md`，并只读取章程声明消费的公共契约：Module 00 结构化模型客户端/ApiError、第5节 Module 03 运行契约、第6节 Module 05 选择服务与 Module 06 完整两轮图、第8节 Module 08 可靠性契约。直接依赖固定为 Module 00/03/05/06；Module 05 单独声明不充分。
 
-OpenSpec change strict validation `1/1`、全库 strict validation `25/25` 通过；本地 profile 只有 apply/archive/explore/propose adapter、无 `/opsx:verify` adapter，因此已按等价人工门禁逐项核对 proposal/spec/design/tasks、公共契约、验收场景、测试和无副作用边界。CodeGraph CLI 报告 `259 files / 2,719 nodes / 5,676 edges` 且索引最新；`EventParseService` impact 仅落在自有 service/router/API tests，`ScenarioConsole` impact 保持在批准的 Module 03 前端边缘。
+章程边界门已细化：Module 08 唯一目标为现有完整两轮图的可靠执行；唯一持久化所有权为 `checkpoints.db`，不拥有 app.db writer/WAL/业务表；Module 03 继续拥有运行和事件，Module 05 继续拥有选择/兜底，Module 06 继续拥有完整两轮业务图。D-045 固定 priority 8 可靠 executor、Module 03 窄恢复/事件端口、Module 06 checkpoint-aware continuation port 和 `/negotiation`、`/reports` 静态 descriptor 交接。契约总版本规划递增至2.7，第8节递增至1.1，并补齐 SSE 竞态、resume、replay、预算、审计、错误和测试语义。依赖审计发现当前后端未落锁 SQLite checkpointer，因此审批范围增加 Module 00-owned `server/pyproject.toml`/`server/uv.lock`，只允许新增 `langgraph-checkpoint-sqlite>=3.1,<4` 并机械更新锁文件。
 
-`git diff --name-only ba523de..HEAD` 只包含 Module 07 owned paths、该 change、批准的全局治理/契约文档和四个 Module 03 console/routes 及直测文件，未解释路径为0。既有两项 `方案/docs/superpowers/*` 删除和未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 均未纳入提交或修改。回滚只需移除 Module 07 router/feature/tests 并恢复 Module 03 `/scenarios` descriptor，无数据回滚。
+本阶段只允许修改 Module 08 章程、第8节契约、必要的 architecture/progress/decisions 和 `openspec/changes/module-08-reliability/` planning artifacts。proposal/spec/design/tasks 生成并严格验证后必须停止，等待用户明确批准 tasks、Module 03/06 受控共享边缘、route descriptor 交接及两个 Module 00 backend manifest；批准前不得运行 `/opsx:apply`，不得修改生产/测试/数据库/依赖/锁文件，也不得勾选实施任务。
 
-用户已于 2026-07-20 明确确认归档。OpenSpec 将 `event-parse-api`、`event-parse-frontend` 新建为稳定 specs，并把 Module 07 的 descriptor 交接和窄 render-port 要求同步到 `fcfs-run-frontend`；59/59 tasks 随 change 归档到 `openspec/changes/archive/2026-07-20-module-07-event-parse/`。当前 active changes 为空。Module 07 上下文到此结束；下一步如需进入 Module 08，必须在新上下文中重新读取全局文档、Module 08 章程及其声明消费的契约。
+OpenSpec change `module-08-reliability` 已创建，proposal、design、8份 capability delta specs 和含88项未开始任务的 tasks 为4/4 complete。`openspec validate module-08-reliability --strict --json` 为1/1通过，`openspec validate --all --strict --json` 为27/27通过；placeholder 自查无未决占位（仅 tasks 中的验证命令文字包含 `TBD`），`git diff --check` 通过且仅有既有 LF→CRLF 提示。当前 checked tasks 为0；生产、测试、数据库、依赖和锁文件改动为0。
+
+2026-07-20 `/opsx:apply` 恢复后，用户明确批准 D-045 规划列出的 Module 00/03/06 共享边缘；已创建 `codex/module-08-reliability`，ownership 起点仍为 `78ad789`，tasks 为2/88。任务1.4结构审计发现新增阻塞：Module 03 的 `RunDetail` 是 `server/app/modules/run_api_frontend/models.py` 中的闭集 Pydantic model，单改已授权 `service.py` 无法可靠发布契约第8节的可靠性扩展字段，因此还需该文件及直接 `tests/unit/run_api_frontend/test_models.py`。按用户硬门已停止，未修改上述文件，未运行基线、未修改依赖/生产/测试/数据库；等待该精确额外边缘的显式授权。环境实测另显示 Node 22.23.1/npm 10.9.8，与 D-028 记录的 Node 24.14.0/npm 11.9.0 不同，待解除阻塞后在全局技术记录中对账；Python 3.11.9、uv 0.10.9、OpenSpec 1.3.1 匹配。
 
 ## 已完成
 
@@ -271,7 +273,7 @@ Change 'module-00-project-setup' is valid
 
 ## 下一步
 
-停止并等待用户明确批准 `module-07-event-parse` 的59项 tasks、D-044 静态 `/scenarios` 交接和三个 Module 03 兼容边缘；批准后才可运行 `/opsx:apply module-07-event-parse` 或修改生产/测试代码。
+完成并验证 `module-08-reliability` 的 proposal/spec/design/tasks 后停止，等待用户明确实施批准。批准必须同时覆盖 OpenSpec tasks、D-045、Module 03/06 受控共享边缘和 `/negotiation`、`/reports` descriptor 交接；之后才可创建/切换 Module 08 实施分支、运行 `/opsx:apply module-08-reliability` 或修改生产/测试/数据库文件。
 
 ---
 

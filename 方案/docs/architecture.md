@@ -2,7 +2,7 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.6
+Version: 1.7
 ```
 
 版本来源：以 v2.2.1 架构为主干，合并 55/85 秒预算、哈希规范、状态机和让步裁决；冲突时以 `decisions.md` 为准。
@@ -329,8 +329,14 @@ server/data/scenarios/ 版本化场景与数据来源说明
 
 根依赖清单与锁文件仍由 Module 00 唯一拥有。后续模块只有在其章程和已获人工批准的 OpenSpec tasks 同时列明“技术栈已批准的依赖、精确清单/锁文件和最小变更范围”时，才可把这些文件作为受控共享文件更新；允许的改动仅限增加/移除该模块直接需要的已批准依赖并机械重生成锁文件，不转移文件所有权，也不得借机修改应用入口、构建策略或无关依赖。Module 03 的受控范围仅为 `server/pyproject.toml`、`server/uv.lock` 中的 SQLAlchemy/aiosqlite，以及 `web/package.json`、`web/package-lock.json` 中的 ECharts。
 
+Module 08 的受控依赖范围仅为在 `server/pyproject.toml` 增加 `langgraph-checkpoint-sqlite>=3.1,<4` 并机械更新 `server/uv.lock`；该包提供技术栈已批准但当前未落锁的异步 SQLite checkpointer。不得同时引入 Redis/PostgreSQL checkpointer、LangChain 应用层、前端依赖或修改构建配置。
+
 Module 06 的组合接管不允许前序模块反向导入后序模块。Module 03 的策略 executor 注册以显式优先级选择 provider：Module 05 提供优先级5的基础单轮 `multi_agent`，Module 06 提供优先级6的两轮组合，最高优先级并列必须启动失败。前端由 Module 06 接管 `/negotiation` 与 `/reports` 的最终 route provider 并组合 Module 04/05 已发布组件；Module 05 保留页面组件所有权但不再重复登记同一挂载。该受控交接只允许修改 Module 06 章程第9节列出的公共边缘文件，不能改变 HTTP 路径、Module 03 表/状态机、Module 04 候选算法或 Module 05 兜底排序。
 
 Module 07 以相同的单向静态组合原则接管 `/scenarios` 的最终 route provider：Module 03 保留 `ScenarioConsole`、override 表单、确认/运行提交和 `/overview` descriptor 的所有权，并发布只含当前场景和原子 `applyDraftOverrides` 回调的 `ScenarioConsoleEventExtension` render port；该回调同时替换 draft 并使确认失效。Module 07 传入事件解析 renderer，Module 03 不导入 Module 07。实施只允许修改 Module 07 章程第9节列出的两个 Module 03 前端边缘及其直接单测，不新增通用插件框架、不复制场景控制台、不改变 `POST /runs` 语义。
+
+Module 08 继续沿单向静态组合原则接管 `/negotiation` 与 `/reports` 的最终 route provider：Module 06 保留 `ConcessionNegotiationView`、`ConcessionReportView` 和业务让步/报告类型所有权；Module 08 组合可靠性状态、SSE、恢复、预算与回放外壳，不复制业务时间线。Module 06 不导入 Module 08。后端 Module 08 以 priority 8 注册 `multi_agent` executor/read model，包裹 Module 06 priority 6 的完整两轮实现；Module 03 仍只按最高 priority 选择 provider，同优先级冲突必须启动失败。可靠性 checkpoint 只进入 Module 08 所有的 `checkpoints.db`，运行状态和事件仍由 Module 03 service/writer 单写者拥有。
+
+Module 08 为了不重算已完成阶段，只能通过 Module 06 发布的窄 continuation port 注入模型客户端、阶段完成 hook 和恢复游标；它不得导入 Module 04–06 repository/行模型或复制业务节点。Module 03 向 Module 08 发布按 seq 读取/订阅事件、原子暂停遗留运行和排队恢复的窄端口；这些端口不暴露 `runs`/`run_events` 表或 session 权限。若实施需要超出 Module 08 章程第9节的共享边缘，必须先做影响分析并重新取得用户批准。
 
 引擎（纯函数、可确定性测试）与智能体层（模型调用）物理分离；任何模型输出进入引擎前必须经 Pydantic 闭集校验。公共组合规则需要变化时，先做契约影响分析；不能在当前模块中越界修改前序模块内部文件。

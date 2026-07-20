@@ -9,7 +9,7 @@ Version: 1.2
 
 | 选择 | 理由 |
 |---|---|
-| Node.js 24.14.0 + npm 11.9.0 | 固定前端运行时（采用本机实测版本），使用 `package-lock.json` 保证依赖可复现 |
+| Node.js 22.23.1 + npm 10.9.8 | 固定前端运行时（2026-07-20 Module 08 实施前重新实测），使用 `package-lock.json` 保证依赖可复现 |
 | React + TypeScript + Vite | 生态成熟,类型与后端 Pydantic 契约对齐 |
 | Ant Design | 控制台/表单/时间线组件开箱即用 |
 | ECharts | 甘特图、指标卡、对比图 |

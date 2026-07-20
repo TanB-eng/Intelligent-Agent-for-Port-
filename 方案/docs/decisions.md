@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 07 Planning
-Version: 2.2
+Status: Module 08 Planning
+Version: 2.3
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -90,8 +90,8 @@ CI 假模型消融证明"管道对提案敏感"(确定性、进 CI);真实模型
 **D-027 公共契约合并为单一前后端对接文档（2026-07-14 用户确认）**
 原9份 contracts 文档合并为 `方案/docs/contracts/前后端对接文档.md`，目录中不再保留拆分副本，防止字段重复维护。合并只改变查阅与维护入口，不改变 Module 00–09 的类型、数据和服务所有权；所有者继续按文档章节和类型唯一标注。
 
-**D-028 采用本机运行时,不强制升级 Node/Python（2026-07-14 用户确认）**
-经 `node -v`/`npm -v`/`python --version`/`uv --version` 实测,开发环境为 Node 24.14.0、npm 11.9.0、Python 3.11.9、uv 0.10.9。直接以该环境为准,`tech-stack.md` 与 Module 00 章程同步为这些版本,`server/pyproject.toml` 的 `requires-python` 设为 `>=3.11`,锁文件在此环境生成。理由:技术栈无任何组件依赖 Node 22 / Python 3.12 的特有能力,"依赖可复现"只要求声明版本与实际运行时一致,故适配环境比升级更省事且风险可忽略。此裁决推翻此前"必须使用 Node 22 LTS / Python 3.12"及不实的"已安装 Volta 22.23.1 / Python 3.12.13"记录。
+**D-028 采用本机运行时,不强制升级 Node/Python（2026-07-20 实施前复核）**
+Module 08 实施前重新执行 `node -v`/`npm -v`/`python --version`/`uv --version`，当前环境为 Node 22.23.1、npm 10.9.8、Python 3.11.9、uv 0.10.9；该结果取代 2026-07-14 记录的 Node 24.14.0/npm 11.9.0。继续以实际环境为准，`server/pyproject.toml` 的 `requires-python >=3.11` 不变。理由：现有技术栈和锁文件不依赖 Node 24 特有能力，前端基线测试/build/Playwright 将验证 Node 22.23.1 兼容性；不为追逐文档版本额外升级运行时。
 
 **D-029 uv 项目使用 virtual-project 模式规避中文路径 editable 安装故障**
 Python 3.11 在 Windows 中文仓库路径下启动时按本机 GBK 解码 site-packages 的 `.pth`，而 uv/Hatch editable 安装写入 UTF-8 绝对路径，导致解释器在导入 `site` 阶段因 `UnicodeDecodeError` 退出。`server/pyproject.toml` 因此设置 `[tool.uv] package = false`：uv 只同步锁定依赖，不自动 editable 安装本地项目；pytest 在各自 Module 00 owned test 目录的 `conftest.py` 中加入 `server/`，uvicorn 使用 `--app-dir server`。项目仍保留标准 Hatch wheel 配置，可显式构建/安装；该裁决保证两条既定命令在当前中文路径下原样可运行。
@@ -140,3 +140,12 @@ Module 04 `CandidateService.generate_with_diagnostic` 保留首轮空集合的�
 
 **D-044 Module 07 通过窄 render port 静态接管 `/scenarios` 组合（2026-07-20 已实施并验证）**
 Module 03 保留 `ScenarioConsole`、override 表单、确认状态、运行提交和 `/overview` descriptor 的所有权，并发布 `ScenarioConsoleEventExtension`：只向后序 renderer 提供当前场景/模板、draft overrides 和原子 `applyDraftOverrides` 回调；该回调同时替换 draft 并使确认失效。Module 07 成为 `/scenarios` 唯一 descriptor provider并传入事件解析 renderer；Module 03 不导入 Module 07，避免反向依赖。预览本身不改表单，最终仍由 Module 03 的 `POST /runs` 校验/冻结。选择该静态交接是因为它复用现有页面且只需两个前序前端边缘；不复制场景控制台，不新增全局路由或通用插件框架，也不让两个模块注册重复 mount。
+
+**D-045 Module 08 以可靠性包装器接管运行执行，不取得 app.db 所有权（2026-07-20 规划裁决）**
+Module 08 直接依赖 Module 00/03/05/06：使用 Module 00 的结构化模型传输，使用 Module 03 的运行/事件 service、单写者和 provider 注册，使用 Module 05 的公开选择/最终化与时间预算兜底，使用 Module 06 的完整两轮图。Module 05 单独一项不能代表这些依赖。Module 08 以 priority 8 注册 `multi_agent` 可靠 executor/read model，并以 `checkpoints.db` 保存阶段游标和脱敏审计；`runs`、`run_events`、WAL 和 app.db writer 仍归 Module 03，禁止直接 SQL 或行模型访问。
+
+为满足“恢复不得重算已完成节点”，Module 06 保持完整图业务语义并发布窄 continuation port（可注入可靠模型客户端、阶段完成 hook、恢复游标），Module 03 发布按 seq 事件读取/订阅和原子暂停/排队恢复端口。Module 08 不复制 Module 06 业务节点、不重写 Module 05 兜底，不导入任何前序 repository/行模型。前端采用静态 `/negotiation`、`/reports` descriptor 交接，Module 06 视图仍归 Module 06，Module 08 只提供可靠性外壳。任何超出已批准共享边缘的实现需求必须暂停并重新审批。
+
+依赖审计确认当前 `server/pyproject.toml`/`uv.lock` 只有 aiosqlite/SQLAlchemy，没有技术栈已声明的 SQLite checkpointer。Module 08 经 tasks 人工批准后可在 Module 00-owned `server/pyproject.toml` 唯一新增 `langgraph-checkpoint-sqlite>=3.1,<4` 并机械更新 `server/uv.lock`；不转移清单所有权，不允许其他 Python/npm 依赖或构建变更。
+
+实施前结构审计确认 Module 03 的 `RunDetail` 是 `extra="forbid"` 闭集 Pydantic model；因此 D-045 的只读状态组合面明确包含 `server/app/modules/run_api_frontend/models.py` 及直接 `test_models.py`，仅允许追加带安全默认值的 Module 08 可靠性字段。不得修改/删除任何既有字段、`RunSummary`、状态/策略/选择枚举、schema、route 或依赖。该做法沿用 Module 05/06 在 Module 03 read model 上声明自有只读字段的既定模式，不转移 Module 03 表或模型所有权。
