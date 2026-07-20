@@ -14,17 +14,17 @@
 
 ## 2. Concession Domain and Atomic Persistence
 
-- [ ] 2.1 Create the Module 06 backend package and package-root public exports for contract types, `ConcessionService`, and `TwoRoundCoordinationGraph`, with no router endpoint.
-- [ ] 2.2 Write unit tests for all five deterministic patch types, stable IDs/order, conflict/action/owner binding, scenario bounds, and absence of emergency-protection relaxation.
-- [ ] 2.3 Implement strict Pydantic Module 06 contract models for `Concession`, `ConcessionChoice`, `ConcessionBatchResult`, and `TwoRoundCoordinationResult`, rejecting extra fields and invalid round/state combinations.
-- [ ] 2.4 Write validator tests for one choice per role, unknown/stale/foreign-role IDs, same-action conflicts, duplicate/already-applied actions, one-way relaxation, and `SECOND_ROUND_CONCESSION_FORBIDDEN`.
-- [ ] 2.5 Implement the pure `ConcessionBatchValidator` over a single pre-application action snapshot; ensure invalid batches return deterministic domain codes and never select a sorted winner.
-- [ ] 2.6 Write persistence tests proving Module 06 initializes only `concessions`, uses the shared gateway writer, enforces stable run/action application identity, and rolls failed transactions back completely.
-- [ ] 2.7 Implement the Module 06 table/repository behind `AppPersistenceGateway` with generated, selected, applied, predicted-effect, realized-effect, and audit fields; do not add another table.
-- [ ] 2.8 Implement deterministic concession generation and current-run/current-set read methods in `ConcessionService` using only Module 04 public workspace types.
-- [ ] 2.9 Write service tests showing a valid multi-choice batch produces transient effective actions while preserving the original `ReferencePreferenceSet` and hash.
-- [ ] 2.10 Implement one-command atomic batch application and post-regeneration realized-effect recording; ensure failed validation performs zero gateway writes.
-- [ ] 2.11 Run Module 06 domain/unit/persistence tests and commit the verified concession-domain group with the change ID.
+- [x] 2.1 Create the Module 06 backend package and package-root public exports for its contract types and `ConcessionService`, with no HTTP router endpoint; export `TwoRoundCoordinationGraph` with runtime task 3.13.
+- [x] 2.2 Write unit tests for all five deterministic patch types, stable IDs/order, conflict/action/owner binding, scenario bounds, and absence of emergency-protection relaxation.
+- [x] 2.3 Implement strict Pydantic Module 06 contract models for `Concession`, `ConcessionChoice`, `ConcessionBatchResult`, and `TwoRoundCoordinationResult`, rejecting extra fields and invalid round/state combinations.
+- [x] 2.4 Write validator tests for one choice per role, unknown/stale/foreign-role IDs, same-action conflicts, duplicate/already-applied actions, one-way relaxation, and `SECOND_ROUND_CONCESSION_FORBIDDEN`.
+- [x] 2.5 Implement the pure `ConcessionBatchValidator` over a single pre-application action snapshot; ensure invalid batches return deterministic domain codes and never select a sorted winner.
+- [x] 2.6 Write persistence tests proving Module 06 initializes only `concessions`, uses the shared gateway writer, enforces stable run/action application identity, and rolls failed transactions back completely.
+- [x] 2.7 Implement the Module 06 table/repository behind `AppPersistenceGateway` with generated, selected, applied, predicted-effect, realized-effect, and audit fields; do not add another table.
+- [x] 2.8 Implement deterministic concession generation and current-run/current-set read methods in `ConcessionService` using only Module 04 public workspace types.
+- [x] 2.9 Write service tests showing a valid multi-choice batch produces transient effective actions while preserving the original `ReferencePreferenceSet` and hash.
+- [x] 2.10 Implement one-command atomic batch application and post-regeneration realized-effect recording; ensure failed validation performs zero gateway writes.
+- [x] 2.11 Run Module 06 domain/unit/persistence tests and commit the verified concession-domain group with the change ID.
 
 ## 3. Bounded Two-Round Graph and Runtime Integration
 
