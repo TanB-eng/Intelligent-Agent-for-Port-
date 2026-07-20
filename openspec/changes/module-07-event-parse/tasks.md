@@ -9,13 +9,13 @@
 
 ## 2. Closed Models, Prompt Boundary, and Unit Tests
 
-- [ ] 2.1 Create `tests/unit/event_parse/` fixtures with a scripted fake transport and real public scenario fixtures; ensure fixtures do not import another module's private repository/row/test helpers.
-- [ ] 2.2 Add failing tests for `ParseEventRequest` trimming/1–1000 bounds, request extra-field rejection, the exact `ParsedEvent` fields, warning count/length bounds, literal event/source/prompt versions, and `scenario_id` echo.
-- [ ] 2.3 Add failing tests for scenario-domain validation: unknown/duplicate berth IDs, closure outside 0–1440, crane count outside the selected template range, nullable numeric gaps, empty berth gaps, and required warnings without invented entities.
-- [ ] 2.4 Add failing prompt-boundary tests proving raw event text is delimited as untrusted data and requests for other event types/entities/metrics/strategies cannot change the closed output schema or scenario allowlists.
-- [ ] 2.5 Implement focused closed Pydantic request/raw-output/public-response models under `server/app/modules/event_parse/`, reusing published Module 00/01 types and `extra="forbid"` rather than duplicating `ScenarioOverrides`.
-- [ ] 2.6 Implement `event-parse-v1` prompt/schema construction in a separate focused module; include only selected scenario IDs/ranges needed for parsing and exclude complete prompts/responses from logs.
-- [ ] 2.7 Run Module 07 model/prompt unit tests, scan production code for local scenario/run/engine type copies or sensitive logging, and commit the approved contract/model group with the change ID.
+- [x] 2.1 Create `tests/unit/event_parse/` fixtures with a scripted fake transport and real public scenario fixtures; ensure fixtures do not import another module's private repository/row/test helpers.
+- [x] 2.2 Add failing tests for `ParseEventRequest` trimming/1–1000 bounds, request extra-field rejection, the exact `ParsedEvent` fields, warning count/length bounds, literal event/source/prompt versions, and `scenario_id` echo.
+- [x] 2.3 Add failing tests for scenario-domain validation: unknown/duplicate berth IDs, closure outside 0–1440, crane count outside the selected template range, nullable numeric gaps, empty berth gaps, and required warnings without invented entities.
+- [x] 2.4 Add failing prompt-boundary tests proving raw event text is delimited as untrusted data and requests for other event types/entities/metrics/strategies cannot change the closed output schema or scenario allowlists.
+- [x] 2.5 Implement focused closed Pydantic request/raw-output/public-response models under `server/app/modules/event_parse/`, reusing published Module 00/01 types and `extra="forbid"` rather than duplicating `ScenarioOverrides`.
+- [x] 2.6 Implement `event-parse-v1` prompt/schema construction in a separate focused module; include only selected scenario IDs/ranges needed for parsing and exclude complete prompts/responses from logs.
+- [x] 2.7 Run Module 07 model/prompt unit tests, scan production code for local scenario/run/engine type copies or sensitive logging, and commit the approved contract/model group with the change ID.
 
 ## 3. Stage Controller and Stateless EventParseService
 
