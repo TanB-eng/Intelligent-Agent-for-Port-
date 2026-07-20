@@ -49,6 +49,8 @@ The system SHALL write each valid three-response batch through `AppPersistenceGa
 - **WHEN** a valid second-set batch is stored after a valid first-set batch
 - **THEN** both batches remain queryable as six rows ordered by round then role without treating round two as a conflicting retry
 
+## ADDED Requirements
+
 ### Requirement: Intercepted results expose bounded finalization context
 A non-empty single-round result SHALL expose the first committed response-event sequence, and `SingleRoundSubgraph.run` SHALL accept an optional `DecisionContext` containing stable prior candidate/response/concession references and applied count; empty sets SHALL expose a null event sequence.
 

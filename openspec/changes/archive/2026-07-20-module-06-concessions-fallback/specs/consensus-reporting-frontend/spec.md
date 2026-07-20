@@ -32,4 +32,3 @@ Before Module 06 is present, Module 05 SHALL provide the unique descriptors for 
 #### Scenario: Module 06 composition is discovered
 - **WHEN** the Module 06 feature is present in the production build
 - **THEN** each stable path has exactly one Module 06 descriptor, reuses Module 05 content, and causes no duplicate mount/route ID
-

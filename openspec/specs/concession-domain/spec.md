@@ -1,5 +1,8 @@
-## ADDED Requirements
+# concession-domain Specification
 
+## Purpose
+TBD - created by archiving change module-06-concessions-fallback. Update Purpose after archive.
+## Requirements
 ### Requirement: Concessions are deterministic bounded engine choices
 The system SHALL derive concessions only from current `Conflict` records and their referenced validated actions, SHALL emit only the five contract patch types, SHALL bind each concession to the action owner, current candidate set, and conflict, and SHALL return byte-equivalent stable ordering and IDs for identical input.
 
@@ -74,4 +77,3 @@ The system SHALL keep the archived `ReferencePreferenceSet` and `preference_set_
 #### Scenario: Prediction differs from recomputation
 - **WHEN** the local predicted effect and full deterministic simulation produce different integers
 - **THEN** both values remain separately available and neither is relabeled as the other
-

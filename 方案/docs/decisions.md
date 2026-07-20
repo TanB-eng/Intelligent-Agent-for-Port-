@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 06 Verified
-Version: 2.0
+Status: Module 06 Complete
+Version: 2.1
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。

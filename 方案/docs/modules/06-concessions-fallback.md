@@ -129,7 +129,7 @@ OpenSpec change：`module-06-concessions-fallback`。阶段：公共边缘契约
 
 ## 17. 当前状态
 
-实施与验证完成。OpenSpec change `module-06-concessions-fallback` 的63项任务已全部执行；按任务组提交 `b0d7e81`、`20e3693`、`b522e61`、`dec5f69`、`50eb834`。最终实现拥有一张 `concessions` 表、一个有界两轮图、priority6 runtime、两个稳定前端组合 descriptor，且无新 HTTP 路由/依赖/兜底算法。
+实施、验证、spec sync 与归档完成。OpenSpec change `module-06-concessions-fallback` 的63项任务已全部执行，归档路径为 `openspec/changes/archive/2026-07-20-module-06-concessions-fallback/`；按任务组提交 `b0d7e81`、`20e3693`、`b522e61`、`dec5f69`、`50eb834`、`7b8fc03`。最终实现拥有一张 `concessions` 表、一个有界两轮图、priority6 runtime、两个稳定前端组合 descriptor，且无新 HTTP 路由/依赖/兜底算法。
 
 最终验证：Module 00–06 unit 分别11/48/116/14/28/20/21，integration 分别5/5/10/3/3/7/9；累计 backend smoke 11；Module 02 golden 5；frontend Vitest 17 files/55 tests；build 2081 modules；完整 Playwright 11。CodeGraph 238 files/2,500 nodes/5,226 edges 且索引最新。边界起点 `907c354` 的实现 diff 全部属于本节 owned paths、批准的兼容边缘、契约/OpenSpec/全局文档；仅两项既有 `方案/docs/superpowers/*` 删除继续排除。
 

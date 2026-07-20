@@ -1,13 +1,13 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 06 Verified — Pending OpenSpec Sync/Archive
-Version: 3.3
+Status: Module 06 Complete — OpenSpec Archived
+Version: 3.4
 ```
 
 ## 当前阶段
 
-Module 06 已完成 `/opsx:apply module-06-concessions-fallback`、全部63项任务、实现/回归/边界验证与文档对账，当前仅待 OpenSpec spec sync、archive 和归档记录提交。分支 `codex/module-06-concessions-fallback`，边界起点 `907c354`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除；不得启动 Module 07。
+Module 06 已完成 `/opsx:apply module-06-concessions-fallback`、全部63项任务、实现/回归/边界验证、文档对账、stable spec sync 与 archive。归档路径：`openspec/changes/archive/2026-07-20-module-06-concessions-fallback/`；当前无 active OpenSpec change。分支 `codex/module-06-concessions-fallback`，边界起点 `907c354`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除；本上下文不启动 Module 07。
 
 最终证据：Module 00–06 unit 为11/48/116/14/28/20/21，integration 为5/5/10/3/3/7/9；累计 backend smoke 11；Module 02 golden 5；frontend Vitest 17 files/55 tests；production build 2081 modules；完整 Playwright 11。CodeGraph 238 files / 2,500 nodes / 5,226 edges，索引最新。静态扫描无反向依赖、私有 repository/row import、外表声明、新 HTTP decorator、兜底复制、第三轮或新依赖；`907c354` 起始边界 diff 无未解释路径。
 
@@ -249,7 +249,7 @@ Change 'module-00-project-setup' is valid
 
 ## 下一步
 
-同步并归档 `module-06-concessions-fallback`，记录归档路径后停止当前上下文。Module 07 只能在新上下文中开始。
+停止当前上下文。Module 07 只能在新上下文中从最新全局文档、其自有章程和声明的公共契约开始。
 
 ---
 
