@@ -1,13 +1,17 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 06 Planned — Awaiting Implementation Approval
-Version: 3.2
+Status: Module 06 Verified — Pending OpenSpec Sync/Archive
+Version: 3.3
 ```
 
 ## 当前阶段
 
-Module 06 已获用户明确实施批准，当前通过 `/opsx:apply module-06-concessions-fallback` 执行63项 tasks。实施分支为 `codex/module-06-concessions-fallback`，边界起点为 `907c354`；CodeGraph 起始状态为 208 files / 2,069 nodes / 4,283 edges 且索引最新。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除。实施前基线：Module 00–05 unit+integration 分别16/53/126/14/29/22，累计 backend smoke 9，frontend Vitest 15 files/48 tests，production build 2078 modules，完整 Playwright 9，全部通过。
+Module 06 已完成 `/opsx:apply module-06-concessions-fallback`、全部63项任务、实现/回归/边界验证与文档对账，当前仅待 OpenSpec spec sync、archive 和归档记录提交。分支 `codex/module-06-concessions-fallback`，边界起点 `907c354`。既有无关删除 `方案/docs/superpowers/*` 与未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 继续排除；不得启动 Module 07。
+
+最终证据：Module 00–06 unit 为11/48/116/14/28/20/21，integration 为5/5/10/3/3/7/9；累计 backend smoke 11；Module 02 golden 5；frontend Vitest 17 files/55 tests；production build 2081 modules；完整 Playwright 11。CodeGraph 238 files / 2,500 nodes / 5,226 edges，索引最新。静态扫描无反向依赖、私有 repository/row import、外表声明、新 HTTP decorator、兜底复制、第三轮或新依赖；`907c354` 起始边界 diff 无未解释路径。
+
+本地 OpenSpec core profile 仅安装 apply/archive/explore/propose adapter，没有 `/opsx:verify` adapter；已按 task 6.9 执行等价人工 verify：逐项核对 proposal/spec/design/tasks 与实现，运行全部模块/集成/累计 smoke/前端/黄金门，验证公共契约、CodeGraph、静态边界和起始提交 ownership diff，未隐藏任何未完成实施任务。
 
 ## 已完成
 
@@ -241,11 +245,11 @@ Change 'module-00-project-setup' is valid
 
 ## 阻塞项
 
-人工实施审批门：必须等待用户明确批准 OpenSpec tasks 与实施摘要后才能运行 `/opsx:apply` 或写生产代码。
+无。
 
 ## 下一步
 
-停止规划并等待用户明确批准 `module-06-concessions-fallback` 的63项 tasks。批准前只允许继续修改章程、契约和 OpenSpec 规划 artifacts。
+同步并归档 `module-06-concessions-fallback`，记录归档路径后停止当前上下文。Module 07 只能在新上下文中开始。
 
 ---
 

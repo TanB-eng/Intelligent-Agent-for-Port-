@@ -67,14 +67,14 @@
 
 ## 6. Full Verification, Boundary Audit, and Reconciliation
 
-- [ ] 6.1 Run Module 00–06 unit/integration suites separately and record exact pass counts/durations; do not combine pytest directories that have known collection-name conflicts.
-- [ ] 6.2 Run the complete cumulative backend smoke suite and confirm every Module 00–06 smoke passes.
-- [ ] 6.3 Run full frontend Vitest, production build, and complete Playwright, recording exact file/test/module counts.
-- [ ] 6.4 Run the Module 02 golden oracle and confirm policy, plan, and metrics hashes remain unchanged.
-- [ ] 6.5 Run CodeGraph sync/status and affected-test analysis for all changed production files; resolve any pending-index warning before boundary conclusions.
-- [ ] 6.6 Run static scans for reverse dependencies, private repository/row-model imports, direct foreign table names, new HTTP decorators/routes, fallback duplication, third-round transitions, and unapproved dependencies.
-- [ ] 6.7 Compare `git diff --name-only` from the recorded start commit against charter section9; justify only the listed compatibility/docs/OpenSpec files and leave zero unexplained paths.
-- [ ] 6.8 Run `git diff --check`, placeholder/ambiguity scans, `openspec validate module-06-concessions-fallback --strict`, and `openspec validate --all --strict`.
-- [ ] 6.9 Execute the available `/opsx:verify` adapter or document the equivalent manual requirement-to-code/test evidence if the local profile still lacks that adapter; leave no hidden unchecked implementation task.
-- [ ] 6.10 Reconcile `方案/docs/modules/06-concessions-fallback.md`, `progress.md`, and `decisions.md` with final behavior, test evidence, boundary exceptions, blockers, and next step; update architecture/contract only if implementation changed project-wide truth.
-- [ ] 6.11 Commit the final verified reconciliation milestone with the change ID; do not sync or archive until verification and the user's completion/archival approval gates are satisfied.
+- [x] 6.1 Run Module 00–06 unit/integration suites separately and record exact pass counts/durations; do not combine pytest directories that have known collection-name conflicts.
+- [x] 6.2 Run the complete cumulative backend smoke suite and confirm every Module 00–06 smoke passes.
+- [x] 6.3 Run full frontend Vitest, production build, and complete Playwright, recording exact file/test/module counts.
+- [x] 6.4 Run the Module 02 golden oracle and confirm policy, plan, and metrics hashes remain unchanged.
+- [x] 6.5 Run CodeGraph sync/status and affected-test analysis for all changed production files; resolve any pending-index warning before boundary conclusions.
+- [x] 6.6 Run static scans for reverse dependencies, private repository/row-model imports, direct foreign table names, new HTTP decorators/routes, fallback duplication, third-round transitions, and unapproved dependencies.
+- [x] 6.7 Compare `git diff --name-only` from the recorded start commit against charter section9; justify only the listed compatibility/docs/OpenSpec files and leave zero unexplained paths.
+- [x] 6.8 Run `git diff --check`, placeholder/ambiguity scans, `openspec validate module-06-concessions-fallback --strict`, and `openspec validate --all --strict`.
+- [x] 6.9 Execute the available `/opsx:verify` adapter or document the equivalent manual requirement-to-code/test evidence if the local profile still lacks that adapter; leave no hidden unchecked implementation task.
+- [x] 6.10 Reconcile `方案/docs/modules/06-concessions-fallback.md`, `progress.md`, and `decisions.md` with final behavior, test evidence, boundary exceptions, blockers, and next step; update architecture/contract only if implementation changed project-wide truth.
+- [x] 6.11 Commit the final verified reconciliation milestone with the change ID; do not sync or archive until verification and the user's completion/archival approval gates are satisfied.

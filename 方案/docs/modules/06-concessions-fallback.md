@@ -61,12 +61,13 @@
 - `tests/unit/concessions_fallback/`
 - `tests/integration/concessions_fallback/`
 - `tests/smoke/concessions_fallback/`
+- `web/tests/smoke/concessions_fallback/`
 
 规划中的最小跨所有权兼容边缘（实施仍须本 change 的人工批准，且不得扩展到相邻内部实现）：
 
 - `server/app/modules/run_api_frontend/models.py`、`read_models.py`、`service.py`：通用策略 executor 优先级注册及经 Module 06 公共 read bundle 组合 `RunDetail`，不改变 HTTP 路径、表或状态机。
-- `server/app/modules/proposals_candidates/candidate_service.py` 与其直接契约测试：发布保留原始评分口径的让步后重生成方法。
-- `server/app/modules/consensus_selection/__init__.py`、`service.py`、`persistence.py`、`workflow.py`、`router.py` 与其直接契约测试：允许两个候选集分别持久化评价、发布服务构造/read bundle、收紧 `round_index` 闭集并登记基础 executor 优先级；不得改兜底算法。
+- `server/app/modules/proposals_candidates/candidate_service.py`、`persistence.py` 与其直接契约测试：发布首轮诊断/保留原始评分口径的让步后重生成方法，并允许同一运行第二轮复用完全相同的确定性冲突记录。
+- `server/app/modules/consensus_selection/__init__.py`、`models.py`、`service.py`、`selection.py`、`persistence.py`、`workflow.py`、`router.py` 与其直接契约测试：允许两个候选集分别持久化评价、发布服务构造/read bundle、共享最终选择、传入让步计数、收紧 `round_index` 闭集并登记基础 executor 优先级；不得改兜底算法。
 - `web/src/features/consensus_selection/routes.tsx`、`routes.test.tsx`：移交同一挂载的最终组合 provider；Module 05 页面/组件保持可复用。
 - `方案/docs/contracts/前后端对接文档.md`、本模块章程及必要的 `architecture.md`、`progress.md`、`decisions.md`。
 - `openspec/changes/module-06-concessions-fallback/`。
@@ -128,8 +129,10 @@ OpenSpec change：`module-06-concessions-fallback`。阶段：公共边缘契约
 
 ## 17. 当前状态
 
-规划完成，OpenSpec proposal/spec/design/tasks 已生成并通过严格校验，当前等待人工实施审批；未运行 `/opsx:apply`，未创建 Module 06 生产代码、测试或数据库结构。
+实施与验证完成。OpenSpec change `module-06-concessions-fallback` 的63项任务已全部执行；按任务组提交 `b0d7e81`、`20e3693`、`b522e61`、`dec5f69`、`50eb834`。最终实现拥有一张 `concessions` 表、一个有界两轮图、priority6 runtime、两个稳定前端组合 descriptor，且无新 HTTP 路由/依赖/兜底算法。
+
+最终验证：Module 00–06 unit 分别11/48/116/14/28/20/21，integration 分别5/5/10/3/3/7/9；累计 backend smoke 11；Module 02 golden 5；frontend Vitest 17 files/55 tests；build 2081 modules；完整 Playwright 11。CodeGraph 238 files/2,500 nodes/5,226 edges 且索引最新。边界起点 `907c354` 的实现 diff 全部属于本节 owned paths、批准的兼容边缘、契约/OpenSpec/全局文档；仅两项既有 `方案/docs/superpowers/*` 删除继续排除。
 
 ## 18. 开放问题/后续事项
 
-无未决产品问题。规划假设是采用“后续模块高优先级组合 provider”方案；它保持依赖单向并避免 Module 05 导入 Module 06。55/85 秒预算、checkpoint 与恢复仅由 Module 08 包装本模块公开图，不写入 Module 06 业务节点。
+无未决产品问题。55/85 秒预算、checkpoint 与恢复仍仅由 Module 08 包装本模块公开图，不写入 Module 06 业务节点。下一模块不得在本上下文启动；Module 07 必须从最新全局文档与其自有章程另开上下文。
