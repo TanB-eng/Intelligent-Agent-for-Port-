@@ -61,13 +61,13 @@
 
 ## 7. Negotiation and Report Frontend
 
-- [ ] 7.1 Write failing Vitest contract fixtures and states for pending, unique consensus, coordinator choice, deterministic fallback, N/A ratios, integrity failure, and empty candidate set.
-- [ ] 7.2 Implement the feature-local typed run API adapter without parsing error messages or introducing SSE/checkpoint behavior.
-- [ ] 7.3 Implement the `/negotiation` response timeline, accepted/rejected markers, blocking actions, consensus set, selection mode, and explicit model/system attribution, reusing Module 04 presentational data where applicable.
-- [ ] 7.4 Implement the `/reports` selected-option summary, forced-selection disclosure, objections, `CoordinationOutcome`, engine-returned metrics, final plan Gantt, and replay status without recomputing business values.
-- [ ] 7.5 Add unique Module 05 route descriptors for only `/negotiation` and `/reports` and verify descriptor conflict/mount mismatch failures remain closed.
-- [ ] 7.6 Apply the approved D-038 exception by changing only the `/negotiation` and `/reports` `mounted` values in `web/tests/smoke/project_setup/routes.spec.ts`, leaving every other Module 00 assertion unchanged.
-- [ ] 7.7 Add responsive component tests ensuring labels, longest reason text, charts, and timeline content do not overlap or resize fixed controls at supported desktop/mobile widths.
+- [x] 7.1 Write failing Vitest contract fixtures and states for pending, unique consensus, coordinator choice, deterministic fallback, N/A ratios, integrity failure, and empty candidate set.
+- [x] 7.2 Implement the feature-local typed run API adapter without parsing error messages or introducing SSE/checkpoint behavior.
+- [x] 7.3 Implement the `/negotiation` response timeline, accepted/rejected markers, blocking actions, consensus set, selection mode, and explicit model/system attribution, reusing Module 04 presentational data where applicable.
+- [x] 7.4 Implement the `/reports` selected-option summary, forced-selection disclosure, objections, `CoordinationOutcome`, engine-returned metrics, final plan Gantt, and replay status without recomputing business values.
+- [x] 7.5 Add unique Module 05 route descriptors for only `/negotiation` and `/reports` and verify descriptor conflict/mount mismatch failures remain closed.
+- [x] 7.6 Apply the approved D-038 exception by changing only the `/negotiation` and `/reports` `mounted` values in `web/tests/smoke/project_setup/routes.spec.ts`, leaving every other Module 00 assertion unchanged.
+- [x] 7.7 Add responsive component tests ensuring labels, longest reason text, charts, and timeline content do not overlap or resize fixed controls at supported desktop/mobile widths.
 
 ## 8. Module and Cumulative Verification
 

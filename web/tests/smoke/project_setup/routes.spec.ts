@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 const mounts = [
   { path: '/scenarios', label: '场景控制台', mounted: true },
   { path: '/overview', label: '港区态势', mounted: true },
-  { path: '/negotiation', label: '智能体协商', mounted: false },
-  { path: '/reports', label: '决策报告', mounted: false },
+  { path: '/negotiation', label: '智能体协商', mounted: true },
+  { path: '/reports', label: '决策报告', mounted: true },
 ] as const
 
 for (const { path, label, mounted } of mounts) {
