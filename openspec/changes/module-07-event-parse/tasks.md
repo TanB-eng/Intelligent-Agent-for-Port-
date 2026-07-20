@@ -40,23 +40,23 @@
 ## 5. Module 03 Console Port and Descriptor Handoff
 
 - [x] 5.1 Add failing focused tests in the existing Module 03 `ScenarioConsole` test file for the optional exact `ScenarioConsoleEventExtension` props, no-extension backward compatibility, atomic `applyDraftOverrides`, confirmation invalidation, and scenario-change context refresh.
-- [ ] 5.2 Add failing existing route-descriptor tests proving Module 03 retains only `/overview`, Module 07 will uniquely own `/scenarios`, a duplicate provider fails deterministically, and no `web/src/app/` edit is required.
+- [x] 5.2 Add failing existing route-descriptor tests proving Module 03 retains only `/overview`, Module 07 will uniquely own `/scenarios`, a duplicate provider fails deterministically, and no `web/src/app/` edit is required.
 - [x] 5.3 Make the minimum approved edit to `web/src/features/run_api_frontend/ScenarioConsole.tsx`: publish the optional render port and atomic callback without exposing the internal API client/start action or changing current form validation/POST/polling semantics.
-- [ ] 5.4 Make the minimum approved edit to `web/src/features/run_api_frontend/routes.tsx`: remove only the `/scenarios` descriptor, retain `/overview`, and preserve all unrelated exports and behavior.
+- [x] 5.4 Make the minimum approved edit to `web/src/features/run_api_frontend/routes.tsx`: remove only the `/scenarios` descriptor, retain `/overview`, and preserve all unrelated exports and behavior.
 - [x] 5.5 Run all Module 03 frontend tests and its existing Playwright journeys before adding Module 07 composition; confirm the console still works without an extension and the temporary `/scenarios` fallback is limited to this uncommitted task group.
-- [ ] 5.6 Implement the Module 07 route descriptor in the same task group so production discovery again has exactly one mounted `/scenarios`; prove Module 03 has no import/reference to `event_parse` and Module 00 mounted flags remain unchanged.
-- [ ] 5.7 Run route-registry/build tests, inspect CodeGraph impact for `ScenarioConsole`/route descriptors, and commit the atomic port+descriptor handoff group with the change ID.
+- [x] 5.6 Implement the Module 07 route descriptor in the same task group so production discovery again has exactly one mounted `/scenarios`; prove Module 03 has no import/reference to `event_parse` and Module 00 mounted flags remain unchanged.
+- [x] 5.7 Run route-registry/build tests, inspect CodeGraph impact for `ScenarioConsole`/route descriptors, and commit the atomic port+descriptor handoff group with the change ID.
 
 ## 6. Event Parse Frontend and Component Tests
 
-- [ ] 6.1 Add closed Module 07 TypeScript contract fixtures for `ParseEventRequest`, `ParsedEvent`, `ScenarioOverrides`, and `ApiError`; reject fixtures with undeclared business fields.
-- [ ] 6.2 Add failing API-client tests for exact POST shape, 200 decoding, 404/422/503 code branches, abort signals, and rejection of malformed success payloads.
-- [ ] 6.3 Implement a minimal event-parse API client in `web/src/features/event_parse/` that accepts `AbortSignal`, branches on the common error envelope, and contains no run POST method.
-- [ ] 6.4 Add failing `EventParsePanel` tests for preview-without-mutation, explicit model attribution/provenance, warning display, apply-through-atomic-callback, manual edit authority, and no run creation by the panel.
-- [ ] 6.5 Add controlled deferred-promise tests for newer-request wins, old-scenario response rejection, scenario-change preview clearing, unmount cancellation, and an extension error leaving the prior draft/confirmation intact.
-- [ ] 6.6 Add failing error-state tests for 503 preserving the manual form, 404 refresh/reselect guidance, and 422 validation display using `error.code` rather than parsed message text.
-- [ ] 6.7 Implement the focused `EventParsePanel` and composed `/scenarios` page/descriptor with stable layout dimensions, existing Ant Design controls/icons, accessible loading/error/warning states, and no hard-coded scenario/business values.
-- [ ] 6.8 Run all Module 07/Module 03 frontend tests plus the full Vitest suite and production build; scan for duplicate console/form/run logic and commit the frontend feature group with the change ID.
+- [x] 6.1 Add closed Module 07 TypeScript contract fixtures for `ParseEventRequest`, `ParsedEvent`, `ScenarioOverrides`, and `ApiError`; reject fixtures with undeclared business fields.
+- [x] 6.2 Add failing API-client tests for exact POST shape, 200 decoding, 404/422/503 code branches, abort signals, and rejection of malformed success payloads.
+- [x] 6.3 Implement a minimal event-parse API client in `web/src/features/event_parse/` that accepts `AbortSignal`, branches on the common error envelope, and contains no run POST method.
+- [x] 6.4 Add failing `EventParsePanel` tests for preview-without-mutation, explicit model attribution/provenance, warning display, apply-through-atomic-callback, manual edit authority, and no run creation by the panel.
+- [x] 6.5 Add controlled deferred-promise tests for newer-request wins, old-scenario response rejection, scenario-change preview clearing, unmount cancellation, and an extension error leaving the prior draft/confirmation intact.
+- [x] 6.6 Add failing error-state tests for 503 preserving the manual form, 404 refresh/reselect guidance, and 422 validation display using `error.code` rather than parsed message text.
+- [x] 6.7 Implement the focused `EventParsePanel` and composed `/scenarios` page/descriptor with stable layout dimensions, existing Ant Design controls/icons, accessible loading/error/warning states, and no hard-coded scenario/business values.
+- [x] 6.8 Run all Module 07/Module 03 frontend tests plus the full Vitest suite and production build; scan for duplicate console/form/run logic and commit the frontend feature group with the change ID.
 
 ## 7. Acceptance Smoke and Cumulative Regression
 
