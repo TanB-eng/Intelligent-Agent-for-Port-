@@ -28,6 +28,7 @@ class DatabaseWriter:
         self.database = database
         self._queue: asyncio.Queue[_Item | None] = asyncio.Queue()
         self._task: asyncio.Task[None] | None = None
+        self._event_subscribers: dict[str, set[asyncio.Queue[int]]] = {}
 
     async def start(self) -> None:
         if self._task is None:
@@ -206,7 +207,85 @@ class DatabaseWriter:
             await session.flush()
             return final_event
 
-        return await self.submit(command)
+        event = await self.submit(command)
+        self.notify_event(event)
+        return event
+
+    async def pause_run(
+        self,
+        run_id: str,
+        *,
+        stage: str,
+        expected_last_event_seq: int,
+        reason: str,
+        updated_at: str | None = None,
+    ) -> None:
+        timestamp = updated_at or _utc_now()
+
+        async def command(session: AsyncSession) -> None:
+            row = await session.get(RunRow, run_id)
+            if row is None:
+                raise RunNotFoundError("运行不存在", {"run_id": run_id})
+            if row.status not in {"queued", "running"}:
+                raise RunValidationError("运行状态迁移非法")
+            current = await session.scalar(
+                select(func.max(RunEventRow.seq)).where(RunEventRow.run_id == run_id)
+            )
+            if (current or 0) != expected_last_event_seq:
+                raise RunValidationError("运行事件游标不匹配")
+            row.status = "paused"
+            row.stage = stage
+            row.pause_reason = reason
+            row.degraded = True
+            row.updated_at = timestamp
+
+        await self.submit(command)
+
+    async def queue_resume(
+        self,
+        run_id: str,
+        *,
+        expected_last_event_seq: int,
+        updated_at: str | None = None,
+    ) -> None:
+        timestamp = updated_at or _utc_now()
+
+        async def command(session: AsyncSession) -> None:
+            row = await session.get(RunRow, run_id)
+            if row is None:
+                raise RunNotFoundError("运行不存在", {"run_id": run_id})
+            if row.status != "paused" or row.active_slot != 1:
+                raise RunValidationError("运行不可恢复")
+            current = await session.scalar(
+                select(func.max(RunEventRow.seq)).where(RunEventRow.run_id == run_id)
+            )
+            if (current or 0) != expected_last_event_seq:
+                raise RunValidationError("运行事件游标不匹配")
+            row.status = "queued"
+            row.pause_reason = None
+            row.updated_at = timestamp
+
+        await self.submit(command)
+
+    def subscribe_events(self, run_id: str) -> asyncio.Queue[int]:
+        subscriber: asyncio.Queue[int] = asyncio.Queue()
+        self._event_subscribers.setdefault(run_id, set()).add(subscriber)
+        return subscriber
+
+    def unsubscribe_events(self, run_id: str, subscriber: asyncio.Queue[int]) -> None:
+        subscribers = self._event_subscribers.get(run_id)
+        if subscribers is None:
+            return
+        subscribers.discard(subscriber)
+        if not subscribers:
+            self._event_subscribers.pop(run_id, None)
+
+    def notify_event(self, event: RunEvent) -> None:
+        for subscriber in tuple(self._event_subscribers.get(event.run_id, ())):
+            try:
+                subscriber.put_nowait(event.seq)
+            except Exception:
+                self.unsubscribe_events(event.run_id, subscriber)
 
 
 class RunEventWriter:
@@ -254,7 +333,49 @@ class RunEventWriter:
             await session.flush()
             return event
 
-        return await self.writer.submit(command)
+        event = await self.writer.submit(command)
+        self.writer.notify_event(event)
+        return event
+
+    async def list_events_after(self, run_id: str, seq: int) -> tuple[RunEvent, ...]:
+        async with self.writer.database.sessions() as session:
+            if await session.get(RunRow, run_id) is None:
+                raise RunNotFoundError("运行不存在", {"run_id": run_id})
+            rows = (
+                await session.scalars(
+                    select(RunEventRow)
+                    .where(RunEventRow.run_id == run_id, RunEventRow.seq > seq)
+                    .order_by(RunEventRow.seq)
+                )
+            ).all()
+        return tuple(_event_from_row(row) for row in rows)
+
+    async def current_seq(self, run_id: str) -> int:
+        async with self.writer.database.sessions() as session:
+            if await session.get(RunRow, run_id) is None:
+                raise RunNotFoundError("运行不存在", {"run_id": run_id})
+            current = await session.scalar(
+                select(func.max(RunEventRow.seq)).where(RunEventRow.run_id == run_id)
+            )
+        return current or 0
+
+    def subscribe(self, run_id: str) -> asyncio.Queue[int]:
+        return self.writer.subscribe_events(run_id)
+
+    def unsubscribe(self, run_id: str, subscriber: asyncio.Queue[int]) -> None:
+        self.writer.unsubscribe_events(run_id, subscriber)
+
+
+def _event_from_row(row: RunEventRow) -> RunEvent:
+    return RunEvent(
+        run_id=row.run_id,
+        seq=row.seq,
+        stage=row.stage,
+        event_type=row.event_type,
+        summary=row.summary,
+        payload=row.payload_json,
+        created_at=datetime.fromisoformat(row.created_at.replace("Z", "+00:00")),
+    )
 
 
 def _utc_now() -> str:

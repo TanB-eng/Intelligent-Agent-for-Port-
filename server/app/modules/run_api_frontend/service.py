@@ -226,9 +226,56 @@ class RunService:
                         "selection_mode": (
                             bundle.get("selected_option") or {}
                         ).get("selection_mode", detail.selection_mode),
+                        "reliability_stage": bundle.get("reliability_stage"),
+                        "last_completed_event_seq": bundle.get(
+                            "last_completed_event_seq", 0
+                        ),
+                        "elapsed_run_ms": bundle.get("elapsed_run_ms", 0),
+                        "elapsed_model_ms": bundle.get("elapsed_model_ms", 0),
+                        "model_call_count": bundle.get("model_call_count", 0),
+                        "extra_transport_retry_count": bundle.get(
+                            "extra_transport_retry_count", 0
+                        ),
+                        "soft_budget_triggered": bundle.get(
+                            "soft_budget_triggered", False
+                        ),
+                        "hard_budget_triggered": bundle.get(
+                            "hard_budget_triggered", False
+                        ),
+                        "degradation_reason": bundle.get("degradation_reason"),
+                        "replay_available": bundle.get("replay_available", False),
+                        "graph_version": bundle.get("graph_version"),
+                        "model_calls": tuple(bundle.get("model_calls", ())),
                     }
                 )
         return detail
+
+    async def pause_interrupted(
+        self,
+        run_id: str,
+        *,
+        stage: str,
+        expected_last_event_seq: int,
+        reason: str,
+    ) -> None:
+        await self.writer.pause_run(
+            run_id,
+            stage=stage,
+            expected_last_event_seq=expected_last_event_seq,
+            reason=reason,
+        )
+
+    async def queue_resume(
+        self,
+        run_id: str,
+        *,
+        expected_last_event_seq: int,
+    ) -> None:
+        await self.writer.queue_resume(
+            run_id,
+            expected_last_event_seq=expected_last_event_seq,
+        )
+        await self.worker.enqueue(run_id)
 
     async def wait_for_terminal(self, run_id: str) -> RunDetail:
         for _ in range(200):

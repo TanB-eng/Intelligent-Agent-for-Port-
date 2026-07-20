@@ -60,6 +60,101 @@ def test_database_writer_commits_events_and_sequences(tmp_path: Path) -> None:
     asyncio.run(exercise())
 
 
+def test_event_reader_and_subscribers_observe_only_committed_events(tmp_path: Path) -> None:
+    from app.modules.run_api_frontend.persistence import Database
+    from app.modules.run_api_frontend.writer import DatabaseWriter, RunEventWriter
+
+    async def exercise() -> None:
+        database = Database(tmp_path / "app.db")
+        await database.initialize()
+        writer = DatabaseWriter(database)
+        await writer.start()
+        await writer.create_run(
+            run_id="run-1",
+            scenario_id="competition-main",
+            strategy="fcfs",
+            snapshot_json={},
+            snapshot_hash="a" * 64,
+            created_at="2026-07-20T00:00:00Z",
+        )
+        events = RunEventWriter(writer)
+        first_subscriber = events.subscribe("run-1")
+        second_subscriber = events.subscribe("run-1")
+        first = await events.append(
+            "run-1", "freeze_snapshot", "snapshot_frozen", "已冻结", {}
+        )
+        second = await events.append(
+            "run-1", "collect_proposals", "run_started", "已开始", {}
+        )
+
+        assert await first_subscriber.get() == 1
+        assert await first_subscriber.get() == 2
+        assert await second_subscriber.get() == 1
+        assert await second_subscriber.get() == 2
+        assert [item.seq for item in await events.list_events_after("run-1", 0)] == [
+            1,
+            2,
+        ]
+        assert [item.seq for item in await events.list_events_after("run-1", 1)] == [
+            2
+        ]
+        assert await events.current_seq("run-1") == 2
+        assert first.model_dump() == (
+            await events.list_events_after("run-1", 0)
+        )[0].model_dump()
+        events.unsubscribe("run-1", first_subscriber)
+        events.unsubscribe("run-1", first_subscriber)
+        await events.append("run-1", "stage", "third", "第三个", {})
+        assert first_subscriber.empty()
+        assert await second_subscriber.get() == 3
+        with pytest.raises(ValueError):
+            await events.list_events_after("missing", 0)
+        with pytest.raises(ValueError):
+            await events.current_seq("missing")
+        await writer.stop()
+        await database.dispose()
+
+    asyncio.run(exercise())
+
+
+def test_event_listener_failure_isolated_after_commit(tmp_path: Path) -> None:
+    from app.modules.run_api_frontend.persistence import Database
+    from app.modules.run_api_frontend.writer import DatabaseWriter, RunEventWriter
+
+    class BrokenSubscriber:
+        def put_nowait(self, _seq: int) -> None:
+            raise RuntimeError("listener failed")
+
+    async def exercise() -> None:
+        database = Database(tmp_path / "app.db")
+        await database.initialize()
+        writer = DatabaseWriter(database)
+        await writer.start()
+        await writer.create_run(
+            run_id="run-1",
+            scenario_id="competition-main",
+            strategy="fcfs",
+            snapshot_json={},
+            snapshot_hash="a" * 64,
+            created_at="2026-07-20T00:00:00Z",
+        )
+        events = RunEventWriter(writer)
+        healthy_subscriber = events.subscribe("run-1")
+        writer._event_subscribers["run-1"].add(BrokenSubscriber())
+
+        committed = await events.append(
+            "run-1", "freeze_snapshot", "snapshot_frozen", "已冻结", {}
+        )
+
+        assert committed.seq == 1
+        assert await healthy_subscriber.get() == 1
+        assert (await events.list_events_after("run-1", 0)) == (committed,)
+        await writer.stop()
+        await database.dispose()
+
+    asyncio.run(exercise())
+
+
 def test_active_slot_allows_only_one_active_run(tmp_path: Path) -> None:
     from app.modules.run_api_frontend.errors import RunAlreadyActiveError
     from app.modules.run_api_frontend.persistence import Database

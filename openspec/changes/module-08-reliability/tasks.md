@@ -10,14 +10,14 @@
 
 ## 2. Module 03 Reliability Ports
 
-- [ ] 2.1 Add failing focused Module 03 tests for `list_events_after(run_id, seq)` ordering/filtering, unknown run, current event upper bound, and value-model-only returns.
-- [ ] 2.2 Add failing `RunEventWriter` tests proving subscriber notifications occur only after commit, duplicate subscribers are isolated, unsubscribe is idempotent, a listener failure cannot roll back the event, and committed events remain independently readable.
-- [ ] 2.3 Add failing state-transition tests for atomically pausing queued/running runs with `active_slot=1`, preserving last stage/cursor, rejecting terminal/paused invalid sources, and leaving FCFS terminal behavior unchanged.
-- [ ] 2.4 Add failing resume-port tests for atomically queuing the same paused active run, rejecting non-paused/slot mismatch/duplicate queue requests, and creating no second run or event.
-- [ ] 2.5 Implement the minimum approved public event-read/upper-bound and post-commit notification ports in `run_api_frontend/writer.py`, returning only published `RunEvent` values and exposing no session/row/SQL handle.
-- [ ] 2.6 Implement the minimum approved interruption-pause and validated-resume queue methods in `run_api_frontend/service.py`, reusing the existing transition/worker/single-writer mechanisms without changing tables, FCFS, HTTP paths, or arbitrary patch access.
-- [ ] 2.7 Export only the deliberate public protocols/methods needed by Module 08 through existing package boundaries; do not expose `RunRow`, `RunEventRow`, `DatabaseWriter`, sessions, or persistence internals.
-- [ ] 2.8 Run Module 03 unit/integration plus Modules 05/06 integration and cumulative backend smoke; scan the diff for schema/FCFS/HTTP changes, use CodeGraph impact on new ports, and commit the approved Module 03 compatibility group with the change ID.
+- [x] 2.1 Add failing focused Module 03 tests for `list_events_after(run_id, seq)` ordering/filtering, unknown run, current event upper bound, and value-model-only returns.
+- [x] 2.2 Add failing `RunEventWriter` tests proving subscriber notifications occur only after commit, duplicate subscribers are isolated, unsubscribe is idempotent, a listener failure cannot roll back the event, and committed events remain independently readable.
+- [x] 2.3 Add failing state-transition tests for atomically pausing queued/running runs with `active_slot=1`, preserving last stage/cursor, rejecting terminal/paused invalid sources, and leaving FCFS terminal behavior unchanged.
+- [x] 2.4 Add failing resume-port tests for atomically queuing the same paused active run, rejecting non-paused/slot mismatch/duplicate queue requests, and creating no second run or event.
+- [x] 2.5 Implement the minimum approved public event-read/upper-bound and post-commit notification ports in `run_api_frontend/writer.py`, returning only published `RunEvent` values and exposing no session/row/SQL handle.
+- [x] 2.6 Implement the minimum approved interruption-pause and validated-resume queue methods in `run_api_frontend/service.py`, reusing the existing transition/worker/single-writer mechanisms without changing tables, FCFS, HTTP paths, or arbitrary patch access.
+- [x] 2.7 Export only the deliberate public protocols/methods needed by Module 08 through existing package boundaries; do not expose `RunRow`, `RunEventRow`, `DatabaseWriter`, sessions, or persistence internals.
+- [x] 2.8 Run Module 03 unit/integration plus Modules 05/06 integration and cumulative backend smoke; scan the diff for schema/FCFS/HTTP changes, use CodeGraph impact on new ports, and commit the approved Module 03 compatibility group with the change ID.
 
 ## 3. Module 06 Continuation and Client Injection
 

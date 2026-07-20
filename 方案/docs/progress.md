@@ -19,6 +19,10 @@ OpenSpec change `module-08-reliability` 已创建，proposal、design、8份 cap
 
 2026-07-20 `/opsx:apply` 恢复后，用户明确批准 D-045 规划列出的 Module 00/03/06 共享边缘；已创建 `codex/module-08-reliability`，ownership 起点仍为 `78ad789`，tasks 为2/88。任务1.4结构审计发现新增阻塞：Module 03 的 `RunDetail` 是 `server/app/modules/run_api_frontend/models.py` 中的闭集 Pydantic model，单改已授权 `service.py` 无法可靠发布契约第8节的可靠性扩展字段，因此还需该文件及直接 `tests/unit/run_api_frontend/test_models.py`。按用户硬门已停止，未修改上述文件，未运行基线、未修改依赖/生产/测试/数据库；等待该精确额外边缘的显式授权。环境实测另显示 Node 22.23.1/npm 10.9.8，与 D-028 记录的 Node 24.14.0/npm 11.9.0 不同，待解除阻塞后在全局技术记录中对账；Python 3.11.9、uv 0.10.9、OpenSpec 1.3.1 匹配。
 
+用户随后批准 `RunDetail models.py/test_models.py` 精确边缘。任务组1已完成7/7并提交 `805891f`：Module 00–07 unit/integration 基线为16/53/126/17/31/27/30/23，backend smoke 13、golden 5、frontend 21 files/70 tests、build 2085 modules、Playwright 13 全通过；仅新增并成功导入 `langgraph-checkpoint-sqlite 3.1.0`。任务组2按TDD新增 Module 03 可靠性字段/事件读取订阅/暂停恢复测试并使 Module 03 20 passed、Module 05 27 passed、Module 06 30 passed，但累计 smoke 暴露新边界阻塞：Module 07 的 `tests/smoke/event_parse/test_event_parse_smoke.py` 仍以 `ba523de..当前HEAD` 断言所有后续模块永不改依赖清单，故对已批准 Module 08 `server/pyproject.toml/uv.lock` 失败。该文件不在授权路径，已在7/88处停止且未修改/未提交任务组2，等待显式授权把 Module 07 ownership 比较终点固定为其归档提交 `78ad789`；未运行 sync/archive。
+
+用户明确授权唯一的 Module 07 smoke 边缘后，边界比较已收窄为其自身归档范围 `ba523de..78ad789`，其余 forbidden-token、`/scenarios` 单挂载和依赖文件不相交断言保持不变。任务组2补齐并验证监听者失败隔离、`list_events_after`、unknown upper bound、queued/running/paused/terminal、cursor/active-slot/duplicate resume 和无新增 run/event 证据；最新结果为 Module 03 21 passed、Module 05 27 passed、Module 06 30 passed、累计 backend smoke 13 passed，CodeGraph 影响面仅为获批 Module 03 service/writer 及其直接测试。OpenSpec 进度更新为15/88；仍未运行 sync/archive。
+
 ## 已完成
 
 - 2026-07-14：方案 v2.2.1 经四轮评审后拆分为项目级文档体系。

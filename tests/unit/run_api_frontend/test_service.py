@@ -221,6 +221,18 @@ def test_run_detail_composes_registered_module_result_bundle(tmp_path: Path) -> 
                 "concessions": ({"concession_id": "concession-2"}, {"concession_id": "concession-1"}),
                 "concession_batch_result": {"applied": True},
                 "two_round_coordination_result": {"status": "selected"},
+                "reliability_stage": "round_1_complete",
+                "last_completed_event_seq": 7,
+                "elapsed_run_ms": 1200,
+                "elapsed_model_ms": 900,
+                "model_call_count": 3,
+                "extra_transport_retry_count": 1,
+                "soft_budget_triggered": False,
+                "hard_budget_triggered": False,
+                "degradation_reason": None,
+                "replay_available": True,
+                "graph_version": "reliability-1",
+                "model_calls": ({"purpose": "proposal_port"},),
             }
             return StrategyExecutionResult(
                 result=result,
@@ -259,7 +271,125 @@ def test_run_detail_composes_registered_module_result_bundle(tmp_path: Path) -> 
         )
         assert detail.concession_batch_result == {"applied": True}
         assert detail.two_round_coordination_result == {"status": "selected"}
+        assert detail.reliability_stage == "round_1_complete"
+        assert detail.last_completed_event_seq == 7
+        assert detail.elapsed_run_ms == 1200
+        assert detail.extra_transport_retry_count == 1
+        assert detail.replay_available is True
+        assert detail.graph_version == "reliability-1"
+        assert detail.model_calls == ({"purpose": "proposal_port"},)
         await service.stop()
+        await database.dispose()
+
+    asyncio.run(exercise())
+
+
+def test_service_pauses_interrupted_run_and_queues_valid_resume(tmp_path: Path) -> None:
+    from app.modules.run_api_frontend.errors import RunValidationError
+    from app.modules.run_api_frontend.persistence import Database, RunRow
+    from app.modules.run_api_frontend.service import RunService
+    from app.modules.run_api_frontend.writer import DatabaseWriter
+
+    async def exercise() -> None:
+        database = Database(tmp_path / "app.db")
+        service = RunService(
+            ScenarioService(SCENARIOS), database, DatabaseWriter(database)
+        )
+        await database.initialize()
+        await service.writer.start()
+        await service.writer.create_run(
+            run_id="run-resume",
+            scenario_id="competition-main",
+            strategy="multi_agent",
+            snapshot_json=ScenarioService(SCENARIOS).get_scenario(
+                "competition-main"
+            ).model_dump(mode="json"),
+            snapshot_hash="a" * 64,
+            created_at="2026-07-20T00:00:00Z",
+        )
+        await service.events.append(
+            "run-resume", "freeze_snapshot", "snapshot_frozen", "已冻结", {}
+        )
+        with pytest.raises(RunValidationError):
+            await service.pause_interrupted(
+                "run-resume",
+                stage="collect_proposals",
+                expected_last_event_seq=0,
+                reason="process_restarted",
+            )
+        assert (await service.get_run("run-resume")).status == "queued"
+        await service.pause_interrupted(
+            "run-resume",
+            stage="collect_proposals",
+            expected_last_event_seq=1,
+            reason="process_restarted",
+        )
+        paused = await service.get_run("run-resume")
+        assert paused.status == "paused"
+        assert paused.stage == "collect_proposals"
+        assert paused.pause_reason == "process_restarted"
+        assert paused.degraded is True
+        async with database.sessions() as session:
+            assert (await session.get(RunRow, "run-resume")).active_slot == 1
+        with pytest.raises(RunValidationError):
+            await service.pause_interrupted(
+                "run-resume",
+                stage="collect_proposals",
+                expected_last_event_seq=1,
+                reason="process_restarted",
+            )
+        with pytest.raises(RunValidationError):
+            await service.queue_resume("run-resume", expected_last_event_seq=0)
+
+        async with database.sessions() as session:
+            async with session.begin():
+                (await session.get(RunRow, "run-resume")).active_slot = None
+        with pytest.raises(RunValidationError):
+            await service.queue_resume("run-resume", expected_last_event_seq=1)
+        async with database.sessions() as session:
+            async with session.begin():
+                (await session.get(RunRow, "run-resume")).active_slot = 1
+
+        enqueued: list[str] = []
+
+        async def record_enqueue(run_id: str) -> None:
+            enqueued.append(run_id)
+
+        service.worker.enqueue = record_enqueue
+        await service.queue_resume("run-resume", expected_last_event_seq=1)
+        queued = await service.get_run("run-resume")
+        assert queued.status == "queued"
+        assert queued.stage == "collect_proposals"
+        assert queued.pause_reason is None
+        assert enqueued == ["run-resume"]
+        assert (await service.list_runs(limit=10, offset=0)).total == 1
+        assert await service.events.current_seq("run-resume") == 1
+        with pytest.raises(RunValidationError):
+            await service.queue_resume("run-resume", expected_last_event_seq=1)
+        assert enqueued == ["run-resume"]
+
+        await service.writer.set_running("run-resume", "2026-07-20T00:00:01Z")
+        await service.pause_interrupted(
+            "run-resume",
+            stage="round_1_complete",
+            expected_last_event_seq=1,
+            reason="process_restarted",
+        )
+        running_paused = await service.get_run("run-resume")
+        assert running_paused.status == "paused"
+        assert running_paused.stage == "round_1_complete"
+        assert await service.events.current_seq("run-resume") == 1
+        await service.writer.finish_run(
+            "run-resume", status="failed", feasible=None, failure_json={}
+        )
+        with pytest.raises(RunValidationError):
+            await service.pause_interrupted(
+                "run-resume",
+                stage="round_1_complete",
+                expected_last_event_seq=1,
+                reason="process_restarted",
+            )
+        await service.writer.stop()
         await database.dispose()
 
     asyncio.run(exercise())

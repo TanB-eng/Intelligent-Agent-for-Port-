@@ -87,7 +87,7 @@ def test_event_parse_static_boundaries_remain_one_way_and_non_persistent() -> No
     assert sum("path: '/scenarios'" in source for source in route_sources) == 1
 
     changed_paths = subprocess.run(
-        ["git", "diff", "--name-only", "ba523de"],
+        ["git", "diff", "--name-only", "ba523de..78ad789"],
         cwd=root,
         check=True,
         capture_output=True,

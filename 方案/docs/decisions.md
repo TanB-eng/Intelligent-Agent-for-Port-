@@ -141,6 +141,8 @@ Module 04 `CandidateService.generate_with_diagnostic` 保留首轮空集合的�
 **D-044 Module 07 通过窄 render port 静态接管 `/scenarios` 组合（2026-07-20 已实施并验证）**
 Module 03 保留 `ScenarioConsole`、override 表单、确认状态、运行提交和 `/overview` descriptor 的所有权，并发布 `ScenarioConsoleEventExtension`：只向后序 renderer 提供当前场景/模板、draft overrides 和原子 `applyDraftOverrides` 回调；该回调同时替换 draft 并使确认失效。Module 07 成为 `/scenarios` 唯一 descriptor provider并传入事件解析 renderer；Module 03 不导入 Module 07，避免反向依赖。预览本身不改表单，最终仍由 Module 03 的 `POST /runs` 校验/冻结。选择该静态交接是因为它复用现有页面且只需两个前序前端边缘；不复制场景控制台，不新增全局路由或通用插件框架，也不让两个模块注册重复 mount。
 
+Module 07 的边界审计 smoke 固定比较其自身实施起点 `ba523de` 至归档提交 `78ad789`；后续模块经批准的跨模块清单或锁文件修改不得被追溯误判为 Module 07 边界违规，其余 forbidden-token、单挂载和依赖文件不相交断言保持不变。
+
 **D-045 Module 08 以可靠性包装器接管运行执行，不取得 app.db 所有权（2026-07-20 规划裁决）**
 Module 08 直接依赖 Module 00/03/05/06：使用 Module 00 的结构化模型传输，使用 Module 03 的运行/事件 service、单写者和 provider 注册，使用 Module 05 的公开选择/最终化与时间预算兜底，使用 Module 06 的完整两轮图。Module 05 单独一项不能代表这些依赖。Module 08 以 priority 8 注册 `multi_agent` 可靠 executor/read model，并以 `checkpoints.db` 保存阶段游标和脱敏审计；`runs`、`run_events`、WAL 和 app.db writer 仍归 Module 03，禁止直接 SQL 或行模型访问。
 

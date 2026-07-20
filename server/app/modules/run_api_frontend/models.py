@@ -137,6 +137,23 @@ class RunDetail(RunSummary):
     pause_reason: str | None
     failure: ApiErrorBody | None
     replay_mode: bool
+    reliability_stage: str | None = None
+    last_completed_event_seq: int = Field(default=0, ge=0)
+    elapsed_run_ms: int = Field(default=0, ge=0)
+    elapsed_model_ms: int = Field(default=0, ge=0)
+    model_call_count: int = Field(default=0, ge=0)
+    extra_transport_retry_count: int = Field(default=0, ge=0, le=2)
+    soft_budget_triggered: bool = False
+    hard_budget_triggered: bool = False
+    degradation_reason: Literal[
+        "time_budget",
+        "model_unavailable",
+        "storage_busy",
+        "process_restarted",
+    ] | None = None
+    replay_available: bool = False
+    graph_version: str | None = None
+    model_calls: tuple[dict[str, Any], ...] = ()
 
 
 class StrategyExecutionResult(ContractModel):
