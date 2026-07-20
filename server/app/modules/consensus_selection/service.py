@@ -108,3 +108,24 @@ class ConsensusService:
 
     async def list_responses(self, run_id: str) -> tuple[NegotiationResponse, ...]:
         return await self.repository.list_responses(run_id)
+
+    async def read_bundle(self, run_id: str) -> dict | None:
+        selected = await self.repository.get_selected(run_id)
+        trace = await self.repository.get_trace(run_id)
+        responses = await self.repository.list_responses(run_id)
+        if selected is None and trace is None and not responses:
+            return None
+        return {
+            "negotiation_responses": [
+                item.model_dump(mode="json") for item in responses
+            ],
+            "selected_option": (
+                selected.model_dump(mode="json") if selected else None
+            ),
+            "coordination_outcome": (
+                trace.coordination_outcome.model_dump(mode="json")
+                if trace
+                else None
+            ),
+            "decision_trace": trace.model_dump(mode="json") if trace else None,
+        }

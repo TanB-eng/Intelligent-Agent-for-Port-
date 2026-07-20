@@ -3,12 +3,11 @@ from typing import Any
 
 from app.core.model_client import OpenAICompatibleClient, StructuredModelRequest
 from app.modules.consensus_selection import (
-    ConsensusRepository,
-    ConsensusService,
     CoordinatorSelector,
     NegotiationResponse,
     OpenAICoordinatorModel,
     SingleRoundSubgraph,
+    create_consensus_service,
 )
 from app.modules.proposals_candidates import OpenAIProposalModel, create_candidate_runtime
 from app.modules.run_api_frontend import StrategyExecutionResult
@@ -131,9 +130,7 @@ class ConcessionRuntime:
                 self._events,
                 self._proposal_model,
             )
-            self._repository = ConsensusRepository(self._gateway)
-            await self._repository.initialize()
-            self._consensus = ConsensusService(self._repository)
+            self._consensus = await create_consensus_service(self._gateway)
             concession_repository = ConcessionRepository(self._gateway)
             self._concessions = ConcessionService(concession_repository)
             await self._concessions.initialize()
@@ -182,25 +179,20 @@ class ConcessionRuntime:
 
     async def read_bundle(self, run_id: str) -> dict[str, Any] | None:
         await self._initialize()
-        selected = await self._repository.get_selected(run_id)
-        trace = await self._repository.get_trace(run_id)
-        responses = await self._repository.list_responses(run_id)
+        module05 = await self._consensus.read_bundle(run_id)
         module06 = await self._concessions.read_bundle(run_id)
         if (
-            selected is None
-            and trace is None
-            and not responses
+            module05 is None
             and not module06.get("concessions")
             and module06.get("two_round_coordination_result") is None
         ):
             return None
         return {
-            "negotiation_responses": [item.model_dump(mode="json") for item in responses],
-            "selected_option": selected.model_dump(mode="json") if selected else None,
-            "coordination_outcome": (
-                trace.coordination_outcome.model_dump(mode="json") if trace else None
-            ),
-            "decision_trace": trace.model_dump(mode="json") if trace else None,
+            "negotiation_responses": [],
+            "selected_option": None,
+            "coordination_outcome": None,
+            "decision_trace": None,
+            **(module05 or {}),
             **module06,
         }
 

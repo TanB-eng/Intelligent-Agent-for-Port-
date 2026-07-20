@@ -153,14 +153,23 @@ class ProposalCandidateRepository:
                 ):
                     raise ValueError("candidate_set_id already has different content")
                 return
-            session.add_all(
-                ConflictRow(
-                    conflict_id=conflict.conflict_id,
-                    run_id=run_id,
-                    payload_json=conflict.model_dump(mode="json"),
+            for conflict in ordered_conflicts:
+                payload = conflict.model_dump(mode="json")
+                existing_conflict = await session.get(ConflictRow, conflict.conflict_id)
+                if existing_conflict is not None:
+                    if (
+                        existing_conflict.run_id != run_id
+                        or existing_conflict.payload_json != payload
+                    ):
+                        raise ValueError("conflict_id already has different content")
+                    continue
+                session.add(
+                    ConflictRow(
+                        conflict_id=conflict.conflict_id,
+                        run_id=run_id,
+                        payload_json=payload,
+                    )
                 )
-                for conflict in ordered_conflicts
-            )
             session.add(
                 CandidateSetRow(
                     candidate_set_id=candidate_set.candidate_set_id,

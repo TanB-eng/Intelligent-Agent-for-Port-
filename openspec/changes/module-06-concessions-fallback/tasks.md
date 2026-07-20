@@ -56,14 +56,14 @@
 
 ## 5. Integration, Acceptance, and Cumulative Smoke
 
-- [ ] 5.1 Add Module 06 integration coverage for successful atomic multi-role application and rollback, including proof that no Module 03/04/05 table is directly accessed.
-- [ ] 5.2 Add end-to-end fake-model integration for first-round consensus, first-round fallback, concession-assisted second-round consensus, and second-round fallback.
-- [ ] 5.3 Add all four existing infeasible regression scenarios and assert each completes with `feasible=false`, null selected option/plan, stable reasons, and no empty-set evaluation/fallback.
-- [ ] 5.4 Add the competition-main acceptance scenario proving at least one action changes through a concession while the original reference hash and Module 02 hash semantics remain intact.
-- [ ] 5.5 Add the carrier-concession ablation proving at least one candidate or terminal result differs when the carrier concession is removed.
-- [ ] 5.6 Add a cheap cumulative backend smoke for the concession-assisted two-round path and another for business infeasibility.
-- [ ] 5.7 Add Playwright coverage for the concession timeline/superseded set/effect labels and the planless infeasible report at the existing stable paths.
-- [ ] 5.8 Run Module 06 unit/integration/smoke acceptance tests and commit the verified acceptance/smoke group with the change ID.
+- [x] 5.1 Add Module 06 integration coverage for successful atomic multi-role application and rollback, including proof that no Module 03/04/05 table is directly accessed.
+- [x] 5.2 Add end-to-end fake-model integration for first-round consensus, first-round fallback, concession-assisted second-round consensus, and second-round fallback.
+- [x] 5.3 Add all four registered infeasible regression scenarios with explicit all-berths-closed hard-infeasible overrides and assert each completes with `feasible=false`, null selected option/plan, stable reasons, and no empty-set evaluation/fallback.
+- [x] 5.4 Add the competition-main acceptance scenario proving at least one action changes through a concession while the original reference hash and Module 02 hash semantics remain intact.
+- [x] 5.5 Add the carrier-concession ablation proving at least one candidate or terminal result differs when the carrier concession is removed.
+- [x] 5.6 Add a cheap cumulative backend smoke for the concession-assisted two-round path and another for business infeasibility.
+- [x] 5.7 Add Playwright coverage for the concession timeline/superseded set/effect labels and the planless infeasible report at the existing stable paths.
+- [x] 5.8 Run Module 06 unit/integration/smoke acceptance tests and commit the verified acceptance/smoke group with the change ID.
 
 ## 6. Full Verification, Boundary Audit, and Reconciliation
 

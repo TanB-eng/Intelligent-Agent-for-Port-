@@ -49,3 +49,26 @@ def test_no_earlier_production_module_depends_on_module06() -> None:
             if "app.modules.concessions_fallback" in path.read_text(encoding="utf-8"):
                 offenders.append(path.relative_to(ROOT).as_posix())
     assert offenders == []
+
+
+def test_module06_uses_only_public_services_and_its_owned_table() -> None:
+    source = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in (MODULES / "concessions_fallback").rglob("*.py")
+    )
+    assert "proposals_candidates.persistence" not in source
+    assert "consensus_selection.persistence" not in source
+    assert "run_api_frontend.persistence" not in source
+    assert "ProposalCandidateRepository" not in source
+    assert "ConsensusRepository" not in source
+    for table_name in (
+        "runs",
+        "run_events",
+        "agent_proposals",
+        "candidate_sets",
+        "candidate_evaluations",
+        "negotiation_responses",
+        "selected_options",
+        "decision_traces",
+    ):
+        assert f'__tablename__ = "{table_name}"' not in source

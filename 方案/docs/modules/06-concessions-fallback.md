@@ -66,7 +66,7 @@
 
 - `server/app/modules/run_api_frontend/models.py`、`read_models.py`、`service.py`：通用策略 executor 优先级注册及经 Module 06 公共 read bundle 组合 `RunDetail`，不改变 HTTP 路径、表或状态机。
 - `server/app/modules/proposals_candidates/candidate_service.py` 与其直接契约测试：发布保留原始评分口径的让步后重生成方法。
-- `server/app/modules/consensus_selection/persistence.py`、`workflow.py`、`router.py` 与其直接契约测试：允许两个候选集分别持久化评价、收紧 `round_index` 闭集并登记基础 executor 优先级；不得改兜底算法。
+- `server/app/modules/consensus_selection/__init__.py`、`service.py`、`persistence.py`、`workflow.py`、`router.py` 与其直接契约测试：允许两个候选集分别持久化评价、发布服务构造/read bundle、收紧 `round_index` 闭集并登记基础 executor 优先级；不得改兜底算法。
 - `web/src/features/consensus_selection/routes.tsx`、`routes.test.tsx`：移交同一挂载的最终组合 provider；Module 05 页面/组件保持可复用。
 - `方案/docs/contracts/前后端对接文档.md`、本模块章程及必要的 `architecture.md`、`progress.md`、`decisions.md`。
 - `openspec/changes/module-06-concessions-fallback/`。
@@ -77,7 +77,7 @@
 
 - 第5节 `RunService`、`RunEventWriter`、`AppPersistenceGateway` 与策略 executor 注册契约；
 - Module 04 包根 D-041 `create_candidate_runtime(...)` 返回的 `CandidateService`，只调用公开工作区、首轮诊断生成与让步后重生成方法；
-- Module 05 `ConsensusService`、`SingleRoundSubgraph`、`DeterministicFallback`、`SelectedOption` 和 `CoordinationOutcome` 公共契约；
+- Module 05 包根 `create_consensus_service(...)`、`ConsensusService`、`SingleRoundSubgraph`、`DeterministicFallback`、`SelectedOption` 和 `CoordinationOutcome` 公共契约；
 - 经上述契约传递的 Module 01/02 值类型，不导入其模块内部实现。
 
 Module 04 的 `generate_with_diagnostic(...)` 为第一轮空集合返回确定性不可行 `SimulationResult`；重生成必须把原始 `ReferencePreferenceSet` 用于严格偏好评分，把有效动作只用于冲突/枚举，并返回新集合或确定性的不可行 `SimulationResult`。Module 05 必须按 `(run_id, candidate_set_id, agent_role)` 保存两轮响应，公共列表按 `(round_index, agent_role)` 排序。
@@ -119,7 +119,7 @@ Module 08 包装 `TwoRoundCoordinationGraph` 的 checkpoint、恢复、SSE 和�
 - 第一轮和重生成后都执行空候选门；空集合从不进入评价或兜底。
 - 第二轮最多一次且必终止；无共识严格调用 Module 05 既有排序，不复制算法。
 - 不可行运行以 `completed + feasible=false`、`selected_option=null`、`plan=null` 结束并展示确定性诊断。
-- 比赛主场景至少一个动作经让步发生变化；四个既有不可行场景稳定走不可行分支；船公司让步消融能改变至少一个候选/结果。
+- 比赛主场景至少一个动作经让步发生变化；四个已登记不可行回归场景在显式关闭全部已发布泊位的硬不可行覆盖下稳定走不可行分支；船公司让步消融能改变至少一个候选/结果。回归 manifest 的默认 `infeasible` 仅锁定 FCFS 意图，不等价于 Module 04 全候选为空。
 - 无新增 HTTP 路由、无前序模块反向依赖、无直接访问其他模块表，边界 diff 无未授权路径。
 
 ## 16. 实施阶段摘要

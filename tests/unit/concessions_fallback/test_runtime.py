@@ -102,15 +102,9 @@ def test_runtime_returns_selected_or_infeasible_strategy_result(monkeypatch) -> 
 def test_runtime_read_bundle_combines_module05_and_module06_public_reads() -> None:
     from app.modules.concessions_fallback import ConcessionRuntime
 
-    class ConsensusRepository:
-        async def get_selected(self, run_id):
+    class Consensus:
+        async def read_bundle(self, run_id):
             return None
-
-        async def get_trace(self, run_id):
-            return None
-
-        async def list_responses(self, run_id):
-            return ()
 
     class Concessions:
         async def read_bundle(self, run_id):
@@ -130,7 +124,7 @@ def test_runtime_read_bundle_combines_module05_and_module06_public_reads() -> No
             choice_provider=object(),
         )
         runtime._initialized = True
-        runtime._repository = ConsensusRepository()
+        runtime._consensus = Consensus()
         runtime._concessions = Concessions()
         return await runtime.read_bundle("run-1")
 

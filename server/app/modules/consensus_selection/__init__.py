@@ -29,6 +29,12 @@ from .workflow import ReplayIntegrityError, ReplayVerifier, SingleRoundSubgraph
 from .runtime import ConsensusRuntime, OpenAIOptionEvaluator
 
 
+async def create_consensus_service(gateway) -> ConsensusService:
+    repository = ConsensusRepository(gateway)
+    await repository.initialize()
+    return ConsensusService(repository)
+
+
 __all__ = [
     "ConsensusRepository",
     "ConsensusService",
@@ -53,5 +59,6 @@ __all__ = [
     "UnknownOptionError",
     "build_coordination_outcome",
     "consensus_option_ids",
+    "create_consensus_service",
     "validate_response_batch",
 ]

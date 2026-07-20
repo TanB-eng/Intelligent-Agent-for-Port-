@@ -94,6 +94,8 @@ A new Module 06 response table was rejected because response ownership belongs t
 
 `SingleRoundSubgraph` additionally publishes a backward-compatible optional `DecisionContext` and `finalize_selection(...)`. A no-consensus result exposes its response-event start seq; Module 06 can retrieve the already persisted workspace/responses, invoke the unchanged public fallback once, and call the shared finalizer without evaluating the same set again. The finalizer combines prior/current candidate, response and concession IDs, passes the applied count into Module 05 outcome calculation, and uses the existing replay/trace/persistence implementation. Module 05's current runtime omits the context and behaves unchanged.
 
+Module 05 also publishes `create_consensus_service(gateway)` and `ConsensusService.read_bundle(run_id)` so Module 06 can construct and read the public service without importing `ConsensusRepository`. This mirrors D-041 and keeps repository/row ownership inside Module 05.
+
 ### 7. Module 06 takes over final mount composition without transferring component ownership
 
 Module 06 publishes the unique descriptors for `/negotiation` and `/reports`. Its pages compose exported Module 05 views with Module 06 concession/effect/infeasible sections. The run-detail contract does not publish the full Module 04 workspace, so Module 06 preserves Module 04 candidate component ownership and renders only the published source/result candidate-set IDs rather than fabricating candidate cards. Module 05's descriptor export is disabled when the Module 06 production feature is present, while its reusable pages/components and tests remain owned by Module 05.

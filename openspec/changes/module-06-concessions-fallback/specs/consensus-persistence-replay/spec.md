@@ -36,3 +36,10 @@ Module 05 SHALL publish one selection finalizer that performs event emission, re
 #### Scenario: Module 05 runs its original slice
 - **WHEN** the single-round subgraph selects with no decision context
 - **THEN** the finalizer produces the same one-set/three-response/zero-concession trace and outcome as before
+
+### Requirement: Later modules construct only the public consensus service
+Module 05 SHALL publish `create_consensus_service(gateway)` and `ConsensusService.read_bundle(run_id)` so later modules can initialize and read Module 05 results without constructing its repository or importing row models.
+
+#### Scenario: Module 06 initializes consensus composition
+- **WHEN** Module 06 receives the shared persistence gateway
+- **THEN** it obtains an initialized `ConsensusService` through the package-root factory and contains no `ConsensusRepository` dependency

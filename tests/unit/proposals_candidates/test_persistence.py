@@ -3,7 +3,6 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import inspect
-from sqlalchemy.exc import IntegrityError
 
 from app.modules.deterministic_engine import build_fcfs_policy, build_schedule, simulate
 from app.modules.proposals_candidates import (
@@ -128,6 +127,26 @@ def test_owned_schema_and_contract_round_trips(tmp_path: Path) -> None:
         )
         assert await repository.get_candidate_set("run-1", 1) == candidate_set
 
+        selected_round_two = selected.model_copy(
+            update={"option_id": "option-2", "candidate_set_id": "set-2"}
+        )
+        second_set = CandidateSet(
+            candidate_set_id="set-2",
+            round_index=2,
+            options=(selected_round_two,),
+            supersedes_candidate_set_id="set-1",
+            created_from_action_ids=("action-port-0",),
+            created_from_concession_ids=("concession-1",),
+        )
+        await repository.publish_candidate_set(
+            run_id="run-1",
+            conflicts=(conflict,),
+            evaluations=(evaluation,),
+            candidate_set=second_set,
+        )
+        assert await repository.get_candidate_set("run-1", 2) == second_set
+        assert await repository.list_conflicts("run-1") == (conflict,)
+
         failed_set = CandidateSet(
             candidate_set_id="set-failed",
             round_index=1,
@@ -136,7 +155,7 @@ def test_owned_schema_and_contract_round_trips(tmp_path: Path) -> None:
             created_from_action_ids=(),
             created_from_concession_ids=(),
         )
-        with pytest.raises(IntegrityError):
+        with pytest.raises(ValueError, match="conflict_id"):
             await repository.publish_candidate_set(
                 run_id="run-2",
                 conflicts=(conflict,),
