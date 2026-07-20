@@ -19,14 +19,14 @@
 
 ## 3. Stage Controller and Stateless EventParseService
 
-- [ ] 3.1 Add failing tests for one-call success, first-invalid-then-valid repair, invalid repair returning 422, first-transport-failure retry, retry response invalid without a third call, 429/transport exhaustion returning 503, and exact call counts.
-- [ ] 3.2 Add failing deterministic deadline tests proving the shared 8-second budget covers both attempts and local validation, cancels/ignores remaining work, and maps exhaustion to `MODEL_UNAVAILABLE` without real sleeps.
-- [ ] 3.3 Add failing tests that request/scenario validation occurs before inference and that both successful and failed parses perform no database, run, event, snapshot, or file write.
-- [ ] 3.4 Implement one stage controller that owns the deadline and two-attempt counter, choosing the second call as either transport retry or targeted repair and making a third call structurally impossible.
-- [ ] 3.5 Implement `EventParseService` constructor wiring over the published Module 00 structured transport and Module 01 scenario service; do not call internal HTTP endpoints or read scenario JSON directly.
-- [ ] 3.6 Implement trusted provenance mapping: request-owned `scenario_id`, transport-owned actual `model_version`, fixed `event-parse-v1`, fixed `model_suggestion`, and bounded warnings; the model cannot provide these trusted fields.
-- [ ] 3.7 Map closed validation/domain failures after the repair allowance to `422 VALIDATION_ERROR`, unknown scenarios to 404, and transport/429/deadline failures to 503 while preserving redaction.
-- [ ] 3.8 Run all Module 07 service tests, verify fake-clock/call-count assertions and no-sensitive-log scans, and commit the stateless service group with the change ID.
+- [x] 3.1 Add failing tests for one-call success, first-invalid-then-valid repair, invalid repair returning 422, first-transport-failure retry, retry response invalid without a third call, 429/transport exhaustion returning 503, and exact call counts.
+- [x] 3.2 Add failing deterministic deadline tests proving the shared 8-second budget covers both attempts and local validation, cancels/ignores remaining work, and maps exhaustion to `MODEL_UNAVAILABLE` without real sleeps.
+- [x] 3.3 Add failing tests that request/scenario validation occurs before inference and that both successful and failed parses perform no database, run, event, snapshot, or file write.
+- [x] 3.4 Implement one stage controller that owns the deadline and two-attempt counter, choosing the second call as either transport retry or targeted repair and making a third call structurally impossible.
+- [x] 3.5 Implement `EventParseService` constructor wiring over the published Module 00 structured transport and Module 01 scenario service; do not call internal HTTP endpoints or read scenario JSON directly.
+- [x] 3.6 Implement trusted provenance mapping: request-owned `scenario_id`, transport-owned actual `model_version`, fixed `event-parse-v1`, fixed `model_suggestion`, and bounded warnings; the model cannot provide these trusted fields.
+- [x] 3.7 Map closed validation/domain failures after the repair allowance to `422 VALIDATION_ERROR`, unknown scenarios to 404, and transport/429/deadline failures to 503 while preserving redaction.
+- [x] 3.8 Run all Module 07 service tests, verify fake-clock/call-count assertions and no-sensitive-log scans, and commit the stateless service group with the change ID.
 
 ## 4. Parse Router and API Integration
 
