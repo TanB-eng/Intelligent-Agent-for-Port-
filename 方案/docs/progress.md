@@ -13,6 +13,8 @@ Version: 3.9
 
 2026-07-21: Module 08 task group 6 adds priority8 complete-graph composition, checkpoint/read-bundle runner, startup interruption scan, paused-only resume validation, and subprocess checkpoint survival. Module 08 unit+integration tests: 33 passed; prior module regressions and cumulative smoke remain green. No prior repository/row/direct SQL access is introduced; archive/sync remain prohibited.
 
+2026-07-21: Module 08 task group 7 adds persisted-event-first SSE with second catch-up and heartbeat, exact resume/error endpoints, and compatible deterministic read-only replay. Module 08 unit+integration tests: 39 passed. Router auto-discovery is retained with no Module 03 route or application-entry edit; archive/sync remain prohibited.
+
 ## 当前阶段
 
 Module 08 规划上下文已从文件恢复。Git 当前位于 `codex/module-07-event-parse` 的 `78ad789`；OpenSpec 1.3.1 起始 active changes 为空。工作树中既有两项 `方案/docs/superpowers/*` 删除和未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 均继续保留，不属于 Module 08，不得修改、暂存或清理。

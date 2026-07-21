@@ -11,6 +11,8 @@ from .recovery import (
     StartupRecoveryCoordinator,
 )
 from .runner import ReliabilityRunner, register_reliability_provider
+from .replay import ReplayLoader, ReplayNotFoundError
+from .sse import SseBroker
 from .models import (
     CHECKPOINT_NAMESPACE,
     GRAPH_VERSION,
@@ -37,11 +39,14 @@ __all__ = [
     "ReliabilityRunner",
     "ReliabilityRunState",
     "ReplayBundle",
+    "ReplayLoader",
+    "ReplayNotFoundError",
     "RELIABILITY_CONTRACT_VERSION",
     "ResumeRunResponse",
     "ResumeCoordinator",
     "RunNotResumableError",
     "RunAttemptController",
     "StartupRecoveryCoordinator",
+    "SseBroker",
     "register_reliability_provider",
 ]

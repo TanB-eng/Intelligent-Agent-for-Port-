@@ -69,16 +69,16 @@
 
 ## 7. SSE, Resume, and Replay APIs
 
-- [ ] 7.1 Add failing SSE API tests for exact content type/frame shape, initial catch-up, `Last-Event-ID` filtering, malformed/negative 422, unknown-run 404, cursor above current max, and one-line RunEvent JSON.
-- [ ] 7.2 Add a deterministic catch-up/subscription race test that commits between the first read and subscription, plus duplicate-notification tests, proving every business seq arrives exactly once in order.
-- [ ] 7.3 Add failing virtual-clock heartbeat tests for 15-second idle cadence, correct run/last seq payload, no persistence/seq allocation, and client cancellation/slow-client isolation from run state.
-- [ ] 7.4 Add failing resume API tests for exact `202 ResumeRunResponse`, non-paused/duplicate/checkpoint-invalid 409 envelopes, unknown 404, and no-recompute evidence after worker continuation.
-- [ ] 7.5 Add failing replay-selection tests for same scenario/strategy/contract-major filtering, deterministic `updated_at desc, run_id asc`, corrupt-source rejection, ordered de-duplicated events, and unknown/no-source 404.
-- [ ] 7.6 Add failing replay no-side-effect tests that snapshot app/checkpoint rows, active slot, model calls, and events before repeated success/failure requests and require no change.
-- [ ] 7.7 Implement `SseBroker` using Module 03 committed reads plus notification wakeups and a second catch-up; never treat the notification payload as event truth.
-- [ ] 7.8 Implement Module 08 router endpoints for SSE, resume, and replay with exact public models and common `ApiError` mapping; rely on auto-discovery and do not modify application entry points or Module 03 routes.
-- [ ] 7.9 Implement deterministic `ReplayLoader` with explicit `historical_replay`, source run ID, read-only data, compatibility validation, and no live/resume behavior.
-- [ ] 7.10 Run Module 08 API integration plus affected Module 00/03/05/06 tests, inspect OpenAPI/SSE frames and no-write assertions, and commit the API group with the change ID.
+- [x] 7.1 Add failing SSE API tests for exact content type/frame shape, initial catch-up, `Last-Event-ID` filtering, malformed/negative 422, unknown-run 404, cursor above current max, and one-line RunEvent JSON.
+- [x] 7.2 Add a deterministic catch-up/subscription race test that commits between the first read and subscription, plus duplicate-notification tests, proving every business seq arrives exactly once in order.
+- [x] 7.3 Add failing virtual-clock heartbeat tests for 15-second idle cadence, correct run/last seq payload, no persistence/seq allocation, and client cancellation/slow-client isolation from run state.
+- [x] 7.4 Add failing resume API tests for exact `202 ResumeRunResponse`, non-paused/duplicate/checkpoint-invalid 409 envelopes, unknown 404, and no-recompute evidence after worker continuation.
+- [x] 7.5 Add failing replay-selection tests for same scenario/strategy/contract-major filtering, deterministic `updated_at desc, run_id asc`, corrupt-source rejection, ordered de-duplicated events, and unknown/no-source 404.
+- [x] 7.6 Add failing replay no-side-effect tests that snapshot app/checkpoint rows, active slot, model calls, and events before repeated success/failure requests and require no change.
+- [x] 7.7 Implement `SseBroker` using Module 03 committed reads plus notification wakeups and a second catch-up; never treat the notification payload as event truth.
+- [x] 7.8 Implement Module 08 router endpoints for SSE, resume, and replay with exact public models and common `ApiError` mapping; rely on auto-discovery and do not modify application entry points or Module 03 routes.
+- [x] 7.9 Implement deterministic `ReplayLoader` with explicit `historical_replay`, source run ID, read-only data, compatibility validation, and no live/resume behavior.
+- [x] 7.10 Run Module 08 API integration plus affected Module 00/03/05/06 tests, inspect OpenAPI/SSE frames and no-write assertions, and commit the API group with the change ID.
 
 ## 8. Reliability Frontend and Descriptor Handoff
 
