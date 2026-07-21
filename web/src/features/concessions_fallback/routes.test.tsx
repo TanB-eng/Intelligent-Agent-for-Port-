@@ -5,15 +5,11 @@ import { routeDescriptors } from './routes'
 
 
 describe('Module 06 route descriptors', () => {
-  it('is the unique provider for the stable negotiation and report mounts', () => {
-    expect(routeDescriptors.map(({ moduleId, mountId, path }) => ({ moduleId, mountId, path }))).toEqual([
-      { moduleId: 'module-06-concessions-fallback', mountId: 'negotiation', path: '/negotiation' },
-      { moduleId: 'module-06-concessions-fallback', mountId: 'report', path: '/reports' },
-    ])
+  it('hands both stable mounts to the later reliability shell', () => {
+    expect(routeDescriptors).toEqual([])
   })
 
-  it('fails deterministically if a legacy provider is reintroduced', () => {
-    const legacy = routeDescriptors.map((item) => ({ ...item, moduleId: 'module-05-consensus-selection', routeId: `legacy-${item.routeId}` }))
-    expect(() => validateAndSortRouteDescriptors({ module06: { routeDescriptors }, legacy: { routeDescriptors: legacy } })).toThrow(/duplicate mount/)
+  it('does not create a duplicate provider during discovery', () => {
+    expect(validateAndSortRouteDescriptors({ module06: { routeDescriptors } })).toEqual([])
   })
 })

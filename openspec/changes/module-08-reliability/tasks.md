@@ -82,15 +82,15 @@
 
 ## 8. Reliability Frontend and Descriptor Handoff
 
-- [ ] 8.1 Add closed Module 08 TypeScript fixtures/decoders for reliability RunDetail fields, heartbeat/RunEvent frames, `ResumeRunResponse`, `ReplayBundle`, and common `ApiError`, rejecting undeclared business fields used for logic.
-- [ ] 8.2 Add failing API/data-source tests for SSE URL/header/cursor behavior, reconnect, duplicate/out-of-order frame rejection, heartbeat liveness, cancellation, resume 202/error-code branches, and replay 200/404 decoding.
-- [ ] 8.3 Add failing `ReliabilityStatusBar`/resume tests for connection state, stage/last seq, pause/failure reason, soft/hard labels, queued update only after success, and no consensus wording for deterministic fallback.
-- [ ] 8.4 Add failing replay UI tests for prominent `historical_replay` and source ID on both pages, ordered stored events, disabled live/resume controls, and no fabricated playback when unavailable.
-- [ ] 8.5 Add failing route tests proving Module 06 will expose zero `/negotiation`/`/reports` descriptors, Module 08 uniquely supplies both stable mounts, duplicate providers fail, mounted flags stay unchanged, and Module 06 has no import of Module 08.
-- [ ] 8.6 Implement a focused Module 08 API/SSE client and hook that retains the highest accepted business seq, reconnects with it, de-duplicates, treats heartbeat only as liveness, and performs no business interpretation.
-- [ ] 8.7 Implement Module 08 reliability shell/pages by composing exported Module 06 views with typed reliability state; do not copy the concession timeline, report, candidate workspace, or run-selection logic.
-- [ ] 8.8 In one task group, remove only Module 06's two descriptors from `concessions_fallback/routes.tsx` and add Module 08's two descriptors so production discovery never ships a duplicate or missing stable mount.
-- [ ] 8.9 Run all Module 05/06/08 frontend unit tests, route-registry tests, full Vitest, production build, and existing Module 05/06 Playwright journeys; inspect for duplicate business UI and commit the atomic frontend handoff group with the change ID.
+- [x] 8.1 Add closed Module 08 TypeScript fixtures/decoders for reliability RunDetail fields, heartbeat/RunEvent frames, `ResumeRunResponse`, `ReplayBundle`, and common `ApiError`, rejecting undeclared business fields used for logic.
+- [x] 8.2 Add failing API/data-source tests for SSE URL/header/cursor behavior, reconnect, duplicate/out-of-order frame rejection, heartbeat liveness, cancellation, resume 202/error-code branches, and replay 200/404 decoding.
+- [x] 8.3 Add failing `ReliabilityStatusBar`/resume tests for connection state, stage/last seq, pause/failure reason, soft/hard labels, queued update only after success, and no consensus wording for deterministic fallback.
+- [x] 8.4 Add failing replay UI tests for prominent `historical_replay` and source ID on both pages, ordered stored events, disabled live/resume controls, and no fabricated playback when unavailable.
+- [x] 8.5 Add failing route tests proving Module 06 will expose zero `/negotiation`/`/reports` descriptors, Module 08 uniquely supplies both stable mounts, duplicate providers fail, mounted flags stay unchanged, and Module 06 has no import of Module 08.
+- [x] 8.6 Implement a focused Module 08 API/SSE client and hook that retains the highest accepted business seq, reconnects with it, de-duplicates, treats heartbeat only as liveness, and performs no business interpretation.
+- [x] 8.7 Implement Module 08 reliability shell/pages by composing exported Module 06 views with typed reliability state; do not copy the concession timeline, report, candidate workspace, or run-selection logic.
+- [x] 8.8 In one task group, remove only Module 06's two descriptors from `concessions_fallback/routes.tsx` and add Module 08's two descriptors so production discovery never ships a duplicate or missing stable mount.
+- [x] 8.9 Run all Module 05/06/08 frontend unit tests, route-registry tests, full Vitest, production build, and existing Module 05/06 Playwright journeys; inspect for duplicate business UI and commit the atomic frontend handoff group with the change ID.
 
 ## 9. Fault Injection, Acceptance Smoke, and Cumulative Regression
 

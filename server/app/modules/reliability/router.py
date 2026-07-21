@@ -40,6 +40,7 @@ register_reliability_provider(_run_service, _runner)
 
 @asynccontextmanager
 async def lifespan(_application):
+    await _run_service.start()
     await _checkpoints.start()
     await StartupRecoveryCoordinator(_run_service).scan()
     try:
