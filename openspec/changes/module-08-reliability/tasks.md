@@ -94,16 +94,16 @@
 
 ## 9. Fault Injection, Acceptance Smoke, and Cumulative Regression
 
-- [ ] 9.1 Add a cheap backend smoke under `tests/smoke/reliability/` for committed-event SSE reconnect and a compatible paused resume that skips completed work.
-- [ ] 9.2 Add backend smoke for 55-second non-empty fallback, 55-second empty pause, 85-second pause, two-extra-retry exhaustion, and clearly labeled read-only replay.
-- [ ] 9.3 Add `web/tests/smoke/reliability.spec.ts` paths for live SSE disconnect/reconnect without duplicate timeline items and paused resume continuing from the next stage.
-- [ ] 9.4 Add Playwright paths for soft/hard budget attribution and historical replay with source labeling/no live controls, while retaining the existing Module 05/06 business journeys.
-- [ ] 9.5 Add static boundary tests/scans rejecting Module 08 imports of prior repositories/rows/internal nodes, direct SQL for owned prior tables, app.db schema changes, Module 06→08 imports, business-view copies, Module 05 fallback edits, Module 02 hash edits, and every dependency/lockfile change beyond the approved checkpointer entries.
-- [ ] 9.6 Run each Module 00–08 unit/integration suite separately and require all to pass; treat every preceding-module failure as a Module 08 regression until disproven.
-- [ ] 9.7 Run `uv run --project server pytest tests/smoke -q` and require the complete Module 00–08 backend cumulative suite to pass.
-- [ ] 9.8 Run the Module 02 golden oracle and require the policy, plan, and metrics hashes to remain exactly `d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584`, `07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89`, and `a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8`.
-- [ ] 9.9 Run all frontend Vitest, `npm --prefix web run build`, and the complete Playwright suite with every prior and new acceptance path passing.
-- [ ] 9.10 If credentials are available, run one controlled real-DeepSeek connectivity smoke and then at least three complete competition-main runs before reporting median latency; record stage latency/tokens/configured/actual model versions without committing secrets/cassettes. If credentials are absent, record “not run” and report no latency claim.
+- [x] 9.1 Add a cheap backend smoke under `tests/smoke/reliability/` for committed-event SSE reconnect and a compatible paused resume that skips completed work.
+- [x] 9.2 Add backend smoke for 55-second non-empty fallback, 55-second empty pause, 85-second pause, two-extra-retry exhaustion, and clearly labeled read-only replay.
+- [x] 9.3 Add `web/tests/smoke/reliability.spec.ts` paths for live SSE disconnect/reconnect without duplicate timeline items and paused resume continuing from the next stage.
+- [x] 9.4 Add Playwright paths for soft/hard budget attribution and historical replay with source labeling/no live controls, while retaining the existing Module 05/06 business journeys.
+- [x] 9.5 Add static boundary tests/scans rejecting Module 08 imports of prior repositories/rows/internal nodes, direct SQL for owned prior tables, app.db schema changes, Module 06→08 imports, business-view copies, Module 05 fallback edits, Module 02 hash edits, and every dependency/lockfile change beyond the approved checkpointer entries.
+- [x] 9.6 Run each Module 00–08 unit/integration suite separately and require all to pass; treat every preceding-module failure as a Module 08 regression until disproven.
+- [x] 9.7 Run `uv run --project server pytest tests/smoke -q` and require the complete Module 00–08 backend cumulative suite to pass.
+- [x] 9.8 Run the Module 02 golden oracle and require the policy, plan, and metrics hashes to remain exactly `d9ff3ffc58060f42b500e577e5a7af595e9c04240ef08c36850e7afbe510e584`, `07d3d28449a754fc730984aeac049be7bb2a6c1b33365e65db6c870850f24f89`, and `a90350bb8cf6c708da02146075463d95fd790a87a05ce2d3a02a685b6bd44da8`.
+- [x] 9.9 Run all frontend Vitest, `npm --prefix web run build`, and the complete Playwright suite with every prior and new acceptance path passing.
+- [x] 9.10 If credentials are available, run one controlled real-DeepSeek connectivity smoke and then at least three complete competition-main runs before reporting median latency; record stage latency/tokens/configured/actual model versions without committing secrets/cassettes. If credentials are absent, record “not run” and report no latency claim.
 
 ## 10. Verification, Reconciliation, and Handoff
 

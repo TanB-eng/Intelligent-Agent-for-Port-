@@ -17,6 +17,8 @@ Version: 3.9
 
 2026-07-21: Module 08 task group 8 atomically transfers `/negotiation` and `/reports` descriptors from Module 06 to the Module 08 reliability shell while directly composing the existing Module 06 views. Reliability decoding, SSE cursor de-dup, status/replay attribution, and paused-only resume controls are covered by 7 files/12 focused tests; full Vitest is 27 files/80 tests, build is 2092 modules, and complete Playwright is 13 passed. Archive/sync remain prohibited.
 
+2026-07-21: Module 08 task group 9 adds cumulative backend/browser reliability smoke and static boundary enforcement. Module 00–08 unit+integration suites pass separately at 16/53/126/21/31/27/35/23/40; backend smoke is 15, golden is 5, Vitest is 27 files/80 tests, build is 2093 modules, and the first full browser run was 16 passed before two additional focused hard-budget/resume paths passed. `LLM_API_KEY` is absent, so real DeepSeek connectivity/three-run latency was not run and no latency claim is made. Archive/sync remain prohibited.
+
 ## 当前阶段
 
 Module 08 规划上下文已从文件恢复。Git 当前位于 `codex/module-07-event-parse` 的 `78ad789`；OpenSpec 1.3.1 起始 active changes 为空。工作树中既有两项 `方案/docs/superpowers/*` 删除和未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 均继续保留，不属于 Module 08，不得修改、暂存或清理。

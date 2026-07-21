@@ -48,7 +48,10 @@ export function useReliabilityStream(runId: string | null, onEvent: (event: RunE
           setConnection('live')
           highest = await consumeSse(response, highest, (event) => { setLastSeq(event.seq); onEvent(event) }, () => setConnection('live'))
         } catch {
-          if (!controller.signal.aborted) setConnection('offline')
+          if (!controller.signal.aborted) {
+            setConnection('offline')
+            await new Promise((resolve) => setTimeout(resolve, 250))
+          }
         }
       }
     }

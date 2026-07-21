@@ -1,5 +1,5 @@
 import { Alert, Card, Empty, Skeleton } from 'antd'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { ConcessionNegotiationView, ConcessionReportView, normalizeConcessionDetail } from '../concessions_fallback/ConcessionViews'
 import { getLatestConsensusRun } from '../consensus_selection/api'
@@ -7,6 +7,7 @@ import type { ReliabilityRunDetail } from './types'
 import { reliabilityFieldsFromDetail } from './types'
 import { ReliabilityStatusBar } from './ReliabilityStatusBar'
 import { ResumeControl } from './ResumeControl'
+import { useReliabilityStream } from './useReliabilityStream'
 
 
 type State = { status: 'loading' } | { status: 'empty' } | { status: 'error'; code: string } | { status: 'ready'; detail: ReliabilityRunDetail }
@@ -33,11 +34,17 @@ function Page({ report = false }: { report?: boolean }) {
   if (state.status === 'loading') return <Card><Skeleton active /></Card>
   if (state.status === 'empty') return <Empty description="暂无可靠性运行" />
   if (state.status === 'error') return <Alert type="error" showIcon title="可靠性状态读取失败" description={state.code} />
-  const replay = state.detail.replay_mode
+  return <ReadyPage detail={state.detail} report={report} />
+}
+
+function ReadyPage({ detail, report }: { detail: ReliabilityRunDetail; report: boolean }) {
+  const onEvent = useCallback(() => undefined, [])
+  const stream = useReliabilityStream(detail.replay_mode ? null : detail.run_id, onEvent)
+  const replay = detail.replay_mode
   return <div className="reliability-shell">
-    <ReliabilityStatusBar fields={state.detail} connection={replay ? 'replay' : 'live'} sourceRunId={replay ? state.detail.run_id : undefined} />
-    {!replay && <ResumeControl runId={state.detail.run_id} paused={state.detail.status === 'paused'} />}
-    {report ? <ConcessionReportView detail={state.detail} /> : <ConcessionNegotiationView detail={state.detail} />}
+    <ReliabilityStatusBar fields={detail} connection={replay ? 'replay' : stream.connection} sourceRunId={replay ? detail.run_id : undefined} />
+    {!replay && <ResumeControl runId={detail.run_id} paused={detail.status === 'paused'} />}
+    {report ? <ConcessionReportView detail={detail} /> : <ConcessionNegotiationView detail={detail} />}
   </div>
 }
 
