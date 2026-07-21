@@ -44,16 +44,16 @@
 
 ## 5. Reliable Model Client and Budget Controller
 
-- [ ] 5.1 Add failing exact-call-count tests for one-call success, first transport failure then one retry, first invalid output then one owner-requested repair, retry output invalid without repair, repair transport failure without retry, and no third stage call.
-- [ ] 5.2 Add failing whole-run ledger tests proving at most two `transport_retry` attempts across different stages, checkpoint persistence/restoration of consumed retries, and immediate pause when the allowance is exhausted.
-- [ ] 5.3 Add failing closed transport-classification tests for retryable 429/timeout/5xx/network errors versus non-retryable configuration/schema/domain/integrity errors, with stable redacted mapping.
-- [ ] 5.4 Add failing audit tests for ordered purpose/prompt/configured-model/actual-version/tokens/elapsed/attempt-kind/outcome fields and absence of payload/prompt/raw response/secret/reasoning.
-- [ ] 5.5 Add failing virtual-clock tests proving active monotonic time persists across checkpoint/restart, paused waiting is excluded, and elapsed values never decrease.
-- [ ] 5.6 Add failing 55-second tests for non-empty current-set Module 05 `time_budget` fallback/finalization, no round-two call, explicit degraded/fallback fields, and empty-current-set pause with zero fallback calls.
-- [ ] 5.7 Add failing 85-second tests for cancellation/fencing of the current reliability-owned await, ignored late responses, paused status, hard flag, and replay availability only when a compatible source exists.
-- [ ] 5.8 Implement one run-scoped attempt controller and `ReliableStructuredModelClient` that preserves the Module 00 protocol and centralizes retry-or-repair, global retry ledger, deadline, audit, cancellation fencing, and checkpoint updates.
-- [ ] 5.9 Implement `BudgetController` with injectable monotonic clock and explicit soft/hard decisions that call only Module 05's published fallback/finalizer and never fallback on an empty set.
-- [ ] 5.10 Run all reliable-client/budget unit tests plus affected Module 00/05/06 tests, verify call counts with no real sleeps, scan logs/state for sensitive values, and commit the model/budget group with the change ID.
+- [x] 5.1 Add failing exact-call-count tests for one-call success, first transport failure then one retry, first invalid output then one owner-requested repair, retry output invalid without repair, repair transport failure without retry, and no third stage call.
+- [x] 5.2 Add failing whole-run ledger tests proving at most two `transport_retry` attempts across different stages, checkpoint persistence/restoration of consumed retries, and immediate pause when the allowance is exhausted.
+- [x] 5.3 Add failing closed transport-classification tests for retryable 429/timeout/5xx/network errors versus non-retryable configuration/schema/domain/integrity errors, with stable redacted mapping.
+- [x] 5.4 Add failing audit tests for ordered purpose/prompt/configured-model/actual-version/tokens/elapsed/attempt-kind/outcome fields and absence of payload/prompt/raw response/secret/reasoning.
+- [x] 5.5 Add failing virtual-clock tests proving active monotonic time persists across checkpoint/restart, paused waiting is excluded, and elapsed values never decrease.
+- [x] 5.6 Add failing 55-second tests for non-empty current-set Module 05 `time_budget` fallback/finalization, no round-two call, explicit degraded/fallback fields, and empty-current-set pause with zero fallback calls.
+- [x] 5.7 Add failing 85-second tests for cancellation/fencing of the current reliability-owned await, ignored late responses, paused status, hard flag, and replay availability only when a compatible source exists.
+- [x] 5.8 Implement one run-scoped attempt controller and `ReliableStructuredModelClient` that preserves the Module 00 protocol and centralizes retry-or-repair, global retry ledger, deadline, audit, cancellation fencing, and checkpoint updates.
+- [x] 5.9 Implement `BudgetController` with injectable monotonic clock and explicit soft/hard decisions that call only Module 05's published fallback/finalizer and never fallback on an empty set.
+- [x] 5.10 Run all reliable-client/budget unit tests plus affected Module 00/05/06 tests, verify call counts with no real sleeps, scan logs/state for sensitive values, and commit the model/budget group with the change ID.
 
 ## 6. ReliabilityRunner, Provider, and Process Recovery
 
