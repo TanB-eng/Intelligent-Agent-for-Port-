@@ -33,14 +33,14 @@
 
 ## 4. Reliability Models and Checkpoint Adapter
 
-- [ ] 4.1 Create `tests/unit/reliability/` fixtures with temporary `checkpoints.db`, public run/result IDs, fake monotonic clock, scripted model client, and no imports from prior-module repositories/row/test internals.
-- [ ] 4.2 Add failing closed-model tests for `ReliabilityRunState`, checkpoint cursor/stage/result references, heartbeat payload, `ResumeRunResponse`, `ReplayBundle`, model-call audit, degradation enums, integer bounds, and undeclared-field rejection.
-- [ ] 4.3 Add failing checkpoint schema/version tests for `(run_id, namespace, graph_version)`, next-stage/completed-stage consistency, event upper bound, active elapsed time, retry ledger, and deterministic serialization.
-- [ ] 4.4 Add failing sensitive-data tests that reject or exclude complete prompts, `input_payload`, raw model responses, API keys, and reasoning from checkpoint state, logs, RunDetail values, and SSE payloads.
-- [ ] 4.5 Add failing single-connection/lifecycle tests for initialization, repeated start/stop, concurrent checkpoint access, development graph-version rebuild, and no app.db metadata/table registration.
-- [ ] 4.6 Implement focused closed Pydantic models and version constants under `server/app/modules/reliability/`, reusing public Module 00/03/05/06 types rather than copying them.
-- [ ] 4.7 Implement `CheckpointAdapter` over the existing LangGraph SQLite checkpointer with one managed connection, explicit namespace/version validation, bounded lock retry, and structured redacted state.
-- [ ] 4.8 Run checkpoint/model unit tests, inspect `checkpoints.db` schema and stored payloads, scan production SQL/imports for app.db or prior row access, and commit the checkpoint foundation group with the change ID.
+- [x] 4.1 Create `tests/unit/reliability/` fixtures with temporary `checkpoints.db`, public run/result IDs, fake monotonic clock, scripted model client, and no imports from prior-module repositories/row/test internals.
+- [x] 4.2 Add failing closed-model tests for `ReliabilityRunState`, checkpoint cursor/stage/result references, heartbeat payload, `ResumeRunResponse`, `ReplayBundle`, model-call audit, degradation enums, integer bounds, and undeclared-field rejection.
+- [x] 4.3 Add failing checkpoint schema/version tests for `(run_id, namespace, graph_version)`, next-stage/completed-stage consistency, event upper bound, active elapsed time, retry ledger, and deterministic serialization.
+- [x] 4.4 Add failing sensitive-data tests that reject or exclude complete prompts, `input_payload`, raw model responses, API keys, and reasoning from checkpoint state, logs, RunDetail values, and SSE payloads.
+- [x] 4.5 Add failing single-connection/lifecycle tests for initialization, repeated start/stop, concurrent checkpoint access, development graph-version rebuild, and no app.db metadata/table registration.
+- [x] 4.6 Implement focused closed Pydantic models and version constants under `server/app/modules/reliability/`, reusing public Module 00/03/05/06 types rather than copying them.
+- [x] 4.7 Implement `CheckpointAdapter` over the existing LangGraph SQLite checkpointer with one managed connection, explicit namespace/version validation, bounded lock retry, and structured redacted state.
+- [x] 4.8 Run checkpoint/model unit tests, inspect `checkpoints.db` schema and stored payloads, scan production SQL/imports for app.db or prior row access, and commit the checkpoint foundation group with the change ID.
 
 ## 5. Reliable Model Client and Budget Controller
 
