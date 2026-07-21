@@ -5,6 +5,12 @@ from .model_client import (
     ReliableStructuredModelClient,
     RunAttemptController,
 )
+from .recovery import (
+    ResumeCoordinator,
+    RunNotResumableError,
+    StartupRecoveryCoordinator,
+)
+from .runner import ReliabilityRunner, register_reliability_provider
 from .models import (
     CHECKPOINT_NAMESPACE,
     GRAPH_VERSION,
@@ -28,9 +34,14 @@ __all__ = [
     "ModelCallAudit",
     "ModelUnavailableError",
     "ReliableStructuredModelClient",
+    "ReliabilityRunner",
     "ReliabilityRunState",
     "ReplayBundle",
     "RELIABILITY_CONTRACT_VERSION",
     "ResumeRunResponse",
+    "ResumeCoordinator",
+    "RunNotResumableError",
     "RunAttemptController",
+    "StartupRecoveryCoordinator",
+    "register_reliability_provider",
 ]

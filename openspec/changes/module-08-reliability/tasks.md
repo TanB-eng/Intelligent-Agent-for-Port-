@@ -57,15 +57,15 @@
 
 ## 6. ReliabilityRunner, Provider, and Process Recovery
 
-- [ ] 6.1 Add failing composition tests for Module 05 priority5, Module 06 priority6, and Module 08 priority8 registration in every import order, tied-priority startup failure, and unchanged FCFS selection.
-- [ ] 6.2 Add failing `ReliabilityRunner` happy-path tests proving it calls the complete Module 06 graph rather than Module 05 alone, checkpoints committed boundaries, returns the same business result, and merges Module 06 plus reliability read models.
-- [ ] 6.3 Add failing startup-scan tests for queued/running→paused `process_restarted`, retained active slot/stage/cursor, terminal no-op, and zero model/business/event work during scan.
-- [ ] 6.4 Add failing resume-service tests for paused state, graph version, checkpoint integrity, event upper bound, active-slot identity, stable `checkpoint_missing|checkpoint_incompatible|event_cursor_mismatch` details, and failure without mutation.
-- [ ] 6.5 Add a subprocess fault test that kills execution after at least two committed graph stages, recreates app/runtime, asserts paused state, resumes, and proves completed-stage model-call counts, business records, and event seq values do not increase.
-- [ ] 6.6 Add failing transient checkpoint-lock tests for bounded retry and `storage_busy` pause, plus corruption/integrity tests that enter failed rather than being masked by resume/replay.
-- [ ] 6.7 Implement `ReliabilityRunner`, read-bundle composition, priority8 provider registration, startup interruption coordinator, and resume coordinator entirely under Module 08 owned backend paths using the approved public ports.
-- [ ] 6.8 Verify Module 08 does not construct Module 04–06 repositories or internal nodes, does not directly access app.db tables, and does not change Module 05 fallback/Module 06 graph outcomes in uninterrupted no-budget runs.
-- [ ] 6.9 Run Module 03/05/06/08 unit+integration and subprocess recovery tests, use CodeGraph callers/impact on the priority8 registration and complete-graph port, and commit the reliable-runner group with the change ID.
+- [x] 6.1 Add failing composition tests for Module 05 priority5, Module 06 priority6, and Module 08 priority8 registration in every import order, tied-priority startup failure, and unchanged FCFS selection.
+- [x] 6.2 Add failing `ReliabilityRunner` happy-path tests proving it calls the complete Module 06 graph rather than Module 05 alone, checkpoints committed boundaries, returns the same business result, and merges Module 06 plus reliability read models.
+- [x] 6.3 Add failing startup-scan tests for queued/running→paused `process_restarted`, retained active slot/stage/cursor, terminal no-op, and zero model/business/event work during scan.
+- [x] 6.4 Add failing resume-service tests for paused state, graph version, checkpoint integrity, event upper bound, active-slot identity, stable `checkpoint_missing|checkpoint_incompatible|event_cursor_mismatch` details, and failure without mutation.
+- [x] 6.5 Add a subprocess fault test that kills execution after at least two committed graph stages, recreates app/runtime, asserts paused state, resumes, and proves completed-stage model-call counts, business records, and event seq values do not increase.
+- [x] 6.6 Add failing transient checkpoint-lock tests for bounded retry and `storage_busy` pause, plus corruption/integrity tests that enter failed rather than being masked by resume/replay.
+- [x] 6.7 Implement `ReliabilityRunner`, read-bundle composition, priority8 provider registration, startup interruption coordinator, and resume coordinator entirely under Module 08 owned backend paths using the approved public ports.
+- [x] 6.8 Verify Module 08 does not construct Module 04–06 repositories or internal nodes, does not directly access app.db tables, and does not change Module 05 fallback/Module 06 graph outcomes in uninterrupted no-budget runs.
+- [x] 6.9 Run Module 03/05/06/08 unit+integration and subprocess recovery tests, use CodeGraph callers/impact on the priority8 registration and complete-graph port, and commit the reliable-runner group with the change ID.
 
 ## 7. SSE, Resume, and Replay APIs
 
