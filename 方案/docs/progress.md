@@ -1,11 +1,11 @@
 # progress.md — 执行记忆
 
 ```text
-Status: Module 08 Verified — Archive Confirmation Pending
-Version: 4.0
+Status: Module 08 Archived — Handoff Complete
+Version: 4.1
 ```
 
-2026-07-21 verified handoff: `module-08-reliability` implementation, cumulative verification, ownership audit, and durable-doc reconciliation are complete. Final evidence is Module 00–08 unit/integration 16/53/126/21/31/27/35/23/40, backend smoke 15, golden 5, Vitest 27 files/80 tests, build 2093 modules, Playwright 18, OpenSpec strict 1/1 change and 27/27 repository. Ownership start is `78ad789`; all tracked paths are Module 08-owned/governance paths or explicitly authorized Module 00/03/06 and Module 07 smoke edges. `LLM_API_KEY` is absent, so real-model tests were not run and no latency is claimed. STOP: no sync/archive and no Module 09 until explicit later archive confirmation.
+2026-07-21 archived handoff: after explicit user confirmation, `openspec archive module-08-reliability -y` synchronized 27 added and 1 modified stable requirements and archived all 88/88 tasks to `openspec/changes/archive/2026-07-21-module-08-reliability/`. Module 08 implementation, cumulative verification, ownership audit, durable-doc reconciliation, sync, and archive are complete. Final evidence remains Module 00–08 unit/integration 16/53/126/21/31/27/35/23/40, backend smoke 15, golden 5, Vitest 27 files/80 tests, build 2093 modules, and Playwright 18. `LLM_API_KEY` is absent, so real-model tests were not run and no latency is claimed. Module 09 was not started and must use a new context.
 
 2026-07-21: Module 07 boundary smoke is now frozen to `ba523de..78ad789` per explicit authorization; all original assertions remain unchanged. Module 08 task group 3 adds the approved Module 06 continuation cursor, stage hook, injected-client factory, and legacy-compatible runtime seam. Focused Module 06 tests: 15 passed; Module 04/05/06 unit+integration: 31/27/35 passed; cumulative backend smoke: 13 passed. Group 3 is ready for its scoped commit; sync/archive remain prohibited.
 
@@ -23,7 +23,7 @@ Version: 4.0
 
 ## 当前阶段
 
-Module 08 已完成 apply、验证和文档对账，当前仅等待用户后续显式 archive 确认。下述规划/实施记录保留为历史过程；本节首行与文件头状态为当前权威状态。未运行 sync/archive，未启动 Module 09。
+Module 08 已完成 apply、验证、文档对账、主规格同步和归档，归档 ID 为 `2026-07-21-module-08-reliability`。下述规划/实施记录保留为历史过程；本节首行与文件头状态为当前权威状态。未启动 Module 09，后续模块必须使用新上下文。
 
 Module 08 规划上下文已从文件恢复。Git 当前位于 `codex/module-07-event-parse` 的 `78ad789`；OpenSpec 1.3.1 起始 active changes 为空。工作树中既有两项 `方案/docs/superpowers/*` 删除和未跟踪 `.codegraph/daemon.pid`、`HANDOFF.md`、`UI效果图/`、根 `node_modules/` 均继续保留，不属于 Module 08，不得修改、暂存或清理。
 

@@ -3,16 +3,20 @@
 ## Purpose
 TBD - created by archiving change module-06-concessions-fallback. Update Purpose after archive.
 ## Requirements
-### Requirement: Module 06 composes the existing negotiation and report mounts
-Module 06 SHALL be the only final route-descriptor provider for `/negotiation` and `/reports`, SHALL reuse the exported Module 05 negotiation/report components, SHALL preserve Module 04 candidate component ownership without reconstructing an unpublished workspace, and SHALL preserve the existing stable paths, shell navigation, and mounted-state truth.
+### Requirement: Module 08 composes the existing negotiation and report mounts
+Module 08 SHALL be the only final route-descriptor provider for `/negotiation` and `/reports`, SHALL wrap the exported Module 06 negotiation/report views with typed reliability state, SHALL preserve Module 04/05/06 component and business-type ownership without reconstructing an unpublished workspace, and SHALL preserve the existing stable paths, shell navigation, mounted-state truth, concession/report semantics, and Module 06 behavior when the reliability shell is rolled back.
 
-#### Scenario: Frontend discovery runs with Module 06
+#### Scenario: Frontend discovery runs with Module 08
 - **WHEN** production route descriptors are discovered
-- **THEN** each existing mount/path has exactly one Module 06 composition descriptor and no duplicate Module 05 provider
+- **THEN** each existing mount/path has exactly one Module 08 composition descriptor and no duplicate Module 06 provider
 
 #### Scenario: Earlier views are rendered inside the composition
-- **WHEN** a first-round-only completed run is opened
-- **THEN** the same Module 05 response, selection, outcome, replay, and report content remains visible without concession-only placeholders or fabricated Module 04 candidate data being presented as real data
+- **WHEN** a first-round-only or complete two-round run is opened
+- **THEN** the same Module 05/06 response, concession, selection, outcome, replay, infeasible, and report content remains visible inside the reliability shell without fabricated Module 04 candidate data
+
+#### Scenario: Reliability shell is rolled back
+- **WHEN** Module 08 descriptors are removed and Module 06 descriptors are restored as one rollback unit
+- **THEN** the stable paths render the pre-Module-08 Module 06 pages with no stored-data migration or business-view change
 
 ### Requirement: Negotiation view shows concession and supersession provenance
 The negotiation composition SHALL render each offered/selected/applied concession with owner, target action, patch type, source conflict, candidate-set lineage, and separate engine-predicted versus recomputed realized effects, and SHALL render superseded options as non-current audit records.

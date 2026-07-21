@@ -183,7 +183,7 @@ Module 05/06 继续拥有业务协商时间线、让步沿革和决策报告视�
 
 ## 16. 实施阶段摘要
 
-OpenSpec change：`module-08-reliability`。OpenSpec `tasks.md` 是实施任务唯一权威；摘要阶段为：
+OpenSpec change：`module-08-reliability`，已归档为 `2026-07-21-module-08-reliability`。归档内 OpenSpec `tasks.md` 保留实施任务记录；摘要阶段为：
 
 1. 审批/分支/基线、受控共享边缘与 checkpoint 依赖落锁；
 2. Module 03 事件读取和暂停/恢复公共端口；
@@ -196,10 +196,10 @@ OpenSpec change：`module-08-reliability`。OpenSpec `tasks.md` 是实施任务�
 
 ## 17. 当前状态
 
-已实施并验证，等待用户后续显式确认是否执行 OpenSpec sync/archive。change `module-08-reliability` 当前 88 项任务中实施与验证项已完成，保留 archive 硬门；未启动 Module 09。交付包括 priority8 完整图包装器、独立 `checkpoints.db`、可靠模型调用/预算控制、SSE、paused-only resume、只读历史回放、Module 06 continuation seam，以及 `/negotiation`、`/reports` 可靠性外壳交接。最终累计证据：Module 00–08 unit/integration 分别为 16/53/126/21/31/27/35/23/40，backend smoke 15，Module 02 golden 5，Vitest 27 files/80 tests，production build 2093 modules，Playwright 18。OpenSpec strict 为 change 1/1、全库 27/27。模块规模为 backend 708 行、frontend 366 行、backend unit/integration/smoke 2488 行，28 条 delta requirements；仍保持一个可在单上下文审计的可靠性能力边界。未配置 `LLM_API_KEY`，真实 DeepSeek 连通性与三次完整运行未执行，不报告时延。
+已实施、验证、同步并归档。change `module-08-reliability` 的 88 项任务全部完成，归档路径为 `openspec/changes/archive/2026-07-21-module-08-reliability/`；未启动 Module 09。交付包括 priority8 完整图包装器、独立 `checkpoints.db`、可靠模型调用/预算控制、SSE、paused-only resume、只读历史回放、Module 06 continuation seam，以及 `/negotiation`、`/reports` 可靠性外壳交接。最终累计证据：Module 00–08 unit/integration 分别为 16/53/126/21/31/27/35/23/40，backend smoke 15，Module 02 golden 5，Vitest 27 files/80 tests，production build 2093 modules，Playwright 18。归档同步主规格 27 条新增、1 条修改。模块规模为 backend 708 行、frontend 366 行、backend unit/integration/smoke 2488 行，28 条 delta requirements；仍保持一个可在单上下文审计的可靠性能力边界。未配置 `LLM_API_KEY`，真实 DeepSeek 连通性与三次完整运行未执行，不报告时延。
 
 ## 18. 开放问题/后续事项
 
-- 当前无实施阻塞。下一步只能在用户后续显式确认后执行 sync/archive；确认前不得归档，也不得进入 Module 09。
+- 当前无实施或归档阻塞。Module 08 已完成；Module 09 必须在新上下文中按其章程重新恢复。
 - 若至少3次真实主演示场景的中位在线耗时仍超过60秒，只记录测量与新决策候选；不得擅自删除核心第一轮协商、放宽硬约束或修改 Module 05 兜底排序。
 - `checkpoints.db` 首版允许开发期按版本重建；一旦标记为不可丢弃演示记录，迁移与兼容策略必须另开 change，不在本模块静默追加。

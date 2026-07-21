@@ -1,6 +1,6 @@
 ## MODIFIED Requirements
 
-### Requirement: Module 08 composes the existing negotiation and report mounts
+### Requirement: Module 06 composes the existing negotiation and report mounts
 Module 08 SHALL be the only final route-descriptor provider for `/negotiation` and `/reports`, SHALL wrap the exported Module 06 negotiation/report views with typed reliability state, SHALL preserve Module 04/05/06 component and business-type ownership without reconstructing an unpublished workspace, and SHALL preserve the existing stable paths, shell navigation, mounted-state truth, concession/report semantics, and Module 06 behavior when the reliability shell is rolled back.
 
 #### Scenario: Frontend discovery runs with Module 08
