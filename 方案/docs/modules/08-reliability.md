@@ -100,6 +100,7 @@ Module 05/06 继续拥有业务协商时间线、让步沿革和决策报告视�
 - Module 06 前端：`web/src/features/concessions_fallback/routes.tsx` 及直接 route tests，仅把 `/negotiation`、`/reports` descriptor 交给 Module 08；Module 06 视图保持原所有者；
 - Module 00 依赖清单：`server/pyproject.toml`、`server/uv.lock`，仅新增技术栈已批准且当前缺失的 `langgraph-checkpoint-sqlite>=3.1,<4` 并机械更新锁文件；不得修改其他依赖、构建配置或前端清单；
 - Module 00 平台 smoke：仅在既有 D-038 mounted 断言确有变化时申请单独授权；本模块不预期改变挂载状态或稳定 URL。
+- Module 07 累计 smoke：`tests/smoke/event_parse/test_event_parse_smoke.py` 仅把 ownership 比较冻结为其归档范围 `ba523de..78ad789`；其余断言不变，避免把后续获批清单变更追溯误判为 Module 07 违规。
 
 上述精确路径之外的前序模块文件、根依赖清单、锁文件、数据库迁移和应用入口均不在范围内。若实现发现还需其他跨所有权文件，必须暂停、做影响分析并重新取得用户批准。
 
@@ -195,10 +196,10 @@ OpenSpec change：`module-08-reliability`。OpenSpec `tasks.md` 是实施任务�
 
 ## 17. 当前状态
 
-规划中。Module 06 与 Module 07 已验证归档，OpenSpec 起始 active changes 为空；change `module-08-reliability` 的 proposal/spec/design/tasks 生成后必须停止，等待用户明确批准 tasks、Module 03/06 受控共享边缘和 route descriptor 交接，之后才可运行 `/opsx:apply` 或修改任何生产/测试/数据库文件。
+已实施并验证，等待用户后续显式确认是否执行 OpenSpec sync/archive。change `module-08-reliability` 当前 88 项任务中实施与验证项已完成，保留 archive 硬门；未启动 Module 09。交付包括 priority8 完整图包装器、独立 `checkpoints.db`、可靠模型调用/预算控制、SSE、paused-only resume、只读历史回放、Module 06 continuation seam，以及 `/negotiation`、`/reports` 可靠性外壳交接。最终累计证据：Module 00–08 unit/integration 分别为 16/53/126/21/31/27/35/23/40，backend smoke 15，Module 02 golden 5，Vitest 27 files/80 tests，production build 2093 modules，Playwright 18。OpenSpec strict 为 change 1/1、全库 27/27。模块规模为 backend 708 行、frontend 366 行、backend unit/integration/smoke 2488 行，28 条 delta requirements；仍保持一个可在单上下文审计的可靠性能力边界。未配置 `LLM_API_KEY`，真实 DeepSeek 连通性与三次完整运行未执行，不报告时延。
 
 ## 18. 开放问题/后续事项
 
-- 当前无阻塞性开放问题。规划选择“Module 06 保持业务所有权并发布窄 continuation port，Module 08 持有 checkpoint/预算/恢复策略”的最小边界方案；若实施证明还需额外 Module 03/05/06 文件，必须停下重新审批。
+- 当前无实施阻塞。下一步只能在用户后续显式确认后执行 sync/archive；确认前不得归档，也不得进入 Module 09。
 - 若至少3次真实主演示场景的中位在线耗时仍超过60秒，只记录测量与新决策候选；不得擅自删除核心第一轮协商、放宽硬约束或修改 Module 05 兜底排序。
 - `checkpoints.db` 首版允许开发期按版本重建；一旦标记为不可丢弃演示记录，迁移与兼容策略必须另开 change，不在本模块静默追加。

@@ -151,3 +151,5 @@ Module 08 直接依赖 Module 00/03/05/06：使用 Module 00 的结构化模型�
 依赖审计确认当前 `server/pyproject.toml`/`uv.lock` 只有 aiosqlite/SQLAlchemy，没有技术栈已声明的 SQLite checkpointer。Module 08 经 tasks 人工批准后可在 Module 00-owned `server/pyproject.toml` 唯一新增 `langgraph-checkpoint-sqlite>=3.1,<4` 并机械更新 `server/uv.lock`；不转移清单所有权，不允许其他 Python/npm 依赖或构建变更。
 
 实施前结构审计确认 Module 03 的 `RunDetail` 是 `extra="forbid"` 闭集 Pydantic model；因此 D-045 的只读状态组合面明确包含 `server/app/modules/run_api_frontend/models.py` 及直接 `test_models.py`，仅允许追加带安全默认值的 Module 08 可靠性字段。不得修改/删除任何既有字段、`RunSummary`、状态/策略/选择枚举、schema、route 或依赖。该做法沿用 Module 05/06 在 Module 03 read model 上声明自有只读字段的既定模式，不转移 Module 03 表或模型所有权。
+
+实施验证补充：FastAPI 合并各模块 router lifespan 时，后序 Module 08 recovery lifespan 可能先于 Module 03 lifespan 进入。Module 08 因此只调用幂等的公共 `RunService.start()` 后再做 queued/running 扫描，不直接初始化或查询 Module 03 表；Module 03 仍拥有数据库、writer、worker 与最终 shutdown。该顺序规则由完整 Playwright 多后端启动回归锁定。
