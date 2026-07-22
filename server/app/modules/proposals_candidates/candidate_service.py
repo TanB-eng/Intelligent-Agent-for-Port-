@@ -68,6 +68,11 @@ class CandidateService:
         self._detector = detector or ConflictDetector()
         self._scorer = scorer or PreferenceScorer()
 
+    async def get_reference_set(
+        self, reference_preference_set_id: str
+    ) -> ReferencePreferenceSet | None:
+        return await self._repository.get_reference_set(reference_preference_set_id)
+
     async def generate(
         self,
         run_id: str,

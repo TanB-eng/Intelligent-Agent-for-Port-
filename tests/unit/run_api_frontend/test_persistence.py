@@ -257,3 +257,39 @@ def test_writer_rolls_back_failed_command_and_concurrent_create(tmp_path: Path) 
         await database.dispose()
 
     asyncio.run(exercise())
+
+
+def test_evaluation_runs_never_acquire_interactive_slot_and_reference_is_one_way(tmp_path: Path) -> None:
+    from app.modules.run_api_frontend.errors import RunValidationError
+    from app.modules.run_api_frontend.persistence import Database, RunRow
+    from app.modules.run_api_frontend.writer import DatabaseWriter
+
+    async def exercise() -> None:
+        database = Database(tmp_path / "app.db")
+        await database.initialize()
+        writer = DatabaseWriter(database)
+        await writer.start()
+        for run_id in ("eval-1", "eval-2"):
+            await writer.create_run(
+                run_id=run_id,
+                scenario_id="competition-main",
+                strategy="multi_agent",
+                snapshot_json={},
+                snapshot_hash="a" * 64,
+                created_at="2026-07-21T00:00:00Z",
+                active_slot=None,
+            )
+            await writer.set_running(run_id, "2026-07-21T00:00:01Z")
+        await writer.bind_reference_preference_set("eval-1", "reference-1")
+        await writer.bind_reference_preference_set("eval-1", "reference-1")
+        with pytest.raises(RunValidationError):
+            await writer.bind_reference_preference_set("eval-1", "reference-2")
+        async with database.sessions() as session:
+            first = await session.get(RunRow, "eval-1")
+            second = await session.get(RunRow, "eval-2")
+            assert first.active_slot is None and second.active_slot is None
+            assert first.reference_preference_set_id == "reference-1"
+        await writer.stop()
+        await database.dispose()
+
+    asyncio.run(exercise())

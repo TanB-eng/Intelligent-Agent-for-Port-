@@ -2,7 +2,7 @@
 
 ```text
 Status: Approved for Module 00
-Version: 1.7
+Version: 1.8
 ```
 
 版本来源：以 v2.2.1 架构为主干，合并 55/85 秒预算、哈希规范、状态机和让步裁决；冲突时以 `decisions.md` 为准。
@@ -262,6 +262,12 @@ queued | running | paused | completed | failed
 
 评测 CLI 直接调用引擎(不走 HTTP、绕过单任务锁),顺序或最大并发 2;执行前输出费用上限,显式传 `--confirm-cost` 才开始。审计保存:场景哈希、模型名与响应中的实际模型版本、提示词版本、引擎版本、运行事件、三个结果哈希。
 
+“绕过单任务锁”只通过 Module 03 所有者发布的本地 `EvaluationRunPort` 实现：评测运行复用 `runs`、`run_events`、冻结快照和所有者状态转换，但 `active_slot` 全程为 null，不进入 HTTP worker。普通 HTTP 创建的活动运行仍唯一占用 `active_slot=1`，五个既有 API 和 `409 RUN_ALREADY_ACTIVE` 不变。CLI 并发上限2由 Module 09 强制；Module 09 只拥有批次/结果/报告表，不直接写前序表。
+
+每个场景的 FCFS 只执行一次；其确定性计划分别对 repeat 0/1/2 的参考偏好集做严格事后评分。单智能体和多智能体每个 repeat 各运行一次，因此总执行数为 `10×(1+3+3)=70`，而每个 `(scenario, repeat)` 仍形成三臂同源评分。Module 06 runtime 以可选参数接收已持久化参考集与 repeat index，默认参数保持普通运行逐字节兼容；Module 08 以纯加法 `run_evaluation` 复用 checkpoint、预算和脱敏模型审计，现有 runner 入口和 router 不变。
+
+注入参考集的真实性只通过 Module 04 公开的 `CandidateService.get_reference_set(id)` 纯读端口核对：缺失返回 `None`，存在则必须与注入值完全相等。该读取零写库、零缓存变更、零事件；Module 06 在场景、快照、repeat、提案运行归属或持久化值不匹配时，必须先于任何候选/协商/让步/选择/事件写入失败。
+
 ## 十七、模块清单、串行顺序与依赖
 
 模块严格串行，顺序即优先级；团队人数不改变模块边界和交接门。每模块以验收与累计 smoke 测试锁定后关闭，后续模块不得破坏已锁定测试。
@@ -295,7 +301,7 @@ queued | running | paused | completed | failed
 | 06 | `concessions` | `ConcessionService` |
 | 07 | `ParsedEvent`；无持久化表 | Event Parse API |
 | 08 | `checkpoints.db` 中 LangGraph checkpoint；无 app.db 业务表 | `ReliabilityRunner` |
-| 09 | `evaluation_runs`、`evaluation_results`、评测报告 | Evaluation API/CLI |
+| 09 | `evaluation_runs`、`evaluation_results`、评测报告；70个策略 run ID 与前序所有者记录的关联 | Evaluation API/CLI；不直接写前序表 |
 | 10 | 无运行时数据 | 文档交付物 |
 
 场景定义只存在版本化 JSON，不建立第二份 `scenarios` 数据库真相。`runs.snapshot_json` 是冻结副本，字段语义仍归 Module 01。跨模块写必须调用所有者服务；跨模块读使用发布的只读接口，不直接访问其他模块表。
@@ -338,5 +344,9 @@ Module 07 以相同的单向静态组合原则接管 `/scenarios` 的最终 rout
 Module 08 继续沿单向静态组合原则接管 `/negotiation` 与 `/reports` 的最终 route provider：Module 06 保留 `ConcessionNegotiationView`、`ConcessionReportView` 和业务让步/报告类型所有权；Module 08 组合可靠性状态、SSE、恢复、预算与回放外壳，不复制业务时间线。Module 06 不导入 Module 08。后端 Module 08 以 priority 8 注册 `multi_agent` executor/read model，包裹 Module 06 priority 6 的完整两轮实现；Module 03 仍只按最高 priority 选择 provider，同优先级冲突必须启动失败。可靠性 checkpoint 只进入 Module 08 所有的 `checkpoints.db`，运行状态和事件仍由 Module 03 service/writer 单写者拥有。
 
 Module 08 为了不重算已完成阶段，只能通过 Module 06 发布的窄 continuation port 注入模型客户端、阶段完成 hook 和恢复游标；它不得导入 Module 04–06 repository/行模型或复制业务节点。Module 03 向 Module 08 发布按 seq 读取/订阅事件、原子暂停遗留运行和排队恢复的窄端口；这些端口不暴露 `runs`/`run_events` 表或 session 权限。若实施需要超出 Module 08 章程第9节的共享边缘，必须先做影响分析并重新取得用户批准。
+
+Module 09 经 D-046 获得四组受控边缘，并经同一 decision 附录获得一条 Module 04 纯读边缘和一条 Playwright add-only 边缘：Module 03 本地 `EvaluationRunPort`；Module 04 `CandidateService.get_reference_set(id)`；Module 06 可选参考集/repeat 注入；Module 08 加法式可靠评测入口；`/reports` descriptor 从 Module 08 到 Module 09 的静态交接；以及只新增 `web/tests/smoke/evaluation/evaluation.spec.ts`。Module 03 HTTP active slot 与五个 API 不变；Module 04 读取零变更且缺失不构造默认值；Module 06 未注入路径逐字节兼容，注入校验失败先于任何后续写；Module 08 `__call__` 和 backend router 不变。Module 09 成为 `/reports` 唯一 descriptor provider并直接组合 Module 08 导出的现有可靠性报告视图，Module 08 继续拥有该视图与 `/negotiation`，不得复制 UI 或形成反向导入。Playwright 附录不得修改配置或任何既有浏览器测试。获批精确文件以 Module 09 章程第9节为准，超出即暂停复审。
+
+Module 09 的本地真实 CLI 由自有 `composition.py` 显式组合上述公共端口，不读取 Module 08 router 单例。费用门先于根 `.env` 加载；确认后 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL` 由既有 Settings 解析且进程环境优先，密钥永不进入持久化或审计。默认 command 负责批次状态、70/90执行、统计/报告/审计和资源关闭；根 `.env` 继续由既有 `.gitignore` 排除，不新增依赖或锁文件变化。
 
 引擎（纯函数、可确定性测试）与智能体层（模型调用）物理分离；任何模型输出进入引擎前必须经 Pydantic 闭集校验。公共组合规则需要变化时，先做契约影响分析；不能在当前模块中越界修改前序模块内部文件。

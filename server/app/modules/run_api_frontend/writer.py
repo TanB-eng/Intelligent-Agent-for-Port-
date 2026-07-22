@@ -74,6 +74,7 @@ class DatabaseWriter:
         snapshot_hash: str,
         created_at: str,
         reference_preference_set_id: str | None = None,
+        active_slot: int | None = 1,
     ) -> None:
         async def command(session: AsyncSession) -> None:
             session.add(
@@ -87,7 +88,7 @@ class DatabaseWriter:
                     feasible=None,
                     selection_mode=None,
                     degraded=False,
-                    active_slot=1,
+                    active_slot=active_slot,
                     snapshot_json=snapshot_json,
                     snapshot_hash=snapshot_hash,
                     result_json=None,
@@ -105,6 +106,24 @@ class DatabaseWriter:
                 if "runs.active_slot" in constraint:
                     raise RunAlreadyActiveError("已有活动运行") from error
                 raise
+
+        await self.submit(command)
+
+    async def bind_reference_preference_set(
+        self, run_id: str, reference_preference_set_id: str
+    ) -> None:
+        async def command(session: AsyncSession) -> None:
+            row = await session.get(RunRow, run_id)
+            if row is None:
+                raise RunNotFoundError("运行不存在", {"run_id": run_id})
+            if row.status not in {"queued", "running"}:
+                raise RunValidationError("运行状态迁移非法")
+            if row.reference_preference_set_id not in {
+                None,
+                reference_preference_set_id,
+            }:
+                raise RunValidationError("参考偏好集不可换绑")
+            row.reference_preference_set_id = reference_preference_set_id
 
         await self.submit(command)
 
@@ -161,6 +180,7 @@ class DatabaseWriter:
         payload: dict[str, Any],
         result_json: dict | None = None,
         failure_json: dict | None = None,
+        selection_mode: str | None = None,
         updated_at: str | None = None,
     ) -> RunEvent:
         if len(summary) > 200:
@@ -188,7 +208,11 @@ class DatabaseWriter:
             row.status = status
             row.stage = "finalize_run"
             row.feasible = feasible
-            row.selection_mode = "fcfs" if status == "completed" else None
+            row.selection_mode = (
+                selection_mode
+                if status == "completed" and selection_mode is not None
+                else ("fcfs" if status == "completed" else None)
+            )
             row.result_json = result_json
             row.failure_json = failure_json
             row.active_slot = None

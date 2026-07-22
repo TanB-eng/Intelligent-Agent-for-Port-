@@ -1,0 +1,21 @@
+{
+  "mode": "real",
+  "scenario_ids": [
+    "basic-default",
+    "competition-main",
+    "pressure-crane-reduction",
+    "regression-01",
+    "regression-02",
+    "regression-03",
+    "regression-04",
+    "regression-05",
+    "regression-06",
+    "regression-07"
+  ],
+  "concurrency": 2,
+  "model_name": "environment-selected-model",
+  "max_input_tokens_per_call": 4000,
+  "max_output_tokens_per_call": 600,
+  "input_cost_cents_per_1k_tokens": 10,
+  "output_cost_cents_per_1k_tokens": 20
+}

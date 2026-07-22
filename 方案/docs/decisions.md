@@ -1,8 +1,8 @@
 # decisions.md — 决策记录
 
 ```text
-Status: Module 08 Planning
-Version: 2.3
+Status: Module 09 Planning
+Version: 2.4
 ```
 
 已定裁决不重开讨论;新会话处理任何模块前必读本文件。
@@ -153,3 +153,23 @@ Module 08 直接依赖 Module 00/03/05/06：使用 Module 00 的结构化模型�
 实施前结构审计确认 Module 03 的 `RunDetail` 是 `extra="forbid"` 闭集 Pydantic model；因此 D-045 的只读状态组合面明确包含 `server/app/modules/run_api_frontend/models.py` 及直接 `test_models.py`，仅允许追加带安全默认值的 Module 08 可靠性字段。不得修改/删除任何既有字段、`RunSummary`、状态/策略/选择枚举、schema、route 或依赖。该做法沿用 Module 05/06 在 Module 03 read model 上声明自有只读字段的既定模式，不转移 Module 03 表或模型所有权。
 
 实施验证补充：FastAPI 合并各模块 router lifespan 时，后序 Module 08 recovery lifespan 可能先于 Module 03 lifespan 进入。Module 08 因此只调用幂等的公共 `RunService.start()` 后再做 queued/running 扫描，不直接初始化或查询 Module 03 表；Module 03 仍拥有数据库、writer、worker 与最终 shutdown。该顺序规则由完整 Playwright 多后端启动回归锁定。
+
+**D-046 Module 09 使用四项窄受控边缘完成本地同源评测（2026-07-21 用户确认）**
+Module 09 获准使用四项受控共享边缘。第一，Module 03 发布仅供本地 CLI 的 `EvaluationRunPort`，让评测运行复用所有者的冻结、`runs`、`run_events`、状态转换和单写者，但 `active_slot` 全程为 null、并发最多2且不经过 HTTP worker；普通 HTTP 单活动锁、既有五个 API、错误码和测试断言不变。Module 09 不取得 app.db、行模型、session、WAL 或直接 SQL 权限，批次关联只保存在自有 `evaluation_results`。
+
+第二，Module 06 runtime 只增加可选 `reference: ReferencePreferenceSet|null` 与 `repeat_index=0` 参数。未注入时继续执行现有 `collect_and_validate(..., repeat_index=0)`，模型调用、ID、事件、持久化和返回值必须逐字节一致；注入时只复用已持久化且 scenario/snapshot/repeat/提案运行归属一致的参考集，不改变候选、两轮、让步、空集合、兜底、重放或哈希语义。
+
+第三，Module 08 `ReliabilityRunner` 纯加法发布本地 `run_evaluation`，复用现有 checkpoint、可靠模型客户端、重试/修复账本、55/85秒预算和脱敏模型审计，并把同源上下文转发给 Module 06。既有 `__call__(run_id,snapshot)`、priority8 注册、SSE/resume/replay router 和 HTTP 签名不变。评测通过 `runner.py` 与包根显式构造，不读取 router 私有 `_runner`；因此 `server/app/modules/reliability/router.py` 和 `tests/unit/reliability/test_router.py` 不在本裁决授权范围，若以后确有需要必须另行申请。
+
+第四，`/reports` 按 D-044/D-045 已验证的单向静态组合模式从 Module 08 交接给 Module 09。Module 09 成为唯一 descriptor provider，直接组合 Module 08 导出的现有可靠性报告视图并增加评测总览；不复制可靠性/协商/报告实现，不修改 `/negotiation`，不形成前序模块反向导入。
+
+评测执行总数固定为10场景×（FCFS1+单智能体3+多智能体3）=70。FCFS 每场景只执行一次，但分别对三个 repeat 的唯一参考集评分；同一 `(scenario,repeat)` 的三臂评分必须具有相同 `snapshot_hash` 与 `preference_set_hash`。无 `--confirm-cost` 绝不构造或调用真实模型；假模型零费用全流程可无确认运行。真实阶段缺少 `LLM_API_KEY` 时只记录 skipped/not-run，不伪造结果、费用或时延。
+
+**D-046 附录：Module 04 参考集纯读校验边缘（2026-07-21 用户确认）**
+为避免 Module 06 越过 D-041/D-046 访问私有 repository，批准仅修改 `server/app/modules/proposals_candidates/candidate_service.py` 与 `tests/unit/proposals_candidates/test_candidate_service.py`：`CandidateService` 纯加法发布 `get_reference_set(id)`，只委托既有 repository 读取。存在时返回持久化的完整值，缺失时明确返回 `None`，不得构造默认值；读取零写库、零缓存状态变更、零事件和其他副作用，既有方法签名、行为及测试断言不变。Module 06 注入路径必须先用该端口确认持久化实体与注入值完全相等，并核对 scenario/snapshot/run/repeat；任何缺失或不匹配均在候选、响应、让步、选择和事件等所有后续写入前失败。此附录不授权 Module 06/09 访问 Module 04 repository、行模型、session 或表。
+
+**D-046 附录：Module 09 Playwright add-only 验收边缘（2026-07-21 用户确认）**
+为恢复 `/reports` 静态交接的浏览器验收证据，批准只新增 `web/tests/smoke/evaluation/evaluation.spec.ts`。该文件可覆盖现有可靠性报告与评测总览组合、latest 成功、404 空态、N/A、模型证据边界、服务端结论和无 p 值文案；不得修改 Playwright 配置、任何既有浏览器测试、生产代码、依赖或锁文件。此测试边缘不转移 `web/tests/smoke/` 所有权，任何第二个新文件或既有文件改动均须重新申请。
+
+**D-047 Module 09 默认真实 CLI 使用根 dotenv 与显式本地组合（2026-07-21 用户确认）**
+归档前审计发现 `cli.main()` 仅支持测试注入 factory，未接通可执行的默认真实 client/runner。批准在 Module 09 owned path 内增加 `composition.py`、单智能体 OpenAI-compatible 适配器和报告装配，并由 CLI 在 `--confirm-cost` 通过后加载仓库根 `.env`。进程环境覆盖 `.env`；连接配置仅为 `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`，Key 不得进入 JSON、日志、报告、审计或 Git。根 `.gitignore` 已包含 `.env`，因此不得为此修改依赖、锁文件或忽略规则。默认组合只使用 Module 03/04/06/08 已发布公共端口，完成批次状态、70运行/90观察、统计、不可变报告、脱敏审计与资源关闭；明确禁止读取 `reliability/router.py` 私有单例、直接访问前序表或新增远程启动 API。

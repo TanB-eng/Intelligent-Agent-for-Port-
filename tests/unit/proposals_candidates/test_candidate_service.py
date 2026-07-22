@@ -31,6 +31,41 @@ def reference(snapshot) -> ReferencePreferenceSet:
     )
 
 
+def test_candidate_service_reads_persisted_reference_without_mutation() -> None:
+    from app.modules.proposals_candidates.candidate_service import CandidateService
+
+    async def exercise() -> None:
+        frozen = ScenarioService(SCENARIOS).get_scenario("competition-main")
+        archived = reference(frozen)
+        repository = RecordingCandidateRepository()
+        repository.reference = archived
+        events = RecordingEventWriter()
+        service = CandidateService(repository, events)
+
+        assert await service.get_reference_set(
+            archived.reference_preference_set_id
+        ) == archived
+        assert repository.published == []
+        assert events.events == []
+
+    asyncio.run(exercise())
+
+
+def test_candidate_service_returns_none_for_missing_reference_without_mutation() -> None:
+    from app.modules.proposals_candidates.candidate_service import CandidateService
+
+    async def exercise() -> None:
+        repository = RecordingCandidateRepository()
+        events = RecordingEventWriter()
+        service = CandidateService(repository, events)
+
+        assert await service.get_reference_set("reference-missing") is None
+        assert repository.published == []
+        assert events.events == []
+
+    asyncio.run(exercise())
+
+
 def test_candidate_service_uses_real_engine_and_replay() -> None:
     from app.modules.proposals_candidates.candidate_service import CandidateService
 

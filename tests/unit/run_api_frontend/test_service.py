@@ -393,3 +393,56 @@ def test_service_pauses_interrupted_run_and_queues_valid_resume(tmp_path: Path) 
         await database.dispose()
 
     asyncio.run(exercise())
+
+
+def test_local_evaluation_port_owns_lifecycle_without_worker_or_active_slot(tmp_path: Path) -> None:
+    from app.core.contracts import ApiErrorBody
+    from app.modules.deterministic_engine import build_fcfs_policy, build_schedule, simulate
+    from app.modules.run_api_frontend.persistence import Database, RunRow
+    from app.modules.run_api_frontend.service import RunService
+    from app.modules.run_api_frontend.writer import DatabaseWriter
+
+    async def exercise() -> None:
+        database = Database(tmp_path / "app.db")
+        service = RunService(ScenarioService(SCENARIOS), database, DatabaseWriter(database))
+        await service.start()
+        snapshot = service.scenarios.freeze_snapshot(
+            "competition-main",
+            ScenarioOverrides(closure_minutes=480, closed_berth_ids=(), available_crane_count=4),
+        )
+        enqueued: list[str] = []
+
+        async def record_enqueue(run_id: str) -> None:
+            enqueued.append(run_id)
+
+        service.worker.enqueue = record_enqueue
+        created = await service.evaluation.create(
+            run_id="eval-fcfs",
+            strategy="fcfs",
+            snapshot=snapshot,
+        )
+        await service.evaluation.mark_running(created.run_id)
+        result = simulate(snapshot, build_schedule(snapshot, build_fcfs_policy(snapshot)))
+        await service.evaluation.complete(created.run_id, result, "fcfs")
+        detail = await service.get_run(created.run_id)
+        assert detail.status == "completed" and detail.result == result
+        assert enqueued == []
+        async with database.sessions() as session:
+            assert (await session.get(RunRow, created.run_id)).active_slot is None
+
+        failed = await service.evaluation.create(
+            run_id="eval-failed",
+            strategy="single_agent",
+            snapshot=snapshot,
+            reference_preference_set_id="reference-1",
+        )
+        await service.evaluation.mark_running(failed.run_id)
+        await service.evaluation.fail(
+            failed.run_id,
+            ApiErrorBody(code="INTERNAL_ERROR", message="evaluation failed", details=None, trace_id="trace-1"),
+        )
+        assert (await service.get_run(failed.run_id)).status == "failed"
+        await service.stop()
+        await database.dispose()
+
+    asyncio.run(exercise())

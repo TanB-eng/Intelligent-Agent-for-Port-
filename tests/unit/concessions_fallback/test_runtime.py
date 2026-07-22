@@ -1,6 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 
+import pytest
+
 from factories import reference, snapshot
 from graph_fakes import candidate_workspace, infeasible_result
 
@@ -22,6 +24,16 @@ class TerminalGraph:
     async def run(self, run_id, frozen):
         self.calls.append((run_id, frozen.snapshot_hash))
         return self.value
+
+
+class ReferenceReader:
+    def __init__(self, archived) -> None:
+        self.archived = archived
+        self.calls = []
+
+    async def get_reference_set(self, reference_preference_set_id):
+        self.calls.append(reference_preference_set_id)
+        return self.archived
 
 
 def test_runtime_returns_selected_or_infeasible_strategy_result(monkeypatch) -> None:
@@ -256,3 +268,128 @@ def test_runtime_public_run_forwards_hook_and_resume_without_changing_legacy_cal
     assert legacy.result == continued.result == terminal.result
     assert graphs[0].calls == [("run-1", None, None)]
     assert graphs[1].calls == [("run-2", hook, None)]
+
+
+def test_runtime_reuses_valid_persisted_reference_without_collecting_proposals(
+    monkeypatch,
+) -> None:
+    import app.modules.concessions_fallback.runtime as runtime_module
+    from app.modules.concessions_fallback import ConcessionRuntime
+
+    archived = reference()
+    terminal = SimpleNamespace(result=infeasible_result(), selected_option=None)
+    graph_inputs = []
+
+    class Graph(TerminalGraph):
+        pass
+
+    def build_graph(**kwargs):
+        graph_inputs.append(kwargs)
+        return Graph(terminal)
+
+    monkeypatch.setattr(runtime_module, "TwoRoundCoordinationGraph", build_graph)
+
+    async def exercise():
+        proposals = ProposalService()
+        candidates = ReferenceReader(archived)
+        runtime = ConcessionRuntime(
+            gateway=object(),
+            events=object(),
+            proposal_model=object(),
+            evaluator=object(),
+            coordinator=object(),
+            choice_provider=object(),
+        )
+        runtime._initialized = True
+        runtime._proposals = proposals
+        runtime._candidates = candidates
+        runtime._consensus = object()
+        runtime._concessions = object()
+
+        result = await runtime.run(
+            "run-1",
+            snapshot(),
+            reference=archived,
+            repeat_index=0,
+        )
+        return result, proposals, candidates
+
+    result, proposals, candidates = asyncio.run(exercise())
+    assert result.result == terminal.result
+    assert proposals.calls == []
+    assert candidates.calls == [archived.reference_preference_set_id]
+    assert graph_inputs[0]["reference"] is archived
+
+
+def test_runtime_rejects_injected_reference_mismatch_before_downstream_writes(
+    monkeypatch,
+) -> None:
+    import app.modules.concessions_fallback.runtime as runtime_module
+    from app.modules.concessions_fallback import ConcessionRuntime
+    from app.modules.proposals_candidates import CandidateIntegrityError
+
+    frozen = snapshot()
+    original = reference()
+    proposal_mismatch = original.model_copy(
+        update={
+            "proposals_by_role": {
+                **original.proposals_by_role,
+                "port": original.proposals_by_role["port"].model_copy(
+                    update={"run_id": "run-other"}
+                ),
+            }
+        }
+    )
+    snapshot_mismatch = original.model_copy(
+        update={
+            "proposals_by_role": {
+                role: proposal.model_copy(update={"snapshot_hash": "b" * 64})
+                for role, proposal in original.proposals_by_role.items()
+            }
+        }
+    )
+    cases = (
+        (original.model_copy(update={"scenario_id": "scenario-other"}), original, 0),
+        (proposal_mismatch, proposal_mismatch, 0),
+        (snapshot_mismatch, snapshot_mismatch, 0),
+        (original, original, 1),
+        (original, original.model_copy(update={"preference_set_hash": "b" * 64}), 0),
+        (original, None, 0),
+    )
+    graph_calls = []
+    monkeypatch.setattr(
+        runtime_module,
+        "TwoRoundCoordinationGraph",
+        lambda **kwargs: graph_calls.append(kwargs),
+    )
+
+    async def exercise(injected, persisted, repeat_index):
+        proposals = ProposalService()
+        candidates = ReferenceReader(persisted)
+        runtime = ConcessionRuntime(
+            gateway=object(),
+            events=object(),
+            proposal_model=object(),
+            evaluator=object(),
+            coordinator=object(),
+            choice_provider=object(),
+        )
+        runtime._initialized = True
+        runtime._proposals = proposals
+        runtime._candidates = candidates
+        runtime._consensus = object()
+        runtime._concessions = object()
+
+        with pytest.raises(CandidateIntegrityError, match="reference"):
+            await runtime.run(
+                "run-1",
+                frozen,
+                reference=injected,
+                repeat_index=repeat_index,
+            )
+        assert proposals.calls == []
+        assert runtime._snapshots._values == {}
+
+    for injected, persisted, repeat_index in cases:
+        asyncio.run(exercise(injected, persisted, repeat_index))
+    assert graph_calls == []

@@ -23,6 +23,16 @@ class ReliabilityRunner:
         self._runtimes = {}
 
     async def __call__(self, run_id, snapshot):
+        return await self._run(run_id, snapshot)
+
+    async def run_evaluation(self, run_id, snapshot, reference, repeat_index):
+        return await self._run(
+            run_id,
+            snapshot,
+            evaluation_context=(reference, repeat_index),
+        )
+
+    async def _run(self, run_id, snapshot, *, evaluation_context=None):
         await self._checkpoints.start()
         restored = await self._checkpoints.get(
             run_id, CHECKPOINT_NAMESPACE, GRAPH_VERSION
@@ -62,12 +72,17 @@ class ReliabilityRunner:
             budget.resume()
 
         resume_cursor = restored.graph_cursor if restored else None
-        return await runtime.run(
-            run_id,
-            snapshot,
-            stage_hook=checkpoint,
-            resume_cursor=resume_cursor,
-        )
+        runtime_options = {
+            "stage_hook": checkpoint,
+            "resume_cursor": resume_cursor,
+        }
+        if evaluation_context is not None:
+            reference, repeat_index = evaluation_context
+            runtime_options.update(
+                reference=reference,
+                repeat_index=repeat_index,
+            )
+        return await runtime.run(run_id, snapshot, **runtime_options)
 
     async def read_bundle(self, run_id: str):
         await self._checkpoints.start()

@@ -9,7 +9,12 @@ from app.modules.consensus_selection import (
     SingleRoundSubgraph,
     create_consensus_service,
 )
-from app.modules.proposals_candidates import OpenAIProposalModel, create_candidate_runtime
+from app.modules.proposals_candidates import (
+    CandidateIntegrityError,
+    OpenAIProposalModel,
+    ReferencePreferenceSet,
+    create_candidate_runtime,
+)
 from app.modules.run_api_frontend import StrategyExecutionResult
 from app.modules.scenario_data import ScenarioSnapshot
 
@@ -148,14 +153,41 @@ class ConcessionRuntime:
         *,
         stage_hook=None,
         resume_cursor=None,
+        reference: ReferencePreferenceSet | None = None,
+        repeat_index: int = 0,
     ) -> StrategyExecutionResult:
         await self._initialize()
+        if reference is None:
+            if repeat_index != 0:
+                raise CandidateIntegrityError(
+                    "reference preference set is required for nonzero repeat"
+                )
+            reference = await self._proposals.collect_and_validate(
+                run_id,
+                snapshot,
+                repeat_index=0,
+            )
+        else:
+            archived = await self._candidates.get_reference_set(
+                reference.reference_preference_set_id
+            )
+            if archived is None or archived != reference:
+                raise CandidateIntegrityError("reference preference set mismatch")
+            if reference.scenario_id != snapshot.scenario_id:
+                raise CandidateIntegrityError("reference scenario mismatch")
+            if reference.repeat_index != repeat_index:
+                raise CandidateIntegrityError("reference repeat index mismatch")
+            if any(
+                proposal.run_id != run_id
+                for proposal in reference.proposals_by_role.values()
+            ):
+                raise CandidateIntegrityError("reference proposal run mismatch")
+            if any(
+                proposal.snapshot_hash != snapshot.snapshot_hash
+                for proposal in reference.proposals_by_role.values()
+            ):
+                raise CandidateIntegrityError("reference snapshot mismatch")
         self._snapshots.put(run_id, snapshot)
-        reference = await self._proposals.collect_and_validate(
-            run_id,
-            snapshot,
-            repeat_index=0,
-        )
         single_round = SingleRoundSubgraph(
             candidates=self._candidates,
             snapshots=self._snapshots,

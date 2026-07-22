@@ -102,3 +102,19 @@ def test_api_errors_use_stable_envelope(tmp_path: Path) -> None:
     assert extra.json()["error"]["code"] == "VALIDATION_ERROR"
     assert bad_query.status_code == 422
     assert missing.status_code == 404
+
+
+def test_evaluation_port_adds_no_http_route_or_changes_active_run_conflict(tmp_path: Path) -> None:
+    with client_for(tmp_path) as client:
+        paths_before = sorted(client.app.openapi()["paths"])
+        first = client.post("/api/v1/runs", json=valid_payload())
+        second = client.post("/api/v1/runs", json=valid_payload())
+    assert paths_before == [
+        "/api/v1/runs",
+        "/api/v1/runs/{run_id}",
+        "/api/v1/scenarios",
+        "/api/v1/scenarios/{scenario_id}",
+    ]
+    assert first.status_code == 202
+    assert second.status_code == 409
+    assert second.json()["error"]["code"] == "RUN_ALREADY_ACTIVE"

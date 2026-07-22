@@ -1,0 +1,40 @@
+{
+  "mode": "real",
+  "scenario_ids": [
+    "basic-default",
+    "competition-main",
+    "pressure-crane-reduction",
+    "regression-01",
+    "regression-02",
+    "regression-03",
+    "regression-04",
+    "regression-05",
+    "regression-06",
+    "regression-07"
+  ],
+  "fcfs_repeats": 1,
+  "single_agent_repeats": 3,
+  "multi_agent_repeats": 3,
+  "concurrency": 2,
+  "model_name": "deepseek-chat",
+  "prompt_versions": {
+    "proposal": "proposal-v1",
+    "selection": "single-selection-v1",
+    "role_evaluation": "single-role-evaluation-v1",
+    "coordination": "negotiation-response-v1"
+  },
+  "engine_version": "engine-1",
+  "metrics_version": "metrics-1",
+  "max_input_tokens_per_call": 4000,
+  "max_output_tokens_per_call": 600,
+  "input_cost_cents_per_1k_tokens": 10,
+  "output_cost_cents_per_1k_tokens": 20,
+  "model_call_upper_bound": 990,
+  "input_token_upper_bound": 3960000,
+  "output_token_upper_bound": 594000,
+  "cost_upper_bound_cents": 51480,
+  "cost_confirmation_required": true,
+  "execution_window": "single short operator-controlled window",
+  "status": "skipped/not-run",
+  "skip_reason": "LLM_API_KEY missing before client, run, and model construction"
+}

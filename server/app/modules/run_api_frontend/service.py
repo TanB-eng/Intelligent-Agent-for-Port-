@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.contracts import ApiErrorBody
 from app.modules.deterministic_engine import build_fcfs_policy, build_schedule, simulate
-from app.modules.scenario_data import ScenarioDataError, ScenarioService
+from app.modules.scenario_data import ScenarioDataError, ScenarioService, ScenarioSnapshot
 
 from .errors import RunNotFoundError, RunValidationError
 from .models import (
@@ -63,6 +63,88 @@ class AppPersistenceGateway:
         return await self._writer.submit(command)
 
 
+class EvaluationRunPort:
+    def __init__(self, service: "RunService") -> None:
+        self._service = service
+
+    async def create(
+        self,
+        *,
+        run_id: str,
+        strategy: str,
+        snapshot: ScenarioSnapshot,
+        reference_preference_set_id: str | None = None,
+    ) -> CreateRunResponse:
+        if strategy not in {"fcfs", "single_agent", "multi_agent"}:
+            raise RunValidationError("评测策略非法")
+        now = _utc_now()
+        await self._service.writer.create_run(
+            run_id=run_id,
+            scenario_id=snapshot.scenario_id,
+            strategy=strategy,
+            reference_preference_set_id=reference_preference_set_id,
+            snapshot_json=snapshot.model_dump(mode="json"),
+            snapshot_hash=snapshot.snapshot_hash,
+            created_at=now,
+            active_slot=None,
+        )
+        await self._service.events.append(
+            run_id,
+            "freeze_snapshot",
+            "snapshot_frozen",
+            "评测场景快照已冻结",
+            {"snapshot_hash": snapshot.snapshot_hash},
+        )
+        return CreateRunResponse(
+            run_id=run_id,
+            snapshot_hash=snapshot.snapshot_hash,
+            created_at=datetime.fromisoformat(now.replace("Z", "+00:00")),
+        )
+
+    async def mark_running(self, run_id: str) -> None:
+        await self._service.writer.set_running(run_id, _utc_now())
+        detail = await self._service.get_run(run_id)
+        await self._service.events.append(
+            run_id,
+            "calculate_baseline" if detail.strategy == "fcfs" else "collect_proposals",
+            "run_started",
+            "本地评测运行已开始",
+            {},
+        )
+
+    async def bind_reference_preference_set(
+        self, run_id: str, reference_preference_set_id: str
+    ) -> None:
+        await self._service.writer.bind_reference_preference_set(
+            run_id, reference_preference_set_id
+        )
+
+    async def complete(self, run_id: str, result, selection_mode: str | None) -> None:
+        await self._service.writer.finish_run_with_event(
+            run_id,
+            status="completed",
+            feasible=result.feasible,
+            result_json=result.model_dump(mode="json"),
+            selection_mode=selection_mode,
+            event_type="run_completed",
+            summary="本地评测运行已完成",
+            payload={"feasible": result.feasible, "metrics_hash": result.metrics_hash},
+            updated_at=_utc_now(),
+        )
+
+    async def fail(self, run_id: str, failure: ApiErrorBody) -> None:
+        await self._service.writer.finish_run_with_event(
+            run_id,
+            status="failed",
+            feasible=None,
+            failure_json=failure.model_dump(mode="json"),
+            event_type="run_failed",
+            summary="本地评测运行失败",
+            payload={"trace_id": failure.trace_id},
+            updated_at=_utc_now(),
+        )
+
+
 class RunService:
     def __init__(
         self,
@@ -75,6 +157,7 @@ class RunService:
         self.writer = writer
         self.persistence = AppPersistenceGateway(database, writer)
         self.events = RunEventWriter(writer)
+        self.evaluation = EvaluationRunPort(self)
         self._strategy_executors: dict[str, StrategyExecutor] = {}
         self._coordination_readers: dict[str, CoordinationReader] = {}
         self._strategy_providers: dict[

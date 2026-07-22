@@ -1,4 +1,6 @@
 import asyncio
+import inspect
+from pathlib import Path
 from types import SimpleNamespace
 
 
@@ -122,3 +124,65 @@ def test_reliability_runner_checkpoints_complete_module06_graph_and_composes_rea
     assert bundle["two_round_coordination_result"] == {"status": "selected"}
     assert bundle["reliability_stage"] == "round_1_candidates"
     assert bundle["graph_version"] == "reliability-1"
+
+
+def test_reliability_runner_forwards_evaluation_context_through_shared_execution() -> None:
+    from app.modules.concessions_fallback import GraphResumeCursor
+    from app.modules.reliability.runner import ReliabilityRunner
+
+    terminal = object()
+    reference = object()
+    snapshot = object()
+
+    class Runtime:
+        def __init__(self):
+            self.calls = []
+
+        async def run(self, run_id, frozen, **kwargs):
+            self.calls.append((run_id, frozen, kwargs))
+            await kwargs["stage_hook"](
+                GraphResumeCursor(
+                    run_id=run_id,
+                    round_index=1,
+                    completed_stages=("round_1_candidates",),
+                    event_seq=4,
+                    first_candidate_set_id="set-1",
+                )
+            )
+            return terminal
+
+    runtime = Runtime()
+    checkpoints = Checkpoints()
+    runner = ReliabilityRunner(
+        checkpoint_adapter=checkpoints,
+        runtime_factory=lambda reliable_client: runtime,
+        model_client=object(),
+        clock=lambda: 0.0,
+    )
+
+    result = asyncio.run(
+        runner.run_evaluation("run-1", snapshot, reference, repeat_index=2)
+    )
+
+    assert result is terminal
+    assert runtime.calls[0][0:2] == ("run-1", snapshot)
+    assert runtime.calls[0][2]["reference"] is reference
+    assert runtime.calls[0][2]["repeat_index"] == 2
+    assert runtime.calls[0][2]["resume_cursor"] is None
+    assert checkpoints.puts[0].last_completed_event_seq == 4
+
+
+def test_reliability_evaluation_entry_preserves_legacy_signature_and_router_boundary() -> None:
+    from app.modules.reliability.runner import ReliabilityRunner
+
+    assert tuple(inspect.signature(ReliabilityRunner.__call__).parameters) == (
+        "self",
+        "run_id",
+        "snapshot",
+    )
+    source = (
+        Path(__file__).resolve().parents[3]
+        / "server/app/modules/reliability/runner.py"
+    ).read_text(encoding="utf-8")
+    assert "from .router" not in source
+    assert "router._runner" not in source
